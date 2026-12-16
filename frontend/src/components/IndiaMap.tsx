@@ -26,6 +26,11 @@ const LOCAL_ATLAS_STYLE: maplibregl.StyleSpecification = {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] },
     },
+    'bhuvan-wms': {
+      type: 'raster',
+      tiles: ['/api/v1/geography/bhuvan-wms?bbox={bbox-epsg-3857}'],
+      tileSize: 256,
+    },
   },
   layers: [
     {
@@ -62,6 +67,14 @@ const LOCAL_ATLAS_STYLE: maplibregl.StyleSpecification = {
           7, 1.0,
           10, 1.5,
         ],
+      },
+    },
+    {
+      id: 'bhuvan-ngmaps-layer',
+      type: 'raster',
+      source: 'bhuvan-wms',
+      paint: {
+        'raster-opacity': 0.85,
       },
     },
   ],

@@ -1,5 +1,6 @@
 import json
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+import httpx
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 from sqlalchemy import or_
@@ -67,6 +68,44 @@ def get_india_vector_basemap(db: Session = Depends(get_db)):
 
     _BASEMAP_CACHE = {"type": "FeatureCollection", "features": features}
     return _BASEMAP_CACHE
+
+
+@router.get("/bhuvan-wms")
+def proxy_bhuvan_wms_tile(
+    bbox: str = Query(..., description="EPSG:3857 bounding box: minx,miny,maxx,maxy"),
+):
+    """
+    Proxies official ISRO NRSC Bhuvan NGMaps WMS layers (State boundaries, District boundaries,
+    and State labels) in EPSG:3857 for MapLibre GL JS without CORS issues.
+    """
+    parts = bbox.split(",")
+    if len(parts) != 4:
+        raise HTTPException(status_code=400, detail="Invalid bbox")
+    try:
+        [float(p) for p in parts]
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid numeric bbox")
+
+    bhuvan_url = (
+        "https://bhuvan-vec1.nrsc.gov.in/bhuvan/wms"
+        "?LAYERS=basemap:STATE_BDY_UPD,basemap:INDIA_DIST,basemap:india_state_labels"
+        "&SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&STYLES="
+        "&FORMAT=image/png&TRANSPARENT=true&SRS=EPSG:3857"
+        f"&BBOX={bbox}&WIDTH=256&HEIGHT=256"
+    )
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            resp = client.get(bhuvan_url)
+        if resp.status_code == 200 and "image/png" in resp.headers.get("content-type", ""):
+            return Response(
+                content=resp.content,
+                media_type="image/png",
+                headers={"Cache-Control": "public, max-age=86400"},
+            )
+    except httpx.HTTPError:
+        pass
+    # Graceful 204 if Bhuvan upstream is temporarily unreachable (local vector basemap remains visible)
+    return Response(status_code=204)
 
 
 @router.get("/states")

@@ -32,6 +32,11 @@ def test_basemap_endpoint_serves_valid_geojson():
     assert len(geo["features"]) >= 755
 
 
+def test_bhuvan_wms_proxy_validates_bbox():
+    bad = client.get("/api/v1/geography/bhuvan-wms", params={"bbox": "not-a-bbox"})
+    assert bad.status_code == 400
+
+
 def test_postgis_spatial_queries_when_postgresql():
     """Runs PostGIS spatial index and ST_DWithin checks when connected to PostgreSQL (CI)."""
     if engine.dialect.name != "postgresql":
