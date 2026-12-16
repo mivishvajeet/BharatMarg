@@ -94,6 +94,7 @@ class ImportJob(Base):
     records_unmatched: Mapped[int] = mapped_column(Integer, default=0)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error_message: Mapped[str | None] = mapped_column(Text)
     summary_json: Mapped[str | None] = mapped_column(Text)
 
     source: Mapped["DataSource"] = relationship(back_populates="import_jobs")

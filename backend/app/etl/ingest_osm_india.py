@@ -18,7 +18,7 @@ from app.models import (
 
 
 def _build_district_spatial_index(db: Session):
-    """Builds a Shapely STRtree of all 755 district boundaries for fast spatial assignment."""
+    """Builds a Shapely STRtree of all district boundaries for spatial assignment."""
     districts = {d.id: d for d in db.query(District).all()}
     boundaries = (
         db.query(AdministrativeBoundary)
@@ -64,72 +64,83 @@ def _ingest_osm_file(
 ) -> dict:
     mode = db.query(TransportMode).filter(TransportMode.code == mode_code).first()
     ft = db.query(FacilityType).filter(FacilityType.mode_id == mode.id, FacilityType.code == default_ft_code).first()
-    ctx = IngestionContext(db, src, file_path)
+    report_dir = Path(settings.DATA_DIR) / "reports"
 
-    if not file_path.exists():
-        return ctx.complete(Path(settings.DATA_DIR) / "reports")
+    with IngestionContext(db, src, file_path) as ctx:
+        if not file_path.exists():
+            return ctx.fail(f"Missing source file: {file_path}", report_dir)
 
-    try:
         data = json.loads(file_path.read_text(encoding="utf-8"))
-    except Exception:
-        return ctx.complete(Path(settings.DATA_DIR) / "reports")
+        seen_ids: set[str] = set()
 
-    for idx, el in enumerate(data.get("elements", []), start=1):
-        tags = el.get("tags") or {}
-        name = (tags.get("name:en") or tags.get("name") or "").strip()
-        if not name:
-            continue
-
-        lat = el.get("lat") or (el.get("center") or {}).get("lat")
-        lon = el.get("lon") or (el.get("center") or {}).get("lon")
-        ext_id = f"osm-{mode_code}-{el.get('type', 'n')}-{el.get('id')}"
-
-        issues = validate_coordinates(lat, lon)
-        if issues:
-            for issue in issues:
-                ctx.log_error(issue.error_code, issue.error_message, idx, ext_id, tags)
-            continue
-
-        lat_f, lon_f = float(lat), float(lon)
-        dist_id, state_id = _find_district_state(tree, geoms, meta, lon_f, lat_f)
-        if state_id is None:
-            # Outside India land boundary (e.g. neighbouring country inside bounding box)
-            continue
-
-        src_rec, status = ctx.upsert_source_record(ext_id, {"name": name, "lat": lat_f, "lon": lon_f, "tags": tags})
-        if status == "unchanged":
-            exists = db.query(Facility.id).filter(Facility.source_id == src.id, Facility.external_source_id == ext_id).first()
-            if exists:
+        for idx, el in enumerate(data.get("elements", []), start=1):
+            tags = el.get("tags") or {}
+            name = (tags.get("name:en") or tags.get("name") or "").strip()
+            if not name:
                 continue
 
-        local_name = tags.get("name:mr") or tags.get("name:hi") or tags.get("name:ta") or tags.get("name:te") or tags.get("name:kn") or tags.get("name:ml") or tags.get("name:bn") or tags.get("name:gu")
+            lat = el.get("lat") or (el.get("center") or {}).get("lat")
+            lon = el.get("lon") or (el.get("center") or {}).get("lon")
+            ext_id = f"osm-{mode_code}-{el.get('type', 'n')}-{el.get('id')}"
 
-        fac = db.query(Facility).filter(Facility.source_id == src.id, Facility.external_source_id == ext_id).first()
-        if not fac:
-            db.add(
-                Facility(
-                    mode_id=mode.id,
-                    facility_type_id=ft.id,
-                    source_id=src.id,
-                    source_record_id=src_rec.id,
-                    external_source_id=ext_id,
-                    name_en=name[:255],
-                    name_local=local_name[:255] if local_name else None,
-                    code=tags.get("ref")[:32] if tags.get("ref") else None,
-                    state_id=state_id,
-                    district_id=dist_id,
-                    lat=lat_f,
-                    lon=lon_f,
-                    geom=f"POINT({lon_f} {lat_f})",
-                    address=tags.get("addr:full") or tags.get("addr:city"),
-                    is_interchange=(mode_code == "metro" and ("interchange" in name.lower() or "," in (tags.get("line") or ""))),
-                    verification_status="verified",
-                )
+            issues = validate_coordinates(lat, lon)
+            if issues:
+                for issue in issues:
+                    ctx.log_error(issue.error_code, issue.error_message, idx, ext_id, tags)
+                continue
+
+            lat_f, lon_f = float(lat), float(lon)
+            dist_id, state_id = _find_district_state(tree, geoms, meta, lon_f, lat_f)
+            if state_id is None:
+                continue
+
+            seen_ids.add(ext_id)
+            src_rec, status = ctx.upsert_source_record(ext_id, {"name": name, "lat": lat_f, "lon": lon_f, "tags": tags})
+            if status == "unchanged":
+                fac = db.query(Facility).filter(Facility.source_id == src.id, Facility.external_source_id == ext_id).first()
+                if fac:
+                    if not fac.is_active:
+                        fac.is_active = True
+                        fac.source_presence_status = "present_in_source"
+                        fac.removed_at = None
+                    continue
+
+            local_name = (
+                tags.get("name:mr") or tags.get("name:hi") or tags.get("name:ta")
+                or tags.get("name:te") or tags.get("name:kn") or tags.get("name:ml")
+                or tags.get("name:bn") or tags.get("name:gu")
             )
-            if idx % 500 == 0:
-                db.flush()
 
-    return ctx.complete(Path(settings.DATA_DIR) / "reports")
+            fac = db.query(Facility).filter(Facility.source_id == src.id, Facility.external_source_id == ext_id).first()
+            if not fac:
+                db.add(
+                    Facility(
+                        mode_id=mode.id,
+                        facility_type_id=ft.id,
+                        source_id=src.id,
+                        source_record_id=src_rec.id,
+                        external_source_id=ext_id,
+                        name_en=name[:255],
+                        name_local=local_name[:255] if local_name else None,
+                        code=tags.get("ref")[:32] if tags.get("ref") else None,
+                        state_id=state_id,
+                        district_id=dist_id,
+                        lat=lat_f,
+                        lon=lon_f,
+                        geom=f"POINT({lon_f} {lat_f})",
+                        address=tags.get("addr:full") or tags.get("addr:city"),
+                        is_interchange=(mode_code == "metro" and ("interchange" in name.lower() or "," in (tags.get("line") or ""))),
+                        source_presence_status="present_in_source",
+                        data_quality_status="valid",
+                        operational_status="unknown",
+                        verification_status="unverified",
+                        last_verified_at=None,
+                    )
+                )
+                if idx % 500 == 0:
+                    db.flush()
+
+        return ctx.complete(report_dir)
 
 
 def ingest_all_india_osm(db: Session) -> dict:
@@ -156,7 +167,7 @@ def ingest_all_india_osm(db: Session) -> dict:
     tree, geoms, meta = _build_district_spatial_index(db)
     base = Path(settings.DATA_DIR) / "sources"
 
-    bus_res = _ingest_osm_file(db, src, base / "osm_india_bus.json", "bus", "bus_station" if False else "bus_stand", tree, geoms, meta)
+    bus_res = _ingest_osm_file(db, src, base / "osm_india_bus.json", "bus", "bus_stand", tree, geoms, meta)
     metro_res = _ingest_osm_file(db, src, base / "osm_india_metro.json", "metro", "metro_station", tree, geoms, meta)
     ferry_res = _ingest_osm_file(db, src, base / "osm_india_ferry.json", "water", "ferry_terminal", tree, geoms, meta)
     return {"bus": bus_res, "metro": metro_res, "water": ferry_res}

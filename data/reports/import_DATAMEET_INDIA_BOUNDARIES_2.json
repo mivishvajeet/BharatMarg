@@ -1,0 +1,14 @@
+{
+  "import_job_id": 2,
+  "source_code": "DATAMEET_INDIA_BOUNDARIES",
+  "pipeline_version": "1.1.0",
+  "status": "completed",
+  "records_processed": 760,
+  "records_new": 758,
+  "records_updated": 0,
+  "records_unchanged": 2,
+  "records_rejected": 0,
+  "records_unmatched": 0,
+  "records_removed": 0,
+  "completed_at": "2026-12-16T16:39:04.521964+00:00"
+}

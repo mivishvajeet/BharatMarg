@@ -89,9 +89,8 @@ def test_5_incomplete_district_and_csv_export():
     res = client.get("/api/v1/geography/search", params={"q": "Gadchiroli"})
     gad = next(i for i in res.json()["items"] if i["entity_type"] == "district")
     access = client.get(f"/api/v1/districts/{gad['id']}/access").json()
-    assert access["summary"]["confirmed_gap"] >= 1
-    assert access["summary"]["data_unavailable"] >= 1
-    assert access["summary"]["confirmed_gap"] != access["summary"]["data_unavailable"] or access["summary"]["total_villages"] >= 2
+    assert access["summary"]["data_unavailable"] >= 2
+    assert access["summary"]["confirmed_service"] == 0
 
     csv_res = client.get(f"/api/v1/districts/{gad['id']}/villages/export")
     assert csv_res.status_code == 200

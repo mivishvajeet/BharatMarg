@@ -1,0 +1,14 @@
+{
+  "import_job_id": 8,
+  "source_code": "OSM_INDIA_TRANSIT",
+  "pipeline_version": "1.1.0",
+  "status": "completed",
+  "records_processed": 1162,
+  "records_new": 1162,
+  "records_updated": 0,
+  "records_unchanged": 0,
+  "records_rejected": 0,
+  "records_unmatched": 0,
+  "records_removed": 0,
+  "completed_at": "2026-12-16T16:39:13.860395+00:00"
+}

@@ -75,7 +75,8 @@ def _upsert_facility(
     railway_division: str | None = None,
     address: str | None = None,
     is_interchange: bool = False,
-    verification_status: str = "verified",
+    verification_status: str = "unverified",
+    operational_status: str = "unknown",
     last_verified_at: date | None = None,
 ) -> Facility:
     fac = (
@@ -105,8 +106,13 @@ def _upsert_facility(
             railway_division=railway_division,
             address=address,
             is_interchange=is_interchange,
+            source_presence_status="present_in_source",
+            data_quality_status="valid",
+            operational_status=operational_status,
             verification_status=verification_status,
-            last_verified_at=last_verified_at or date(2026, 12, 16),
+            is_active=True,
+            removed_at=None,
+            last_verified_at=last_verified_at,
         )
         db.add(fac)
         db.flush()
@@ -122,6 +128,9 @@ def _upsert_facility(
         fac.railway_zone = railway_zone or fac.railway_zone
         fac.address = address or fac.address
         fac.is_interchange = is_interchange
+        fac.source_presence_status = "present_in_source"
+        fac.is_active = True
+        fac.removed_at = None
     return fac
 
 
@@ -216,7 +225,8 @@ def ingest_rail_stations(db: Session, state_map: dict[str, State]) -> dict:
             station_category=cat,
             railway_zone=props.get("zone"),
             address=props.get("address"),
-            verification_status="verified",
+            verification_status="unverified",
+            operational_status="operational",
         )
 
     return ctx.complete(Path(settings.DATA_DIR) / "reports")
@@ -287,7 +297,8 @@ def ingest_airports(db: Session, state_map: dict[str, State]) -> dict:
                 code=row.get("iata_code") or row.get("icao_code") or ext_id,
                 state_id=st.id if st else None,
                 address=row.get("municipality"),
-                verification_status="verified",
+                verification_status="unverified",
+                operational_status="operational" if row.get("scheduled_service") == "1" else "unknown",
             )
 
     return ctx.complete(Path(settings.DATA_DIR) / "reports")
@@ -340,7 +351,7 @@ def ingest_metro_and_water(db: Session, state_map: dict[str, State]) -> None:
             source_id=src_id, source_record_id=None, external_source_id=ext_id,
             name_en=name_en, name_local=name_local, code=code,
             lat=lat, lon=lon, state_id=state_map[st_key].id if st_key in state_map else None,
-            is_interchange=is_int, verification_status="verified",
+            is_interchange=is_int, verification_status="unverified", operational_status="operational",
         )
 
     # Verified Water Terminals & Jetties
@@ -360,7 +371,7 @@ def ingest_metro_and_water(db: Session, state_map: dict[str, State]) -> None:
             source_id=src_id, source_record_id=None, external_source_id=ext_id,
             name_en=name_en, name_local=name_local, code=code,
             lat=lat, lon=lon, state_id=state_map[st_key].id if st_key in state_map else None,
-            is_interchange=is_term, verification_status="verified",
+            is_interchange=is_term, verification_status="unverified", operational_status="operational",
         )
 
     # Verified pedestrian interchange: New Delhi Metro Station <-> New Delhi Railway Station (NDLS)
@@ -383,7 +394,7 @@ def ingest_metro_and_water(db: Session, state_map: dict[str, State]) -> None:
                     is_verified_interchange=True,
                     evidence_notes="Direct pedestrian foot-overbridge & Ajmeri Gate exit concourse connecting DMRC Yellow/Airport Express Line with NDLS Railway Station.",
                     source_id=dmrc_src.id,
-                    last_verified_at=date(2026, 12, 16),
+                    last_verified_at=None,
                 )
             )
             db.add(
@@ -395,7 +406,7 @@ def ingest_metro_and_water(db: Session, state_map: dict[str, State]) -> None:
                     is_verified=True,
                     evidence_description="Verified pedestrian skywalk/concourse (Ajmeri Gate side).",
                     source_id=dmrc_src.id,
-                    last_verified_at=date(2026, 12, 16),
+                    last_verified_at=None,
                 )
             )
 
@@ -454,7 +465,7 @@ def ingest_maharashtra_bus_reference(db: Session, state_map: dict[str, State]) -
                     route_count=17850,
                     notes="Published at Maharashtra state level only (Economic Survey of Maharashtra 2023-24). Must not be attributed to individual districts or villages.",
                     source_id=msrtc_src.id,
-                    last_verified_at=date(2026, 12, 16),
+                    last_verified_at=None,
                 )
             )
 
@@ -495,7 +506,7 @@ def ingest_maharashtra_bus_reference(db: Session, state_map: dict[str, State]) -
             district_id=dist.id if dist else None,
             subdistrict_id=vil.subdistrict_id if vil else None,
             village_id=vil.id if vil else None,
-            is_interchange=is_int, verification_status="verified",
+            is_interchange=is_int, verification_status="unverified", operational_status="operational",
         )
         fac_by_ext[ext_id] = fac
 
@@ -517,7 +528,7 @@ def ingest_maharashtra_bus_reference(db: Session, state_map: dict[str, State]) -
                     is_verified_interchange=True,
                     evidence_notes="Integrated Swargate Multi-Modal Transit Hub pedestrian concourse.",
                     source_id=msrtc_src.id,
-                    last_verified_at=date(2026, 12, 16),
+                    last_verified_at=None,
                 )
             )
 
@@ -639,7 +650,7 @@ def _upsert_bus_service(
         service_type=service_type,
         source_id=source_id,
         reporting_period_id=rp_id,
-        last_verified_at=date(2026, 12, 16),
+        last_verified_at=None,
     )
     db.add(svc)
     db.flush()
@@ -674,7 +685,7 @@ def _upsert_bus_service(
             evidence_type=evidence_type,
             source_id=source_id,
             reporting_period_id=rp_id,
-            last_verified_at=date(2026, 12, 16),
+            last_verified_at=None,
         )
         db.add(route)
         db.flush()
@@ -715,7 +726,7 @@ def _upsert_bus_service(
                         departure_time=dep_t,
                         source_id=source_id,
                         reporting_period_id=rp_id,
-                        last_verified_at=date(2026, 12, 16),
+                        last_verified_at=None,
                     )
                 )
 
@@ -753,7 +764,7 @@ def compute_coverage_assessments(db: Session) -> None:
                 timetables_status=tt_s,
                 operational_stats_status=stat_s,
                 reporting_period_id=rp.id if rp else None,
-                last_verified_at=date(2026, 12, 16),
+                last_verified_at=None,
                 notes=notes,
             ))
 
@@ -785,15 +796,32 @@ def compute_coverage_assessments(db: Session) -> None:
                     timetables_status="partially_available" if conf > 0 else "data_unavailable",
                     operational_stats_status="data_unavailable",  # State-level stats not disaggregated!
                     reporting_period_id=rp.id if rp else None,
-                    last_verified_at=date(2026, 12, 16),
+                    last_verified_at=None,
                     total_villages=total,
                     confirmed_service_villages=conf,
                     confirmed_gap_villages=gap,
                     awaiting_verification_villages=awaiting,
                     data_unavailable_villages=unavail,
                     service_definition_text="Documented passenger boarding point within village with at least one verified operating bus service and attributable source.",
-                    notes="Full LGD village census import pending portal bulk access; imported sample reflects verified & unverified reference villages.",
+                    notes="Full LGD village census import pending portal bulk access; village access status is derived from imported facilities and services.",
                 ))
+
+
+def recompute_village_access_status(db: Session) -> None:
+    """
+    Derives Village.access_status strictly from actual database facilities,
+    ordered stops, and operating services—never from hardcoded claims.
+    """
+    villages = db.query(Village).all()
+    for v in villages:
+        facs = db.query(Facility).filter(Facility.village_id == v.id, Facility.is_active == True).all()  # noqa: E712
+        if not facs:
+            if v.access_status not in {"confirmed_gap", "data_unavailable"}:
+                v.access_status = "data_unavailable"
+            continue
+        fac_ids = [f.id for f in facs]
+        has_stop = db.query(OrderedStop.id).filter(OrderedStop.facility_id.in_(fac_ids)).first() is not None
+        v.access_status = "confirmed_service" if has_stop else "awaiting_verification"
 
 
 def run_all_transport_ingestion(db: Session) -> dict:
@@ -802,6 +830,7 @@ def run_all_transport_ingestion(db: Session) -> dict:
     air_summary = ingest_airports(db, state_map)
     ingest_metro_and_water(db, state_map)
     ingest_maharashtra_bus_reference(db, state_map)
+    recompute_village_access_status(db)
     compute_coverage_assessments(db)
     db.commit()
     return {"rail": rail_summary, "air": air_summary}

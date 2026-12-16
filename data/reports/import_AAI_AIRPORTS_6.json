@@ -1,13 +1,14 @@
 {
   "import_job_id": 6,
   "source_code": "AAI_AIRPORTS",
-  "pipeline_version": "1.0.0",
+  "pipeline_version": "1.1.0",
   "status": "completed",
   "records_processed": 153,
-  "records_new": 0,
+  "records_new": 153,
   "records_updated": 0,
-  "records_unchanged": 153,
+  "records_unchanged": 0,
   "records_rejected": 0,
   "records_unmatched": 0,
-  "completed_at": "2026-12-16T15:34:09.323654+00:00"
+  "records_removed": 0,
+  "completed_at": "2026-12-16T16:39:10.138013+00:00"
 }

@@ -1,0 +1,14 @@
+{
+  "import_job_id": 16,
+  "source_code": "MOPR_LGD",
+  "pipeline_version": "1.1.0",
+  "status": "completed",
+  "records_processed": 14,
+  "records_new": 0,
+  "records_updated": 0,
+  "records_unchanged": 14,
+  "records_rejected": 0,
+  "records_unmatched": 0,
+  "records_removed": 0,
+  "completed_at": "2026-12-16T16:39:44.768134+00:00"
+}
