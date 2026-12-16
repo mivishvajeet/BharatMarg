@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T16:42:56.529750+00:00",
+  "generated_at": "2026-12-16T16:43:31.682036+00:00",
   "layers": {
     "bronze": {
       "source_files": 9,
@@ -13,7 +13,7 @@
       "removed_facilities": 0,
       "verified_facilities": 0,
       "unverified_facilities": 15581,
-      "import_errors": 1758,
+      "import_errors": 2051,
       "pending_reconciliation": 29
     },
     "gold": {
@@ -130,6 +130,38 @@
   ],
   "recent_jobs": [
     {
+      "id": 40,
+      "source_id": 9,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 0,
+      "records_rejected": 0
+    },
+    {
+      "id": 39,
+      "source_id": 1,
+      "pipeline_version": "1.1.0",
+      "status": "failed",
+      "records_processed": 0,
+      "records_rejected": 0
+    },
+    {
+      "id": 38,
+      "source_id": 6,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 8697,
+      "records_rejected": 293
+    },
+    {
+      "id": 37,
+      "source_id": 9,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 153,
+      "records_rejected": 0
+    },
+    {
       "id": 36,
       "source_id": 9,
       "pipeline_version": "1.1.0",
@@ -171,38 +203,6 @@
     },
     {
       "id": 31,
-      "source_id": 1,
-      "pipeline_version": "1.1.0",
-      "status": "failed",
-      "records_processed": 0,
-      "records_rejected": 0
-    },
-    {
-      "id": 30,
-      "source_id": 6,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 8697,
-      "records_rejected": 293
-    },
-    {
-      "id": 29,
-      "source_id": 9,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 153,
-      "records_rejected": 0
-    },
-    {
-      "id": 28,
-      "source_id": 9,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 0,
-      "records_rejected": 0
-    },
-    {
-      "id": 27,
       "source_id": 1,
       "pipeline_version": "1.1.0",
       "status": "failed",

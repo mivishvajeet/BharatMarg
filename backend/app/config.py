@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = f"sqlite:///{BASE_DIR / 'backend' / 'yatramanch.db'}"
     CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000"]
     RATE_LIMIT_SEARCH: str = "120/minute"
+    ADMIN_API_TOKEN: str = "bharatmarg-dev-admin-token"
     DATA_DIR: Path = BASE_DIR / "data"
 
 

@@ -4,6 +4,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.v1 import (
+    admin,
     coverage,
     districts,
     facilities,
@@ -49,3 +50,4 @@ app.include_router(districts.router, prefix=API_PREFIX)
 app.include_router(operators.router, prefix=API_PREFIX)
 app.include_router(sources.router, prefix=API_PREFIX)
 app.include_router(coverage.router, prefix=API_PREFIX)
+app.include_router(admin.router, prefix=API_PREFIX)
