@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T16:41:08.723589+00:00",
+  "generated_at": "2026-12-16T16:41:57.103192+00:00",
   "layers": {
     "bronze": {
       "source_files": 9,
@@ -13,7 +13,7 @@
       "removed_facilities": 0,
       "verified_facilities": 0,
       "unverified_facilities": 15581,
-      "import_errors": 879,
+      "import_errors": 1172,
       "pending_reconciliation": 29
     },
     "gold": {
@@ -130,6 +130,38 @@
   ],
   "recent_jobs": [
     {
+      "id": 28,
+      "source_id": 9,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 0,
+      "records_rejected": 0
+    },
+    {
+      "id": 27,
+      "source_id": 1,
+      "pipeline_version": "1.1.0",
+      "status": "failed",
+      "records_processed": 0,
+      "records_rejected": 0
+    },
+    {
+      "id": 26,
+      "source_id": 6,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 8697,
+      "records_rejected": 293
+    },
+    {
+      "id": 25,
+      "source_id": 9,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 153,
+      "records_rejected": 0
+    },
+    {
       "id": 24,
       "source_id": 9,
       "pipeline_version": "1.1.0",
@@ -175,38 +207,6 @@
       "pipeline_version": "1.1.0",
       "status": "completed",
       "records_processed": 153,
-      "records_rejected": 0
-    },
-    {
-      "id": 18,
-      "source_id": 6,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 8697,
-      "records_rejected": 293
-    },
-    {
-      "id": 17,
-      "source_id": 1,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 14,
-      "records_rejected": 0
-    },
-    {
-      "id": 16,
-      "source_id": 1,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 14,
-      "records_rejected": 0
-    },
-    {
-      "id": 15,
-      "source_id": 2,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 760,
       "records_rejected": 0
     }
   ]

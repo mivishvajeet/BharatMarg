@@ -28,6 +28,7 @@ export function ExplorePage({ lang }: ExplorePageProps) {
 
   const [facilities, setFacilities] = useState<FacilityItem[]>([]);
   const [facilityTotal, setFacilityTotal] = useState(0);
+  const [facilityTruncated, setFacilityTruncated] = useState(false);
   const [selectedFacility, setSelectedFacility] = useState<any | null>(null);
 
   const [services, setServices] = useState<any[]>([]);
@@ -68,22 +69,37 @@ export function ExplorePage({ lang }: ExplorePageProps) {
     }
   }, [entityType, entityId, states]);
 
-  // Fetch viewport facilities whenever mode, selection, or viewport changes
+  // Fetch viewport facilities with debouncing + AbortController cancellation
   useEffect(() => {
-    api
-      .getFacilities({
-        mode,
-        stateId: selectedState?.id,
-        districtId: selectedDistrict?.id,
-        bbox: viewport.bbox,
-        zoom: viewport.zoom,
-        limit: 400,
-      })
-      .then((res) => {
-        setFacilities(res.items);
-        setFacilityTotal(res.total);
-      })
-      .catch(() => {});
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      api
+        .getFacilities(
+          {
+            mode,
+            stateId: selectedState?.id,
+            districtId: selectedDistrict?.id,
+            bbox: viewport.bbox,
+            zoom: viewport.zoom,
+            limit: 400,
+          },
+          controller.signal
+        )
+        .then((res) => {
+          setFacilities(res.items);
+          setFacilityTotal(res.total);
+          setFacilityTruncated(Boolean(res.truncated));
+        })
+        .catch((err) => {
+          if (err?.name !== 'AbortError') {
+            setFacilityTruncated(false);
+          }
+        });
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [mode, selectedState?.id, selectedDistrict?.id, viewport.bbox, viewport.zoom]);
 
   // Load services when Bus or All is selected in a state
@@ -431,6 +447,11 @@ export function ExplorePage({ lang }: ExplorePageProps) {
                 {formatIndianNumber(facilityTotal)} facilities in view
               </span>
             </div>
+            {facilityTruncated && (
+              <div className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900">
+                Showing {facilities.length} of {formatIndianNumber(facilityTotal)} facilities in this viewport. Zoom in or filter by mode to see all.
+              </div>
+            )}
 
             {selectedDistrict && (
               <Link

@@ -1,7 +1,7 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 
-async function fetchJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`);
+async function fetchJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, { signal });
   if (!res.ok) {
     const errText = await res.text();
     throw new Error(`API ${res.status}: ${errText}`);
@@ -33,14 +33,17 @@ export const api = {
     ),
   getGeographyEntity: (entityType: string, id: number) =>
     fetchJson<any>(`/api/v1/geography/${entityType}/${id}`),
-  getFacilities: (params: {
-    mode?: string;
-    stateId?: number;
-    districtId?: number;
-    bbox?: string;
-    zoom?: number;
-    limit?: number;
-  }) => {
+  getFacilities: (
+    params: {
+      mode?: string;
+      stateId?: number;
+      districtId?: number;
+      bbox?: string;
+      zoom?: number;
+      limit?: number;
+    },
+    signal?: AbortSignal
+  ) => {
     const sp = new URLSearchParams();
     if (params.mode && params.mode !== 'all') sp.set('mode', params.mode);
     if (params.stateId) sp.set('state_id', String(params.stateId));
@@ -48,8 +51,9 @@ export const api = {
     if (params.bbox) sp.set('bbox', params.bbox);
     if (params.zoom !== undefined) sp.set('zoom', String(params.zoom));
     if (params.limit !== undefined) sp.set('limit', String(params.limit));
-    return fetchJson<{ total: number; returned: number; items: any[] }>(
-      `/api/v1/facilities?${sp.toString()}`
+    return fetchJson<{ total: number; returned: number; truncated?: boolean; items: any[] }>(
+      `/api/v1/facilities?${sp.toString()}`,
+      signal
     );
   },
   getFacility: (id: number) => fetchJson<any>(`/api/v1/facilities/${id}`),

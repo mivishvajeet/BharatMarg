@@ -155,15 +155,45 @@ export function IndiaMap({
         },
       });
 
-      // Facilities source & circle layer
+      // Facilities source with clustering at national/state zoom
       map.addSource('facilities', {
         type: 'geojson',
         data: { type: 'FeatureCollection', features: [] },
+        cluster: true,
+        clusterMaxZoom: 9,
+        clusterRadius: 42,
+      });
+      map.addLayer({
+        id: 'facilities-clusters',
+        type: 'circle',
+        source: 'facilities',
+        filter: ['has', 'point_count'],
+        paint: {
+          'circle-color': '#1E293B',
+          'circle-radius': ['step', ['get', 'point_count'], 14, 25, 18, 100, 22],
+          'circle-stroke-width': 2,
+          'circle-stroke-color': '#FFFFFF',
+          'circle-opacity': 0.88,
+        },
+      });
+      map.addLayer({
+        id: 'facilities-cluster-count',
+        type: 'symbol',
+        source: 'facilities',
+        filter: ['has', 'point_count'],
+        layout: {
+          'text-field': ['get', 'point_count_abbreviated'],
+          'text-size': 11,
+        },
+        paint: {
+          'text-color': '#FFFFFF',
+        },
       });
       map.addLayer({
         id: 'facilities-circles',
         type: 'circle',
         source: 'facilities',
+        filter: ['!', ['has', 'point_count']],
         paint: {
           'circle-radius': [
             'interpolate',
@@ -206,6 +236,17 @@ export function IndiaMap({
       });
 
       // Click handlers
+      map.on('click', 'facilities-clusters', (e) => {
+        const feat = e.features?.[0];
+        if (!feat) return;
+        const clusterId = feat.properties?.cluster_id;
+        const src = map.getSource('facilities') as maplibregl.GeoJSONSource;
+        src.getClusterExpansionZoom(clusterId).then((zoom) => {
+          const coords = (feat.geometry as GeoJSON.Point).coordinates;
+          map.easeTo({ center: [coords[0], coords[1]], zoom });
+        }).catch(() => {});
+      });
+
       map.on('click', 'facilities-circles', (e) => {
         const feat = e.features?.[0];
         if (feat?.properties) {

@@ -37,7 +37,7 @@ def list_facilities(
     Progressive detail rendering: at national zoom (< 6.5) without a mode/state filter,
     prioritizes major hubs/junctions/airports/terminals rather than sending all 8,900+ stations.
     """
-    q = db.query(Facility)
+    q = db.query(Facility).filter(Facility.is_active == True)  # noqa: E712
     modes_map = {m.code: m for m in db.query(TransportMode).all()}
     mode_by_id = {m.id: m for m in modes_map.values()}
     ft_by_id = {ft.id: ft for ft in db.query(FacilityType).all()}
@@ -82,6 +82,7 @@ def list_facilities(
     return {
         "total": total,
         "returned": len(rows),
+        "truncated": total > len(rows),
         "zoom": zoom,
         "items": [
             {
@@ -123,6 +124,7 @@ def nearby_facilities(
     deg_lat = radius_km / 111.0
     deg_lon = radius_km / 95.0
     q = db.query(Facility).filter(
+        Facility.is_active == True,  # noqa: E712
         Facility.lat.between(lat - deg_lat, lat + deg_lat),
         Facility.lon.between(lon - deg_lon, lon + deg_lon),
     )
