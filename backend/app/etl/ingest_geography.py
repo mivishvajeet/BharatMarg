@@ -3,6 +3,7 @@ import json
 from datetime import date
 from pathlib import Path
 from shapely.geometry import shape
+from shapely.validation import make_valid
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -110,14 +111,19 @@ def ingest_geography(db: Session) -> dict[str, int]:
                     continue
 
                 shp = shape(geom_obj)
+                if not shp.is_valid:
+                    shp = make_valid(shp)
                 centroid = shp.centroid
-                lgd_dist_code = f"D{st.lgd_code}{dt_code.zfill(3)}"
 
-                dist = db.query(District).filter(District.lgd_code == lgd_dist_code).first()
+                dist = (
+                    db.query(District)
+                    .filter(District.state_id == st.id, District.census_code == dt_code, District.name_en == raw_dist)
+                    .first()
+                )
                 if not dist:
                     dist = District(
                         state_id=st.id,
-                        lgd_code=lgd_dist_code,
+                        lgd_code=None,  # Never substitute synthetic IDs for official LGD codes
                         name_en=raw_dist,
                         census_code=dt_code,
                         centroid_lat=round(centroid.y, 5),
@@ -134,12 +140,12 @@ def ingest_geography(db: Session) -> dict[str, int]:
                     .first()
                 )
                 if not existing_b:
-                    simplified = shp.simplify(0.01, preserve_topology=True)
+                    simplified = shp.simplify(0.02, preserve_topology=True)
                     db.add(
                         AdministrativeBoundary(
                             entity_type="district",
                             entity_id=dist.id,
-                            geom=json.dumps(geom_obj),
+                            geom=json.dumps(shp.__geo_interface__),
                             simplified_geom=json.dumps(simplified.__geo_interface__),
                             publisher=boundary_source.publisher,
                             resolution="District (Census 2011 / DataMeet)",
@@ -172,6 +178,7 @@ def ingest_geography(db: Session) -> dict[str, int]:
             db.flush()
             districts_count += 1
         else:
+            palghar.lgd_code = "675"
             palghar.name_local = "पालघर"
             palghar.effective_from = date(2014, 8, 1)
             palghar.parent_history_note = "Carved out of Thane district effective 2014-08-01"

@@ -15,7 +15,7 @@ class State(Base):
     __tablename__ = "states"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    lgd_code: Mapped[str] = mapped_column(String(16), unique=True, nullable=False, index=True)
+    lgd_code: Mapped[str | None] = mapped_column(String(16), unique=True, nullable=True, index=True)
     name_en: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
     name_local: Mapped[str | None] = mapped_column(String(128))
     state_type: Mapped[str] = mapped_column(String(32), nullable=False, default="State")
@@ -40,7 +40,7 @@ class District(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     state_id: Mapped[int] = mapped_column(ForeignKey("states.id"), nullable=False, index=True)
-    lgd_code: Mapped[str] = mapped_column(String(16), unique=True, nullable=False, index=True)
+    lgd_code: Mapped[str | None] = mapped_column(String(16), unique=True, nullable=True, index=True)
     name_en: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
     name_local: Mapped[str | None] = mapped_column(String(128))
     census_code: Mapped[str | None] = mapped_column(String(16))
@@ -64,7 +64,7 @@ class Subdistrict(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     district_id: Mapped[int] = mapped_column(ForeignKey("districts.id"), nullable=False, index=True)
     state_id: Mapped[int] = mapped_column(ForeignKey("states.id"), nullable=False, index=True)
-    lgd_code: Mapped[str] = mapped_column(String(16), unique=True, nullable=False, index=True)
+    lgd_code: Mapped[str | None] = mapped_column(String(16), unique=True, nullable=True, index=True)
     name_en: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
     name_local: Mapped[str | None] = mapped_column(String(128))
     unit_type: Mapped[str] = mapped_column(String(32), default="Taluka")

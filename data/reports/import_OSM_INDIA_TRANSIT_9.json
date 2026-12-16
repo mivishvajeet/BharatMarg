@@ -3,12 +3,12 @@
   "source_code": "OSM_INDIA_TRANSIT",
   "pipeline_version": "1.1.0",
   "status": "completed",
-  "records_processed": 458,
-  "records_new": 458,
+  "records_processed": 464,
+  "records_new": 464,
   "records_updated": 0,
   "records_unchanged": 0,
   "records_rejected": 0,
   "records_unmatched": 0,
   "records_removed": 0,
-  "completed_at": "2026-12-16T16:39:14.280666+00:00"
+  "completed_at": "2026-12-16T16:40:52.055224+00:00"
 }

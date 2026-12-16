@@ -1,29 +1,29 @@
 {
-  "generated_at": "2026-12-16T16:40:08.324652+00:00",
+  "generated_at": "2026-12-16T16:41:08.723589+00:00",
   "layers": {
     "bronze": {
       "source_files": 9,
-      "source_records": 16363
+      "source_records": 16370
     },
     "silver": {
       "states": 36,
-      "districts": 755,
+      "districts": 758,
       "villages": 14,
-      "active_facilities": 15574,
+      "active_facilities": 15581,
       "removed_facilities": 0,
       "verified_facilities": 0,
-      "unverified_facilities": 15574,
-      "import_errors": 1172,
+      "unverified_facilities": 15581,
+      "import_errors": 879,
       "pending_reconciliation": 29
     },
     "gold": {
       "coverage_assessments": 41,
       "facilities_by_mode": {
-        "bus": 5087,
+        "bus": 5088,
         "rail": 8697,
         "metro": 1172,
         "air": 153,
-        "water": 465
+        "water": 471
       }
     }
   },
@@ -130,38 +130,6 @@
   ],
   "recent_jobs": [
     {
-      "id": 28,
-      "source_id": 9,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 0,
-      "records_rejected": 0
-    },
-    {
-      "id": 27,
-      "source_id": 1,
-      "pipeline_version": "1.1.0",
-      "status": "failed",
-      "records_processed": 0,
-      "records_rejected": 0
-    },
-    {
-      "id": 26,
-      "source_id": 6,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 8697,
-      "records_rejected": 293
-    },
-    {
-      "id": 25,
-      "source_id": 9,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 153,
-      "records_rejected": 0
-    },
-    {
       "id": 24,
       "source_id": 9,
       "pipeline_version": "1.1.0",
@@ -182,7 +150,7 @@
       "source_id": 11,
       "pipeline_version": "1.1.0",
       "status": "completed",
-      "records_processed": 458,
+      "records_processed": 464,
       "records_rejected": 0
     },
     {
@@ -198,7 +166,7 @@
       "source_id": 11,
       "pipeline_version": "1.1.0",
       "status": "completed",
-      "records_processed": 5071,
+      "records_processed": 5072,
       "records_rejected": 0
     },
     {
@@ -207,6 +175,38 @@
       "pipeline_version": "1.1.0",
       "status": "completed",
       "records_processed": 153,
+      "records_rejected": 0
+    },
+    {
+      "id": 18,
+      "source_id": 6,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 8697,
+      "records_rejected": 293
+    },
+    {
+      "id": 17,
+      "source_id": 1,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 14,
+      "records_rejected": 0
+    },
+    {
+      "id": 16,
+      "source_id": 1,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 14,
+      "records_rejected": 0
+    },
+    {
+      "id": 15,
+      "source_id": 2,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 760,
       "records_rejected": 0
     }
   ]
