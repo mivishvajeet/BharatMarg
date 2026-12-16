@@ -1,0 +1,606 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ChevronRight, ExternalLink, Info, List, Map as MapIcon, ArrowLeftRight } from 'lucide-react';
+import { IndiaMap } from '../components/IndiaMap';
+import { SearchBar } from '../components/SearchBar';
+import { Language, translations } from '../i18n/translations';
+import { api } from '../lib/api';
+import { formatAvailabilityLabel, formatIndianNumber, MODE_META } from '../lib/format';
+import { DistrictItem, FacilityItem, SearchResultItem, StateItem, TransportModeCode } from '../types';
+
+interface ExplorePageProps {
+  lang: Language;
+}
+
+export function ExplorePage({ lang }: ExplorePageProps) {
+  const t = translations[lang];
+  const navigate = useNavigate();
+  const { entityType, entityId } = useParams<{ entityType?: string; entityId?: string }>();
+
+  const [mode, setMode] = useState<TransportModeCode>('all');
+  const [states, setStates] = useState<StateItem[]>([]);
+  const [selectedState, setSelectedState] = useState<StateItem | null>(null);
+  const [districts, setDistricts] = useState<DistrictItem[]>([]);
+  const [selectedDistrict, setSelectedDistrict] = useState<DistrictItem | null>(null);
+  const [subdistricts, setSubdistricts] = useState<any[]>([]);
+  const [selectedSubdistrict, setSelectedSubdistrict] = useState<any | null>(null);
+  const [villages, setVillages] = useState<any[]>([]);
+
+  const [facilities, setFacilities] = useState<FacilityItem[]>([]);
+  const [facilityTotal, setFacilityTotal] = useState(0);
+  const [selectedFacility, setSelectedFacility] = useState<any | null>(null);
+
+  const [services, setServices] = useState<any[]>([]);
+  const [selectedServiceRoute, setSelectedServiceRoute] = useState<any | null>(null);
+  const [routeDirection, setRouteDirection] = useState<'outbound' | 'inbound'>('outbound');
+
+  const [coverage, setCoverage] = useState<any | null>(null);
+  const [boundaryGeojson, setBoundaryGeojson] = useState<GeoJSON.FeatureCollection | null>(null);
+  const [centerTarget, setCenterTarget] = useState<{ lat: number; lon: number; zoom: number } | null>(null);
+  const [viewport, setViewport] = useState<{ bbox: string; zoom: number }>({
+    bbox: '68,6.5,97.5,37.5',
+    zoom: 4.3,
+  });
+  const [mobileView, setMobileView] = useState<'map' | 'list'>('map');
+
+  // Initial load: states + national coverage
+  useEffect(() => {
+    api.getStates().then((res) => setStates(res.items)).catch(() => {});
+    api.getNationalCoverage().then((res) => setCoverage(res)).catch(() => {});
+  }, []);
+
+  // Load route params if shareable URL /explore/state/21 etc. is visited
+  useEffect(() => {
+    if (!entityType || !entityId) return;
+    const idNum = Number(entityId);
+    if (Number.isNaN(idNum)) return;
+    if (entityType === 'state') {
+      const found = states.find((s) => s.id === idNum);
+      if (found) handleSelectState(found);
+    } else if (entityType === 'district') {
+      api.getGeographyEntity('district', idNum).then((d) => {
+        setSelectedDistrict(d);
+        if (d.centroid_lat && d.centroid_lon) {
+          setCenterTarget({ lat: d.centroid_lat, lon: d.centroid_lon, zoom: 8.5 });
+        }
+        api.getSubdistricts(d.id).then((sd) => setSubdistricts(sd.items));
+      }).catch(() => {});
+    }
+  }, [entityType, entityId, states]);
+
+  // Fetch viewport facilities whenever mode, selection, or viewport changes
+  useEffect(() => {
+    api
+      .getFacilities({
+        mode,
+        stateId: selectedState?.id,
+        districtId: selectedDistrict?.id,
+        bbox: viewport.bbox,
+        zoom: viewport.zoom,
+        limit: 400,
+      })
+      .then((res) => {
+        setFacilities(res.items);
+        setFacilityTotal(res.total);
+      })
+      .catch(() => {});
+  }, [mode, selectedState?.id, selectedDistrict?.id, viewport.bbox, viewport.zoom]);
+
+  // Load services when Bus or All is selected in a state
+  useEffect(() => {
+    if (mode === 'bus' || selectedState) {
+      api.getServices(mode).then((res) => setServices(res.items)).catch(() => {});
+    } else {
+      setServices([]);
+    }
+  }, [mode, selectedState?.id]);
+
+  const handleViewportChange = useCallback((bbox: string, zoom: number) => {
+    setViewport({ bbox, zoom });
+  }, []);
+
+  const handleSelectState = async (st: StateItem) => {
+    setSelectedState(st);
+    setSelectedDistrict(null);
+    setSelectedSubdistrict(null);
+    setVillages([]);
+    setSelectedFacility(null);
+    setSelectedServiceRoute(null);
+    if (st.centroid_lat && st.centroid_lon) {
+      setCenterTarget({ lat: st.centroid_lat, lon: st.centroid_lon, zoom: 6.3 });
+    }
+    const [dRes, covRes] = await Promise.all([
+      api.getDistricts(st.id, true),
+      api.getStateCoverage(st.id),
+    ]);
+    setDistricts(dRes.items);
+    setCoverage(covRes);
+    const features = dRes.items
+      .filter((d: DistrictItem) => d.boundary_geojson)
+      .map((d: DistrictItem) => ({
+        type: 'Feature' as const,
+        geometry: d.boundary_geojson!,
+        properties: { district_id: d.id, name_en: d.name_en },
+      }));
+    setBoundaryGeojson({ type: 'FeatureCollection', features });
+  };
+
+  const handleSelectDistrict = async (d: DistrictItem) => {
+    setSelectedDistrict(d);
+    setSelectedSubdistrict(null);
+    setVillages([]);
+    setSelectedFacility(null);
+    if (d.centroid_lat && d.centroid_lon) {
+      setCenterTarget({ lat: d.centroid_lat, lon: d.centroid_lon, zoom: 8.6 });
+    }
+    const sdRes = await api.getSubdistricts(d.id);
+    setSubdistricts(sdRes.items);
+    const vRes = await api.getVillages({ districtId: d.id });
+    setVillages(vRes.items);
+  };
+
+  const handleSelectSubdistrict = async (sd: any) => {
+    setSelectedSubdistrict(sd);
+    if (sd.centroid_lat && sd.centroid_lon) {
+      setCenterTarget({ lat: sd.centroid_lat, lon: sd.centroid_lon, zoom: 10.5 });
+    }
+    const vRes = await api.getVillages({ subdistrictId: sd.id });
+    setVillages(vRes.items);
+  };
+
+  const handleResetIndia = () => {
+    setSelectedState(null);
+    setSelectedDistrict(null);
+    setSelectedSubdistrict(null);
+    setDistricts([]);
+    setSubdistricts([]);
+    setVillages([]);
+    setSelectedFacility(null);
+    setSelectedServiceRoute(null);
+    setBoundaryGeojson(null);
+    setCenterTarget({ lat: 22.5937, lon: 78.9629, zoom: 4.3 });
+    api.getNationalCoverage().then(setCoverage).catch(() => {});
+  };
+
+  const handleFacilityClick = async (fac: FacilityItem) => {
+    const detail = await api.getFacility(fac.id);
+    setSelectedFacility(detail);
+  };
+
+  const handleInspectService = async (serviceId: number, dir: 'outbound' | 'inbound' = 'outbound') => {
+    setRouteDirection(dir);
+    const routeData = await api.getServiceRoute(serviceId, dir);
+    setSelectedServiceRoute(routeData);
+    if (routeData.stops?.length > 0) {
+      const mid = routeData.stops[Math.floor(routeData.stops.length / 2)];
+      setCenterTarget({ lat: mid.lat, lon: mid.lon, zoom: 9.2 });
+    }
+  };
+
+  const handleSearchSelect = async (item: SearchResultItem) => {
+    if (item.entity_type === 'village') {
+      navigate(`/village/${item.id}`);
+      return;
+    }
+    if (item.entity_type === 'district') {
+      navigate(`/district/${item.id}`);
+      return;
+    }
+    if (item.entity_type === 'state') {
+      const found = states.find((s) => s.id === item.id);
+      if (found) handleSelectState(found);
+      return;
+    }
+    if (item.entity_type === 'facility') {
+      if (item.lat && item.lon) {
+        setCenterTarget({ lat: item.lat, lon: item.lon, zoom: 12.5 });
+      }
+      const detail = await api.getFacility(item.id);
+      setSelectedFacility(detail);
+      return;
+    }
+    if (item.entity_type === 'service') {
+      handleInspectService(item.id, 'outbound');
+      return;
+    }
+    if (item.entity_type === 'operator') {
+      navigate(`/operators`);
+    }
+  };
+
+  const modes: TransportModeCode[] = ['all', 'bus', 'rail', 'metro', 'air', 'water'];
+
+  return (
+    <div className="flex h-[calc(100vh-3.5rem)] flex-col overflow-hidden">
+      {/* Top Control Strip: Search + Compact Mode Selector + Mobile View Toggle */}
+      <div className="border-b border-slate-200 bg-white px-3 py-2 sm:px-5">
+        <div className="mx-auto flex max-w-[1600px] flex-col gap-2 md:flex-row md:items-center md:justify-between">
+          <div className="w-full md:max-w-md lg:max-w-lg">
+            <SearchBar placeholder={t.searchPlaceholder} onSelect={handleSearchSelect} />
+          </div>
+
+          <div className="flex items-center justify-between gap-2 overflow-x-auto">
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5" role="group" aria-label="Transport mode filter">
+              {modes.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMode(m)}
+                  className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                    mode === m
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-white'
+                  }`}
+                >
+                  {m === 'all' ? t.allModes : lang === 'mr' ? MODE_META[m].labelMr : MODE_META[m].label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileView(mobileView === 'map' ? 'list' : 'map')}
+              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 lg:hidden"
+            >
+              {mobileView === 'map' ? <List className="h-3.5 w-3.5" /> : <MapIcon className="h-3.5 w-3.5" />}
+              <span>{mobileView === 'map' ? t.listView : t.mapView}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Split Area: Map + Contextual Information Panel */}
+      <div className="relative flex flex-1 overflow-hidden">
+        {/* Map Container */}
+        <div className={`relative flex-1 ${mobileView === 'list' ? 'hidden lg:block' : 'block'}`}>
+          <IndiaMap
+            facilities={facilities}
+            boundaryGeojson={boundaryGeojson}
+            routeOverlay={selectedServiceRoute}
+            centerTarget={centerTarget}
+            onViewportChange={handleViewportChange}
+            onFacilityClick={handleFacilityClick}
+            onDistrictClick={(distId) => {
+              const d = districts.find((x) => x.id === distId);
+              if (d) handleSelectDistrict(d);
+            }}
+          />
+        </div>
+
+        {/* Contextual Information Panel (Side panel on desktop, full/sheet on mobile list view) */}
+        <aside
+          className={`w-full overflow-y-auto border-l border-slate-200 bg-white p-4 lg:w-[420px] xl:w-[450px] ${
+            mobileView === 'list' ? 'block' : 'hidden lg:block'
+          }`}
+          aria-label="Selected area information"
+        >
+          {/* Breadcrumbs */}
+          <nav className="mb-3 flex flex-wrap items-center gap-1 text-xs text-slate-500" aria-label="Breadcrumb">
+            <button type="button" onClick={handleResetIndia} className="font-medium text-slate-800 hover:underline">
+              India
+            </button>
+            {selectedState && (
+              <>
+                <ChevronRight className="h-3 w-3" />
+                <button
+                  type="button"
+                  onClick={() => handleSelectState(selectedState)}
+                  className="font-medium text-slate-800 hover:underline"
+                >
+                  {selectedState.name_en}
+                </button>
+              </>
+            )}
+            {selectedDistrict && (
+              <>
+                <ChevronRight className="h-3 w-3" />
+                <button
+                  type="button"
+                  onClick={() => handleSelectDistrict(selectedDistrict)}
+                  className="font-medium text-slate-800 hover:underline"
+                >
+                  {selectedDistrict.name_en}
+                </button>
+              </>
+            )}
+            {selectedSubdistrict && (
+              <>
+                <ChevronRight className="h-3 w-3" />
+                <span className="font-medium text-slate-900">{selectedSubdistrict.name_en}</span>
+              </>
+            )}
+          </nav>
+
+          {/* Selected Service Route Inspector */}
+          {selectedServiceRoute && (
+            <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50/50 p-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-900">
+                    {selectedServiceRoute.evidence_label}
+                  </span>
+                  <h3 className="mt-1 text-sm font-semibold text-slate-900">
+                    Towards {selectedServiceRoute.headsign_en} ({selectedServiceRoute.direction_code})
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleInspectService(
+                      selectedServiceRoute.service_id,
+                      routeDirection === 'outbound' ? 'inbound' : 'outbound'
+                    )
+                  }
+                  className="inline-flex items-center gap-1 rounded border border-amber-300 bg-white px-2 py-1 text-[11px] font-medium text-amber-900 hover:bg-amber-50"
+                >
+                  <ArrowLeftRight className="h-3 w-3" />
+                  Switch direction
+                </button>
+              </div>
+              <ol className="mt-2.5 space-y-1.5 border-l-2 border-amber-400 pl-3 text-xs">
+                {selectedServiceRoute.stops.map((st: any) => (
+                  <li key={st.stop_sequence} className="flex items-center justify-between text-slate-700">
+                    <span>
+                      <span className="font-mono text-[10px] text-slate-400 mr-1.5">{st.stop_sequence}.</span>
+                      {st.name_en}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-2 text-[11px] text-slate-500">
+                Source: {selectedServiceRoute.source} · Verified {selectedServiceRoute.last_verified_at || 'N/A'}
+              </p>
+            </div>
+          )}
+
+          {/* Selected Facility Detail */}
+          {selectedFacility && (
+            <div className="mb-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span
+                    className="inline-block rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase text-white"
+                    style={{ backgroundColor: MODE_META[selectedFacility.mode]?.color || '#475569' }}
+                  >
+                    {selectedFacility.facility_type_name}
+                  </span>
+                  <h3 className="mt-1 text-sm font-bold text-slate-900">{selectedFacility.name_en}</h3>
+                  {selectedFacility.name_local && (
+                    <p className="text-xs text-slate-600">{selectedFacility.name_local}</p>
+                  )}
+                </div>
+                {selectedFacility.code && (
+                  <span className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-xs font-semibold text-slate-700">
+                    {selectedFacility.code}
+                  </span>
+                )}
+              </div>
+
+              {selectedFacility.verified_interchanges?.length > 0 && (
+                <div className="mt-2.5 rounded border border-teal-200 bg-teal-50 p-2 text-xs text-teal-900">
+                  <div className="font-semibold">Verified Interchange</div>
+                  {selectedFacility.verified_interchanges.map((ic: any) => (
+                    <div key={ic.facility_id} className="mt-1">
+                      ↔ {ic.facility_name} ({ic.distance_meters}m, {ic.distance_method})
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {selectedFacility.services?.length > 0 && (
+                <div className="mt-2.5">
+                  <div className="text-xs font-semibold text-slate-700">Verified Services Stopping Here</div>
+                  <div className="mt-1 space-y-1">
+                    {selectedFacility.services.map((svc: any) => (
+                      <button
+                        key={svc.service_id}
+                        type="button"
+                        onClick={() => handleInspectService(svc.service_id, 'outbound')}
+                        className="flex w-full items-center justify-between rounded border border-slate-200 bg-white px-2.5 py-1.5 text-left text-xs hover:border-amber-400"
+                      >
+                        <span className="font-medium text-slate-800">{svc.name_en}</span>
+                        <span className="text-[11px] text-amber-700">View route →</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {selectedFacility.provenance && (
+                <div className="mt-2.5 border-t border-slate-200 pt-2 text-[11px] text-slate-500">
+                  <div>Source: {selectedFacility.provenance.dataset_name}</div>
+                  <div>
+                    Verification: {selectedFacility.verification_status} ({selectedFacility.last_verified_at || 'N/A'})
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Geographic Hierarchy Drilldown */}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-slate-900">
+                {selectedDistrict
+                  ? `${selectedDistrict.name_en} District`
+                  : selectedState
+                  ? `${selectedState.name_en}`
+                  : 'India — National Overview'}
+              </h2>
+              <span className="text-xs text-slate-500">
+                {formatIndianNumber(facilityTotal)} facilities in view
+              </span>
+            </div>
+
+            {selectedDistrict && (
+              <Link
+                to={`/district/${selectedDistrict.id}`}
+                className="flex items-center justify-between rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100"
+              >
+                <span>Open District Village Access Analysis</span>
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+            )}
+
+            {/* Villages list when district or subdistrict is selected */}
+            {villages.length > 0 && (
+              <div>
+                <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Villages ({villages.length})
+                </h3>
+                <div className="max-h-56 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200">
+                  {villages.map((v) => (
+                    <Link
+                      key={v.id}
+                      to={`/village/${v.id}`}
+                      className="flex items-center justify-between px-3 py-2 text-xs hover:bg-slate-50"
+                    >
+                      <div>
+                        <div className="font-medium text-slate-900">{v.name_en}</div>
+                        <div className="text-[11px] text-slate-500">
+                          {v.name_local ? `${v.name_local} · ` : ''}LGD {v.lgd_code}
+                        </div>
+                      </div>
+                      <span
+                        className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${
+                          v.access_status === 'confirmed_service'
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                            : v.access_status === 'confirmed_gap'
+                            ? 'border-rose-200 bg-rose-50 text-rose-800'
+                            : 'border-slate-200 bg-slate-100 text-slate-700'
+                        }`}
+                      >
+                        {v.access_status.replace('_', ' ')}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Subdistricts (Talukas) */}
+            {selectedDistrict && subdistricts.length > 0 && (
+              <div>
+                <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  {selectedState?.local_terminology_subdistrict || 'Subdistrict'}s ({subdistricts.length})
+                </h3>
+                <div className="flex flex-wrap gap-1.5">
+                  {subdistricts.map((sd) => (
+                    <button
+                      key={sd.id}
+                      type="button"
+                      onClick={() => handleSelectSubdistrict(sd)}
+                      className={`rounded-md border px-2.5 py-1 text-xs font-medium ${
+                        selectedSubdistrict?.id === sd.id
+                          ? 'border-slate-900 bg-slate-900 text-white'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      {sd.name_en}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Districts list when State is selected */}
+            {selectedState && !selectedDistrict && districts.length > 0 && (
+              <div>
+                <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Districts ({districts.length})
+                </h3>
+                <div className="grid max-h-56 grid-cols-2 gap-1.5 overflow-y-auto pr-1">
+                  {districts.map((d) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => handleSelectDistrict(d)}
+                      className="truncate rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 hover:border-slate-400 hover:bg-slate-50"
+                    >
+                      {d.name_en}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* States quick-select when at National level */}
+            {!selectedState && states.length > 0 && (
+              <div>
+                <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  States & Union Territories ({states.length})
+                </h3>
+                <div className="grid max-h-52 grid-cols-2 gap-1.5 overflow-y-auto pr-1">
+                  {states.map((st) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => handleSelectState(st)}
+                      className={`truncate rounded-md border px-2.5 py-1.5 text-left text-xs font-medium hover:border-slate-400 hover:bg-slate-50 ${
+                        st.name_en === 'Maharashtra'
+                          ? 'border-amber-300 bg-amber-50/60 text-amber-950'
+                          : 'border-slate-200 bg-white text-slate-700'
+                      }`}
+                    >
+                      {st.name_en}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Bus Services list when available */}
+            {services.length > 0 && (
+              <div>
+                <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Verified Services ({services.length})
+                </h3>
+                <div className="space-y-1.5">
+                  {services.slice(0, 6).map((svc) => (
+                    <button
+                      key={svc.id}
+                      type="button"
+                      onClick={() => handleInspectService(svc.id, 'outbound')}
+                      className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-xs hover:border-amber-400"
+                    >
+                      <div>
+                        <div className="font-medium text-slate-900">{svc.name_en}</div>
+                        <div className="text-[11px] text-slate-500">{svc.operator?.name_en}</div>
+                      </div>
+                      <span className="shrink-0 text-[11px] font-medium text-amber-700">Inspect</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Data Availability Indicators */}
+            {coverage && (
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-800">
+                  <Info className="h-3.5 w-3.5 text-slate-500" />
+                  <span>{t.dataAvailability}</span>
+                </div>
+                <div className="space-y-1.5">
+                  {(coverage.modes || coverage.by_mode || []).map((row: any) => {
+                    const badge = formatAvailabilityLabel(row.facility_locations_status);
+                    return (
+                      <div key={row.mode} className="flex items-center justify-between text-xs">
+                        <span className="font-medium text-slate-700">
+                          {MODE_META[row.mode]?.label || row.mode}
+                        </span>
+                        <span className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${badge.badgeClass}`}>
+                          {badge.symbol} {badge.label}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

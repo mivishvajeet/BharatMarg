@@ -1,0 +1,433 @@
+import json
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+from sqlalchemy import or_
+from sqlalchemy.orm import Session
+
+from app.config import settings
+from app.database import get_db
+from app.models import (
+    AdministrativeBoundary,
+    District,
+    Facility,
+    GeographicAlias,
+    Operator,
+    Service,
+    State,
+    Subdistrict,
+    TransportMode,
+    Village,
+)
+
+router = APIRouter(prefix="/geography", tags=["Geography & Search"])
+limiter = Limiter(key_func=get_remote_address)
+
+_BASEMAP_CACHE: dict | None = None
+
+
+@router.get("/basemap")
+def get_india_vector_basemap(db: Session = Depends(get_db)):
+    """
+    Self-hosted India vector basemap built from local district & state boundaries.
+    Eliminates external tile server dependencies and copyright overlays.
+    """
+    global _BASEMAP_CACHE
+    if _BASEMAP_CACHE is not None:
+        return _BASEMAP_CACHE
+
+    states = {s.id: s for s in db.query(State).all()}
+    districts = {d.id: d for d in db.query(District).all()}
+    boundaries = (
+        db.query(AdministrativeBoundary)
+        .filter(AdministrativeBoundary.entity_type == "district")
+        .all()
+    )
+
+    features = []
+    for b in boundaries:
+        d = districts.get(b.entity_id)
+        if not d:
+            continue
+        st = states.get(d.state_id)
+        geom_str = b.simplified_geom or b.geom
+        if not geom_str:
+            continue
+        features.append({
+            "type": "Feature",
+            "geometry": json.loads(geom_str),
+            "properties": {
+                "district_id": d.id,
+                "district_name": d.name_en,
+                "state_id": d.state_id,
+                "state_name": st.name_en if st else "",
+                "lgd_code": d.lgd_code,
+            },
+        })
+
+    _BASEMAP_CACHE = {"type": "FeatureCollection", "features": features}
+    return _BASEMAP_CACHE
+
+
+@router.get("/states")
+def list_states(db: Session = Depends(get_db)):
+    states = db.query(State).filter(State.is_active == True).order_by(State.name_en.asc()).all()  # noqa: E712
+    return {
+        "count": len(states),
+        "items": [
+            {
+                "id": s.id,
+                "lgd_code": s.lgd_code,
+                "name_en": s.name_en,
+                "name_local": s.name_local,
+                "state_type": s.state_type,
+                "iso_code": s.iso_code,
+                "local_terminology_subdistrict": s.local_terminology_subdistrict,
+                "centroid_lat": s.centroid_lat,
+                "centroid_lon": s.centroid_lon,
+            }
+            for s in states
+        ],
+    }
+
+
+@router.get("/districts")
+def list_districts(
+    state_id: int | None = Query(default=None),
+    include_boundary: bool = Query(default=False),
+    db: Session = Depends(get_db),
+):
+    q = db.query(District).filter(District.is_active == True)  # noqa: E712
+    if state_id is not None:
+        q = q.filter(District.state_id == state_id)
+    districts = q.order_by(District.name_en.asc()).all()
+
+    boundaries_map = {}
+    if include_boundary and districts:
+        ids = [d.id for d in districts]
+        bnds = (
+            db.query(AdministrativeBoundary)
+            .filter(AdministrativeBoundary.entity_type == "district", AdministrativeBoundary.entity_id.in_(ids))
+            .all()
+        )
+        for b in bnds:
+            boundaries_map[b.entity_id] = json.loads(b.simplified_geom or b.geom)
+
+    items = []
+    for d in districts:
+        item = {
+            "id": d.id,
+            "state_id": d.state_id,
+            "lgd_code": d.lgd_code,
+            "name_en": d.name_en,
+            "name_local": d.name_local,
+            "census_code": d.census_code,
+            "centroid_lat": d.centroid_lat,
+            "centroid_lon": d.centroid_lon,
+        }
+        if include_boundary:
+            item["boundary_geojson"] = boundaries_map.get(d.id)
+        items.append(item)
+    return {"count": len(items), "items": items}
+
+
+@router.get("/subdistricts")
+def list_subdistricts(
+    district_id: int | None = Query(default=None),
+    state_id: int | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    q = db.query(Subdistrict).filter(Subdistrict.is_active == True)  # noqa: E712
+    if district_id is not None:
+        q = q.filter(Subdistrict.district_id == district_id)
+    if state_id is not None:
+        q = q.filter(Subdistrict.state_id == state_id)
+    rows = q.order_by(Subdistrict.name_en.asc()).all()
+    return {
+        "count": len(rows),
+        "items": [
+            {
+                "id": sd.id,
+                "district_id": sd.district_id,
+                "state_id": sd.state_id,
+                "lgd_code": sd.lgd_code,
+                "name_en": sd.name_en,
+                "name_local": sd.name_local,
+                "unit_type": sd.unit_type,
+                "centroid_lat": sd.centroid_lat,
+                "centroid_lon": sd.centroid_lon,
+            }
+            for sd in rows
+        ],
+    }
+
+
+@router.get("/villages")
+def list_villages(
+    subdistrict_id: int | None = Query(default=None),
+    district_id: int | None = Query(default=None),
+    state_id: int | None = Query(default=None),
+    access_status: str | None = Query(default=None),
+    limit: int = Query(default=50, le=200),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+):
+    q = db.query(Village).filter(Village.is_active == True)  # noqa: E712
+    if subdistrict_id is not None:
+        q = q.filter(Village.subdistrict_id == subdistrict_id)
+    if district_id is not None:
+        q = q.filter(Village.district_id == district_id)
+    if state_id is not None:
+        q = q.filter(Village.state_id == state_id)
+    if access_status is not None:
+        q = q.filter(Village.access_status == access_status)
+
+    total = q.count()
+    rows = q.order_by(Village.name_en.asc()).offset(offset).limit(limit).all()
+    return {
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+        "items": [
+            {
+                "id": v.id,
+                "subdistrict_id": v.subdistrict_id,
+                "district_id": v.district_id,
+                "state_id": v.state_id,
+                "lgd_code": v.lgd_code,
+                "name_en": v.name_en,
+                "name_local": v.name_local,
+                "population": v.population,
+                "census_year": v.census_year,
+                "centroid_lat": v.centroid_lat,
+                "centroid_lon": v.centroid_lon,
+                "access_status": v.access_status,
+            }
+            for v in rows
+        ],
+    }
+
+
+@router.get("/search")
+@limiter.limit(settings.RATE_LIMIT_SEARCH)
+def search_places_and_transport(
+    request: Request,
+    q: str = Query(min_length=2, max_length=100),
+    limit: int = Query(default=20, le=50),
+    db: Session = Depends(get_db),
+):
+    """
+    Fast, disambiguated search across States, Districts, Subdistricts, Villages,
+    Transport Facilities, Operators, and Services (English, local names & aliases).
+    """
+    pattern = f"%{q.strip()}%"
+    results: list[dict] = []
+
+    states_map = {s.id: s for s in db.query(State).all()}
+    districts_map = {d.id: d for d in db.query(District).all()}
+    subdistricts_map = {sd.id: sd for sd in db.query(Subdistrict).all()}
+    modes_map = {m.id: m for m in db.query(TransportMode).all()}
+
+    # 1. States
+    for s in db.query(State).filter(or_(State.name_en.ilike(pattern), State.name_local.ilike(pattern))).limit(5):
+        results.append({
+            "entity_type": "state",
+            "id": s.id,
+            "name_en": s.name_en,
+            "name_local": s.name_local,
+            "lgd_code": s.lgd_code,
+            "subtitle": s.state_type,
+            "lat": s.centroid_lat,
+            "lon": s.centroid_lon,
+            "url": f"/explore/state/{s.id}",
+        })
+
+    # 2. Districts (including aliases like Chhatrapati Sambhajinagar)
+    alias_dist_ids = [
+        a.entity_id
+        for a in db.query(GeographicAlias)
+        .filter(GeographicAlias.entity_type == "district", GeographicAlias.alias_name.ilike(pattern))
+        .limit(5)
+    ]
+    dist_query = db.query(District).filter(
+        or_(District.name_en.ilike(pattern), District.name_local.ilike(pattern), District.id.in_(alias_dist_ids))
+    ).limit(8)
+    for d in dist_query:
+        st = states_map.get(d.state_id)
+        results.append({
+            "entity_type": "district",
+            "id": d.id,
+            "name_en": d.name_en,
+            "name_local": d.name_local,
+            "lgd_code": d.lgd_code,
+            "subtitle": f"District | {st.name_en if st else ''}",
+            "state_id": d.state_id,
+            "lat": d.centroid_lat,
+            "lon": d.centroid_lon,
+            "url": f"/district/{d.id}",
+        })
+
+    # 3. Subdistricts (Talukas / Tehsils)
+    for sd in db.query(Subdistrict).filter(or_(Subdistrict.name_en.ilike(pattern), Subdistrict.name_local.ilike(pattern))).limit(6):
+        d = districts_map.get(sd.district_id)
+        st = states_map.get(sd.state_id)
+        results.append({
+            "entity_type": "subdistrict",
+            "id": sd.id,
+            "name_en": sd.name_en,
+            "name_local": sd.name_local,
+            "lgd_code": sd.lgd_code,
+            "subtitle": f"{sd.unit_type} | {d.name_en if d else ''} | {st.name_en if st else ''}",
+            "district_id": sd.district_id,
+            "state_id": sd.state_id,
+            "lat": sd.centroid_lat,
+            "lon": sd.centroid_lon,
+            "url": f"/explore/subdistrict/{sd.id}",
+        })
+
+    # 4. Villages (always show Place | Taluka | District | State for disambiguation)
+    for v in db.query(Village).filter(or_(Village.name_en.ilike(pattern), Village.name_local.ilike(pattern))).limit(8):
+        sd = subdistricts_map.get(v.subdistrict_id)
+        d = districts_map.get(v.district_id)
+        st = states_map.get(v.state_id)
+        results.append({
+            "entity_type": "village",
+            "id": v.id,
+            "name_en": v.name_en,
+            "name_local": v.name_local,
+            "lgd_code": v.lgd_code,
+            "subtitle": f"{v.name_en} | {sd.name_en if sd else ''} | {d.name_en if d else ''} | {st.name_en if st else ''}",
+            "subdistrict_id": v.subdistrict_id,
+            "district_id": v.district_id,
+            "state_id": v.state_id,
+            "lat": v.centroid_lat,
+            "lon": v.centroid_lon,
+            "url": f"/village/{v.id}",
+        })
+
+    # 5. Transport Facilities
+    facs = (
+        db.query(Facility)
+        .filter(
+            or_(
+                Facility.name_en.ilike(pattern),
+                Facility.name_local.ilike(pattern),
+                Facility.code.ilike(pattern),
+            )
+        )
+        .limit(10)
+        .all()
+    )
+    for f in facs:
+        m = modes_map.get(f.mode_id)
+        st = states_map.get(f.state_id)
+        d = districts_map.get(f.district_id)
+        loc_parts = [p for p in [d.name_en if d else None, st.name_en if st else None] if p]
+        results.append({
+            "entity_type": "facility",
+            "id": f.id,
+            "mode": m.code if m else None,
+            "code": f.code,
+            "name_en": f.name_en,
+            "name_local": f.name_local,
+            "subtitle": f"{m.name_en if m else 'Facility'} ({f.code or 'N/A'})" + (f" | {', '.join(loc_parts)}" if loc_parts else ""),
+            "lat": f.lat,
+            "lon": f.lon,
+            "url": f"/facility/{f.id}",
+        })
+
+    # 6. Operators & Services
+    for op in db.query(Operator).filter(or_(Operator.name_en.ilike(pattern), Operator.code.ilike(pattern))).limit(4):
+        m = modes_map.get(op.mode_id)
+        results.append({
+            "entity_type": "operator",
+            "id": op.id,
+            "name_en": op.name_en,
+            "name_local": op.name_local,
+            "subtitle": f"Operator ({m.name_en if m else ''})",
+            "url": f"/operators/{op.id}",
+        })
+
+    for svc in db.query(Service).filter(or_(Service.name_en.ilike(pattern), Service.service_code.ilike(pattern))).limit(5):
+        m = modes_map.get(svc.mode_id)
+        results.append({
+            "entity_type": "service",
+            "id": svc.id,
+            "name_en": svc.name_en,
+            "name_local": svc.name_local,
+            "subtitle": f"{m.name_en if m else ''} Service ({svc.service_code or ''})",
+            "url": f"/service/{svc.id}",
+        })
+
+    return {"query": q, "count": len(results[:limit]), "items": results[:limit]}
+
+
+@router.get("/{entity_type}/{entity_id}")
+def get_geography_entity(entity_type: str, entity_id: int, db: Session = Depends(get_db)):
+    if entity_type == "state":
+        s = db.query(State).filter(State.id == entity_id).first()
+        if not s:
+            raise HTTPException(status_code=404, detail="State not found")
+        districts = db.query(District).filter(District.state_id == s.id).order_by(District.name_en.asc()).all()
+        return {
+            "entity_type": "state",
+            "id": s.id,
+            "lgd_code": s.lgd_code,
+            "name_en": s.name_en,
+            "name_local": s.name_local,
+            "state_type": s.state_type,
+            "local_terminology_subdistrict": s.local_terminology_subdistrict,
+            "centroid_lat": s.centroid_lat,
+            "centroid_lon": s.centroid_lon,
+            "district_count": len(districts),
+            "districts": [{"id": d.id, "name_en": d.name_en, "name_local": d.name_local, "lgd_code": d.lgd_code} for d in districts],
+        }
+    if entity_type == "district":
+        d = db.query(District).filter(District.id == entity_id).first()
+        if not d:
+            raise HTTPException(status_code=404, detail="District not found")
+        st = db.query(State).filter(State.id == d.state_id).first()
+        bnd = (
+            db.query(AdministrativeBoundary)
+            .filter(AdministrativeBoundary.entity_type == "district", AdministrativeBoundary.entity_id == d.id)
+            .first()
+        )
+        subdistricts = db.query(Subdistrict).filter(Subdistrict.district_id == d.id).order_by(Subdistrict.name_en.asc()).all()
+        return {
+            "entity_type": "district",
+            "id": d.id,
+            "lgd_code": d.lgd_code,
+            "name_en": d.name_en,
+            "name_local": d.name_local,
+            "state": {"id": st.id, "name_en": st.name_en, "name_local": st.name_local} if st else None,
+            "centroid_lat": d.centroid_lat,
+            "centroid_lon": d.centroid_lon,
+            "boundary_geojson": json.loads(bnd.simplified_geom or bnd.geom) if bnd else None,
+            "boundary_provenance": {
+                "publisher": bnd.publisher,
+                "resolution": bnd.resolution,
+                "license_terms": bnd.license_terms,
+            } if bnd else None,
+            "subdistricts": [{"id": sd.id, "name_en": sd.name_en, "name_local": sd.name_local, "unit_type": sd.unit_type} for sd in subdistricts],
+        }
+    if entity_type == "subdistrict":
+        sd = db.query(Subdistrict).filter(Subdistrict.id == entity_id).first()
+        if not sd:
+            raise HTTPException(status_code=404, detail="Subdistrict not found")
+        d = db.query(District).filter(District.id == sd.district_id).first()
+        st = db.query(State).filter(State.id == sd.state_id).first()
+        villages = db.query(Village).filter(Village.subdistrict_id == sd.id).order_by(Village.name_en.asc()).all()
+        return {
+            "entity_type": "subdistrict",
+            "id": sd.id,
+            "lgd_code": sd.lgd_code,
+            "name_en": sd.name_en,
+            "name_local": sd.name_local,
+            "unit_type": sd.unit_type,
+            "centroid_lat": sd.centroid_lat,
+            "centroid_lon": sd.centroid_lon,
+            "district": {"id": d.id, "name_en": d.name_en} if d else None,
+            "state": {"id": st.id, "name_en": st.name_en} if st else None,
+            "villages": [{"id": v.id, "name_en": v.name_en, "name_local": v.name_local, "lgd_code": v.lgd_code, "access_status": v.access_status} for v in villages],
+        }
+    raise HTTPException(status_code=400, detail="Unsupported entity_type. Use state, district, or subdistrict.")

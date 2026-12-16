@@ -1,0 +1,13 @@
+{
+  "import_job_id": 2,
+  "source_code": "DATAMEET_RAILWAYS",
+  "pipeline_version": "1.0.0",
+  "status": "completed",
+  "records_processed": 8697,
+  "records_new": 8697,
+  "records_updated": 0,
+  "records_unchanged": 0,
+  "records_rejected": 293,
+  "records_unmatched": 29,
+  "completed_at": "2026-12-16T15:34:02.999797+00:00"
+}

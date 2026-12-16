@@ -1,0 +1,79 @@
+const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+
+async function fetchJson<T>(path: string): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`);
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`API ${res.status}: ${errText}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  getBasemap: () => fetchJson<GeoJSON.FeatureCollection>('/api/v1/geography/basemap'),
+  getStates: () => fetchJson<{ count: number; items: any[] }>('/api/v1/geography/states'),
+  getDistricts: (stateId: number, includeBoundary = false) =>
+    fetchJson<{ count: number; items: any[] }>(
+      `/api/v1/geography/districts?state_id=${stateId}&include_boundary=${includeBoundary}`
+    ),
+  getSubdistricts: (districtId: number) =>
+    fetchJson<{ count: number; items: any[] }>(
+      `/api/v1/geography/subdistricts?district_id=${districtId}`
+    ),
+  getVillages: (params: { subdistrictId?: number; districtId?: number; stateId?: number }) => {
+    const sp = new URLSearchParams();
+    if (params.subdistrictId) sp.set('subdistrict_id', String(params.subdistrictId));
+    if (params.districtId) sp.set('district_id', String(params.districtId));
+    if (params.stateId) sp.set('state_id', String(params.stateId));
+    return fetchJson<{ total: number; items: any[] }>(`/api/v1/geography/villages?${sp.toString()}`);
+  },
+  search: (q: string) =>
+    fetchJson<{ query: string; count: number; items: any[] }>(
+      `/api/v1/geography/search?q=${encodeURIComponent(q)}`
+    ),
+  getGeographyEntity: (entityType: string, id: number) =>
+    fetchJson<any>(`/api/v1/geography/${entityType}/${id}`),
+  getFacilities: (params: {
+    mode?: string;
+    stateId?: number;
+    districtId?: number;
+    bbox?: string;
+    zoom?: number;
+    limit?: number;
+  }) => {
+    const sp = new URLSearchParams();
+    if (params.mode && params.mode !== 'all') sp.set('mode', params.mode);
+    if (params.stateId) sp.set('state_id', String(params.stateId));
+    if (params.districtId) sp.set('district_id', String(params.districtId));
+    if (params.bbox) sp.set('bbox', params.bbox);
+    if (params.zoom !== undefined) sp.set('zoom', String(params.zoom));
+    if (params.limit !== undefined) sp.set('limit', String(params.limit));
+    return fetchJson<{ total: number; returned: number; items: any[] }>(
+      `/api/v1/facilities?${sp.toString()}`
+    );
+  },
+  getFacility: (id: number) => fetchJson<any>(`/api/v1/facilities/${id}`),
+  getServices: (mode?: string) =>
+    fetchJson<{ count: number; items: any[] }>(
+      `/api/v1/services${mode && mode !== 'all' ? `?mode=${mode}` : ''}`
+    ),
+  getService: (id: number) => fetchJson<any>(`/api/v1/services/${id}`),
+  getServiceRoute: (id: number, direction: string) =>
+    fetchJson<any>(`/api/v1/services/${id}/route?direction=${direction}`),
+  findConnections: (fromQ: string, toQ: string) =>
+    fetchJson<any>(
+      `/api/v1/connections/find?from_query=${encodeURIComponent(fromQ)}&to_query=${encodeURIComponent(toQ)}`
+    ),
+  getVillageTransport: (id: number) => fetchJson<any>(`/api/v1/villages/${id}/transport`),
+  getVillageConnections: (id: number) => fetchJson<any>(`/api/v1/villages/${id}/connections`),
+  getDistrictAccess: (id: number, statusFilter?: string) =>
+    fetchJson<any>(
+      `/api/v1/districts/${id}/access${statusFilter ? `?status_filter=${statusFilter}` : ''}`
+    ),
+  getOperators: () => fetchJson<{ count: number; items: any[] }>('/api/v1/operators'),
+  getOperatorStats: (id: number) => fetchJson<any>(`/api/v1/operators/${id}/statistics`),
+  getSources: () => fetchJson<{ count: number; items: any[] }>('/api/v1/sources'),
+  getSourceDetail: (id: number) => fetchJson<any>(`/api/v1/sources/${id}`),
+  getNationalCoverage: () => fetchJson<any>('/api/v1/coverage/national'),
+  getStateCoverage: (id: number) => fetchJson<any>(`/api/v1/coverage/states/${id}`),
+};

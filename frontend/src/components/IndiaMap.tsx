@@ -1,0 +1,343 @@
+import { useEffect, useRef } from 'react';
+import maplibregl from 'maplibre-gl';
+import { api } from '../lib/api';
+import { MODE_META } from '../lib/format';
+import { FacilityItem } from '../types';
+
+interface IndiaMapProps {
+  facilities: FacilityItem[];
+  boundaryGeojson?: GeoJSON.FeatureCollection | null;
+  routeOverlay?: {
+    geometry: GeoJSON.LineString | null;
+    evidence_type: string;
+    stops: Array<{ stop_sequence: number; name_en: string; lat: number; lon: number; facility_id: number }>;
+  } | null;
+  centerTarget?: { lat: number; lon: number; zoom: number } | null;
+  onViewportChange: (bbox: string, zoom: number) => void;
+  onFacilityClick: (facility: FacilityItem) => void;
+  onDistrictClick?: (districtId: number) => void;
+}
+
+// Self-hosted, zero-external-dependency vector basemap style (no external tile servers or copyright overlays)
+const LOCAL_ATLAS_STYLE: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    'india-basemap': {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    },
+  },
+  layers: [
+    {
+      id: 'background-ocean',
+      type: 'background',
+      paint: {
+        'background-color': '#E8EEF5',
+      },
+    },
+    {
+      id: 'india-districts-fill',
+      type: 'fill',
+      source: 'india-basemap',
+      paint: {
+        'fill-color': [
+          'case',
+          ['boolean', ['feature-state', 'hover'], false],
+          '#FEF3C7',
+          '#FAF9F6',
+        ],
+      },
+    },
+    {
+      id: 'india-districts-border',
+      type: 'line',
+      source: 'india-basemap',
+      paint: {
+        'line-color': '#CBD5E1',
+        'line-width': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          4, 0.5,
+          7, 1.0,
+          10, 1.5,
+        ],
+      },
+    },
+  ],
+};
+
+export function IndiaMap({
+  facilities,
+  boundaryGeojson,
+  routeOverlay,
+  centerTarget,
+  onViewportChange,
+  onFacilityClick,
+  onDistrictClick,
+}: IndiaMapProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: LOCAL_ATLAS_STYLE,
+      center: [78.9629, 22.5937],
+      zoom: 4.3,
+      minZoom: 3.5,
+      maxZoom: 18,
+      attributionControl: false,
+    });
+
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+
+    map.on('load', () => {
+      // Load self-hosted 755-district India GeoJSON basemap from backend
+      api.getBasemap()
+        .then((geojson) => {
+          const src = map.getSource('india-basemap') as maplibregl.GeoJSONSource | undefined;
+          if (src) src.setData(geojson);
+        })
+        .catch(() => {});
+
+      // Selected state/district highlight overlay
+      map.addSource('admin-boundaries', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'admin-boundaries-fill',
+        type: 'fill',
+        source: 'admin-boundaries',
+        paint: {
+          'fill-color': '#B45309',
+          'fill-opacity': 0.08,
+        },
+      });
+      map.addLayer({
+        id: 'admin-boundaries-line',
+        type: 'line',
+        source: 'admin-boundaries',
+        paint: {
+          'line-color': '#92400E',
+          'line-width': 1.6,
+          'line-opacity': 0.85,
+        },
+      });
+
+      // Route overlay source & layers (Solid = operator_published, Dashed = estimated_road)
+      map.addSource('selected-route', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'selected-route-solid',
+        type: 'line',
+        source: 'selected-route',
+        filter: ['==', ['get', 'evidence_type'], 'operator_published'],
+        paint: {
+          'line-color': '#B45309',
+          'line-width': 3.5,
+        },
+      });
+      map.addLayer({
+        id: 'selected-route-dashed',
+        type: 'line',
+        source: 'selected-route',
+        filter: ['==', ['get', 'evidence_type'], 'estimated_road'],
+        paint: {
+          'line-color': '#B45309',
+          'line-width': 3,
+          'line-dasharray': [2, 2],
+        },
+      });
+
+      // Facilities source & circle layer
+      map.addSource('facilities', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'facilities-circles',
+        type: 'circle',
+        source: 'facilities',
+        paint: {
+          'circle-radius': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            4, ['case', ['==', ['get', 'is_interchange'], true], 5.5, 3.5],
+            8, ['case', ['==', ['get', 'is_interchange'], true], 7, 5],
+            12, ['case', ['==', ['get', 'is_interchange'], true], 9, 6.5],
+          ],
+          'circle-color': [
+            'match',
+            ['get', 'mode'],
+            'bus', MODE_META.bus.color,
+            'rail', MODE_META.rail.color,
+            'metro', MODE_META.metro.color,
+            'air', MODE_META.air.color,
+            'water', MODE_META.water.color,
+            '#475569',
+          ],
+          'circle-stroke-width': 1.2,
+          'circle-stroke-color': '#ffffff',
+        },
+      });
+
+      // Route stops highlight layer
+      map.addSource('route-stops', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'route-stops-layer',
+        type: 'circle',
+        source: 'route-stops',
+        paint: {
+          'circle-radius': 6,
+          'circle-color': '#FFFFFF',
+          'circle-stroke-width': 2.5,
+          'circle-stroke-color': '#B45309',
+        },
+      });
+
+      // Click handlers
+      map.on('click', 'facilities-circles', (e) => {
+        const feat = e.features?.[0];
+        if (feat?.properties) {
+          onFacilityClick(feat.properties as unknown as FacilityItem);
+        }
+      });
+
+      map.on('click', 'india-districts-fill', (e) => {
+        const facFeatures = map.queryRenderedFeatures(e.point, { layers: ['facilities-circles'] });
+        if (facFeatures.length > 0) return;
+        const feat = e.features?.[0];
+        if (feat?.properties?.district_id && onDistrictClick) {
+          onDistrictClick(Number(feat.properties.district_id));
+        }
+      });
+
+      map.on('mouseenter', 'facilities-circles', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'facilities-circles', () => {
+        map.getCanvas().style.cursor = '';
+      });
+
+      const emitBounds = () => {
+        const b = map.getBounds();
+        const bbox = `${b.getWest().toFixed(4)},${b.getSouth().toFixed(4)},${b.getEast().toFixed(4)},${b.getNorth().toFixed(4)}`;
+        onViewportChange(bbox, Number(map.getZoom().toFixed(2)));
+      };
+
+      emitBounds();
+      map.on('moveend', emitBounds);
+    });
+
+    mapRef.current = map;
+    return () => {
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  // Update facilities GeoJSON
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    const src = map.getSource('facilities') as maplibregl.GeoJSONSource | undefined;
+    if (!src) return;
+    src.setData({
+      type: 'FeatureCollection',
+      features: facilities.map((f) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [f.lon, f.lat] },
+        properties: { ...f },
+      })),
+    });
+  }, [facilities]);
+
+  // Update boundaries GeoJSON
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    const src = map.getSource('admin-boundaries') as maplibregl.GeoJSONSource | undefined;
+    if (!src) return;
+    src.setData(boundaryGeojson || { type: 'FeatureCollection', features: [] });
+  }, [boundaryGeojson]);
+
+  // Update route overlay
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    const routeSrc = map.getSource('selected-route') as maplibregl.GeoJSONSource | undefined;
+    const stopsSrc = map.getSource('route-stops') as maplibregl.GeoJSONSource | undefined;
+    if (routeSrc) {
+      if (routeOverlay?.geometry) {
+        routeSrc.setData({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: routeOverlay.geometry,
+              properties: { evidence_type: routeOverlay.evidence_type },
+            },
+          ],
+        });
+      } else {
+        routeSrc.setData({ type: 'FeatureCollection', features: [] });
+      }
+    }
+    if (stopsSrc) {
+      stopsSrc.setData({
+        type: 'FeatureCollection',
+        features: (routeOverlay?.stops || []).map((s) => ({
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [s.lon, s.lat] },
+          properties: { ...s },
+        })),
+      });
+    }
+  }, [routeOverlay]);
+
+  // Fly to center target when selected entity changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !centerTarget) return;
+    map.flyTo({
+      center: [centerTarget.lon, centerTarget.lat],
+      zoom: centerTarget.zoom,
+      duration: 800,
+    });
+  }, [centerTarget]);
+
+  return (
+    <div className="relative h-full w-full bg-[#E8EEF5]">
+      <div ref={containerRef} className="h-full w-full" aria-label="Interactive public transport map of India" />
+      {/* Accessible Map Legend */}
+      <div className="pointer-events-auto absolute bottom-3 left-3 z-10 hidden rounded-lg border border-slate-200 bg-white/95 p-2.5 text-[11px] shadow-sm sm:block">
+        <div className="mb-1 font-semibold text-slate-700">BharatMarg Atlas Legend</div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1">
+          {Object.entries(MODE_META).map(([key, meta]) => (
+            <div key={key} className="flex items-center gap-1.5">
+              <span
+                className="inline-block h-2.5 w-2.5 rounded-full border border-white shadow-xs"
+                style={{ backgroundColor: meta.color }}
+              />
+              <span className="text-slate-700">{meta.label}</span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-1.5 border-t border-slate-100 pt-1 text-[10px] text-slate-500">
+          <div>─── Verified route geometry</div>
+          <div>- - - Estimated road path</div>
+        </div>
+      </div>
+    </div>
+  );
+}
