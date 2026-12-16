@@ -1,4 +1,4 @@
-name: YatraManch CI
+name: BharatMarg CI
 
 on:
   push:
@@ -7,8 +7,26 @@ on:
     branches: [main, master]
 
 jobs:
-  backend-tests:
+  backend-postgis-tests:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: bharatmarg
+          POSTGRES_PASSWORD: bharatmarg_ci_password
+          POSTGRES_DB: bharatmarg_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U bharatmarg -d bharatmarg_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DATABASE_URL: postgresql+psycopg2://bharatmarg:bharatmarg_ci_password@localhost:5432/bharatmarg_test
+
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,7 +36,7 @@ jobs:
         run: |
           cd backend
           pip install -r requirements.txt
-      - name: Run migrations, ETL idempotency & pytest
+      - name: Run PostGIS migrations, ETL & pytest
         run: |
           cd backend
           alembic upgrade head

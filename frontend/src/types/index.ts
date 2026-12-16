@@ -21,13 +21,40 @@ export interface StateItem {
 export interface DistrictItem {
   id: number;
   state_id: number;
-  lgd_code: string;
+  lgd_code: string | null;
   name_en: string;
   name_local: string | null;
   census_code: string | null;
   centroid_lat: number | null;
   centroid_lon: number | null;
   boundary_geojson?: GeoJSON.Geometry | null;
+}
+
+export interface SubdistrictItem {
+  id: number;
+  district_id: number;
+  state_id: number;
+  lgd_code: string;
+  name_en: string;
+  name_local: string | null;
+  unit_type: string;
+  centroid_lat: number | null;
+  centroid_lon: number | null;
+}
+
+export interface VillageItem {
+  id: number;
+  subdistrict_id: number;
+  district_id: number;
+  state_id: number;
+  lgd_code: string;
+  name_en: string;
+  name_local: string | null;
+  population: number | null;
+  census_year: number | null;
+  centroid_lat: number | null;
+  centroid_lon: number | null;
+  access_status: string;
 }
 
 export interface SearchResultItem {
@@ -64,4 +91,35 @@ export interface FacilityItem {
   is_interchange: boolean;
   verification_status: string;
   last_verified_at: string | null;
+}
+
+export interface ServiceSummaryItem {
+  id: number;
+  service_code: string | null;
+  name_en: string;
+  name_local: string | null;
+  service_type: string;
+  mode: string;
+  operator: { id: number; code: string; name_en: string } | null;
+  source: string | null;
+  last_verified_at: string | null;
+}
+
+export interface DataSourceItem {
+  id: number;
+  source_code: string;
+  dataset_name: string;
+  publisher: string;
+  official_url: string;
+  geographic_coverage: string;
+  reporting_period: string | null;
+  data_format: string;
+  reuse_terms: string;
+  attribution_text: string;
+  refresh_frequency: string | null;
+  last_retrieval_date: string | null;
+  last_verification_date: string | null;
+  known_limitations: string | null;
+  original_source_id: string | null;
+  import_status: string;
 }
