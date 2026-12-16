@@ -1,17 +1,19 @@
 # Nationwide Data Coverage Report
 
-Generated from verified imports as of `2026-12-16`:
+Generated directly from database records at `2026-12-16T16:40:07.586846+00:00`.
 
-## National Totals
-- **States & Union Territories:** 36 (all 28 States + 8 UTs with LGD codes)
-- **Districts & Boundaries:** 755 (reconciled from DataMeet India Maps + Palghar LGD 675)
-- **Rail Facilities:** 8,697 valid Indian Railways stations imported (293 source rows rejected for missing/out-of-bounds geometry; 29 unmatched state strings queued in `place_reconciliation`)
-- **Air Facilities:** 153 operational Indian airports imported from OurAirports/AAI
-- **Metro, Water & Bus:** Reference hubs and Maharashtra MSRTC corridor services imported; nationwide SRTU/GTFS feeds remain pending.
+## Database Totals (Silver Layer)
+- **States & Union Territories:** 36
+- **Districts:** 755
+- **Villages Imported:** 14
+- **Active Facilities:** 15574 (Verified: 0, Unverified/Source-Imported: 15574)
+- **Pending Place Reconciliation:** 29
+- **Import Validation Errors:** 1172
+- **Stale / Pending Sources:** 3 of 11
 
-## Mode-by-Mode Availability
-- **Bus:** Partially available (Maharashtra MSRTC reference terminals, village stops, 3 reference routes, and FY 2023-24 state-level stats; 28+ other state SRTUs pending).
-- **Rail:** Facility locations available nationwide; official timetables & track geometries unavailable.
-- **Metro:** Partially available (DMRC, KMRL, Pune Metro reference hubs; full GTFS feeds pending).
-- **Air:** Facility locations available nationwide; airline schedules require authorised DGCA/OAG feed.
-- **Water:** Partially available (IWAI Varanasi, Kerala SWTD, Maharashtra Maritime Board terminals; rural river crossings awaiting verification).
+## Facilities by Transport Mode (Gold Layer)
+- **BUS:** 5087
+- **RAIL:** 8697
+- **METRO:** 1172
+- **AIR:** 153
+- **WATER:** 465
