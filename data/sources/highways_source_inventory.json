@@ -83,7 +83,29 @@
       "reported_last_updated": "2026-12-16",
       "status": "candidate_dataset_discovered",
       "confidence": "medium_candidate_only",
-      "limitations": "Secondary distribution. Validate downloadable file, schema, duplicates, coordinates, state assignments and NHAI source lineage before loading."
+      "limitations": "Dataful page metadata reports 1,719 rows but only 26 distinct state/UT values, 1,263 distinct toll_plaza_code values among 1,716 non-null codes, 1,279 distinct names, and 1,584 non-null PIU/Regional Office values. These counts require raw-file profiling; repeated codes/names may represent duplicate records or legitimate revisions and must be reconciled, not blindly deduplicated. Coordinates are populated but their field types are reported as strings. Do not infer coverage for all 36 LGD units.",
+      "reported_columns": 9,
+      "previewed_fields": [
+        "data_as_on",
+        "state",
+        "toll_plaza_code",
+        "toll_plaza_name",
+        "toll_plaza_type",
+        "project_implementation_unit",
+        "regional_office",
+        "latitude",
+        "longitude"
+      ],
+      "reported_distinct_state_values": 26,
+      "reported_non_null_state_values": 1718,
+      "reported_distinct_toll_plaza_codes": 1263,
+      "reported_non_null_toll_plaza_codes": 1716,
+      "reported_distinct_plaza_names": 1279,
+      "reported_non_null_latitude": 1719,
+      "reported_non_null_longitude": 1719,
+      "reported_non_null_piu": 1584,
+      "reported_non_null_regional_office": 1584,
+      "reported_data_as_on_distinct_values": 4
     },
     {
       "source_code": "OSM_TOLL_BOOTH",
