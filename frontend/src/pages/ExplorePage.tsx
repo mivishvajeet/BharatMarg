@@ -49,6 +49,8 @@ export function ExplorePage({ lang }: ExplorePageProps) {
   });
   const [mobileView, setMobileView] = useState<'map' | 'list'>('map');
   const [mapTheme, setMapTheme] = useState<'light' | 'dark'>('light');
+  const [showRailCorridors, setShowRailCorridors] = useState<boolean>(false);
+  const [railwayLinesGeojson, setRailwayLinesGeojson] = useState<GeoJSON.FeatureCollection | null>(null);
 
   // Load color-coded Metro networks & lines when Metro mode is active
   useEffect(() => {
@@ -59,6 +61,15 @@ export function ExplorePage({ lang }: ExplorePageProps) {
     api.getMetroNetworks().then((res) => setMetroNetworks(res.items)).catch(() => {});
     api.getMetroLines(selectedMetroNetwork || undefined).then(setMetroLinesGeojson).catch(() => {});
   }, [mode, selectedMetroNetwork]);
+
+  // Load Indian Railways trunk corridors when toggled or Rail mode is active
+  useEffect(() => {
+    if (!showRailCorridors && mode !== 'rail') {
+      setRailwayLinesGeojson(null);
+      return;
+    }
+    api.getRailwayCorridors().then(setRailwayLinesGeojson).catch(() => {});
+  }, [showRailCorridors, mode]);
 
   // Initial load: states + national coverage
   useEffect(() => {
@@ -273,6 +284,19 @@ export function ExplorePage({ lang }: ExplorePageProps) {
 
             <button
               type="button"
+              onClick={() => setShowRailCorridors(!showRailCorridors)}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-1.5 text-xs font-medium ${
+                showRailCorridors || mode === 'rail'
+                  ? 'border-blue-900 bg-blue-900 text-white'
+                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+              title="Toggle Indian Railways corridors overlay"
+            >
+              Rail Lines
+            </button>
+
+            <button
+              type="button"
               onClick={() => setMapTheme(mapTheme === 'light' ? 'dark' : 'light')}
               className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
               title="Toggle light/dark map theme"
@@ -340,6 +364,7 @@ export function ExplorePage({ lang }: ExplorePageProps) {
             facilities={facilities}
             boundaryGeojson={boundaryGeojson}
             metroLinesGeojson={metroLinesGeojson}
+            railwayLinesGeojson={railwayLinesGeojson}
             theme={mapTheme}
             routeOverlay={selectedServiceRoute}
             centerTarget={centerTarget}

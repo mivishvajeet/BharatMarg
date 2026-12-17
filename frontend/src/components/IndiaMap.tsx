@@ -34,12 +34,6 @@ const LOCAL_ATLAS_STYLE: maplibregl.StyleSpecification = {
       data: { type: 'FeatureCollection', features: [] },
       generateId: true,
     },
-    'bhuvan-wms': {
-      type: 'raster',
-      tiles: ['/api/v1/geography/bhuvan-wms?bbox={bbox-epsg-3857}'],
-      tileSize: 256,
-      attribution: 'Bhuvan · National Remote Sensing Centre (NRSC), ISRO',
-    },
   },
   layers: [
     {
@@ -72,18 +66,10 @@ const LOCAL_ATLAS_STYLE: maplibregl.StyleSpecification = {
           'interpolate',
           ['linear'],
           ['zoom'],
-          4, 0.5,
-          7, 1.0,
+          4, 0.6,
+          7, 1.1,
           10, 1.5,
         ],
-      },
-    },
-    {
-      id: 'bhuvan-ngmaps-layer',
-      type: 'raster',
-      source: 'bhuvan-wms',
-      paint: {
-        'raster-opacity': 0.85,
       },
     },
   ],
@@ -133,14 +119,19 @@ export function IndiaMap({
 
     map.on('load', () => {
       setMapReady(true);
-      // Prefer PostGIS vector tiles; retain the GeoJSON path for SQLite development.
+      // Always load local 758-district GeoJSON basemap immediately so India outline is never blank
+      api.getBasemap()
+        .then((geojson) => {
+          const src = map.getSource('india-basemap') as maplibregl.GeoJSONSource | undefined;
+          if (src) src.setData(geojson);
+        })
+        .catch(() => {});
+
+      // Prefer PostGIS vector tiles when enabled
       api.getMapConfig()
         .then((config) => {
           if (!config.vector_tiles_enabled) {
-            return api.getBasemap().then((geojson) => {
-              const src = map.getSource('india-basemap') as maplibregl.GeoJSONSource | undefined;
-              if (src) src.setData(geojson);
-            });
+            return;
           }
 
           map.addSource('admin-vector-tiles', {
@@ -701,8 +692,8 @@ export function IndiaMap({
   }, [theme, mapReady]);
 
   return (
-    <div className={`relative h-full w-full ${theme === 'dark' ? 'bg-slate-900' : 'bg-[#E8E5DA]'}`}>
-      <div ref={containerRef} className="h-full w-full" aria-label="Interactive public transport map of India" />
+    <div className={`relative h-full min-h-[420px] w-full ${theme === 'dark' ? 'bg-slate-900' : 'bg-[#E8E5DA]'}`}>
+      <div ref={containerRef} className="h-full min-h-[420px] w-full" aria-label="Interactive public transport map of India" />
       <button
         type="button"
         onClick={() => {

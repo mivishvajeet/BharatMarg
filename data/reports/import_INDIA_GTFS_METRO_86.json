@@ -1,0 +1,14 @@
+{
+  "import_job_id": 86,
+  "source_code": "INDIA_GTFS_METRO",
+  "pipeline_version": "1.1.0",
+  "status": "completed",
+  "records_processed": 30,
+  "records_new": 30,
+  "records_updated": 0,
+  "records_unchanged": 0,
+  "records_rejected": 0,
+  "records_unmatched": 0,
+  "records_removed": 0,
+  "completed_at": "2026-12-17T15:07:58.024714+00:00"
+}

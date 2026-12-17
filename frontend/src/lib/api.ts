@@ -140,6 +140,8 @@ export const api = {
     fetchJson<GeoJSON.FeatureCollection>(
       `/api/v1/metro/lines${operatorCode ? `?operator_code=${encodeURIComponent(operatorCode)}` : ''}`
     ),
+  getRailwayCorridors: () =>
+    fetchJson<GeoJSON.FeatureCollection>('/api/v1/metro/railway-corridors'),
   getMetroCoverage: () =>
     fetchJson<{
       official_national_benchmark: Record<string, unknown>;

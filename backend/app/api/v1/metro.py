@@ -226,11 +226,43 @@ def explore_metro_route(
     }
 
 
+_RAIL_CORRIDORS_CACHE: dict | None = None
+
+
 @router.get("/railway-corridors")
 def get_railway_junction_corridors(db: Session = Depends(get_db)):
     """
-    Returns major Indian Railways junction hubs GeoJSON for the optional Railway overlay layer.
+    Returns simplified Indian Railways trunk route geometries from DataMeet trains.json
+    (cached in memory) for the optional Railway overlay layer.
     """
+    global _RAIL_CORRIDORS_CACHE
+    if _RAIL_CORRIDORS_CACHE is not None:
+        return _RAIL_CORRIDORS_CACHE
+
+    from shapely.geometry import shape
+    trains_path = Path(settings.DATA_DIR) / "sources" / "datameet_trains.json"
+    if trains_path.exists():
+        raw = json.loads(trains_path.read_text(encoding="utf-8"))
+        features = []
+        for feat in raw.get("features", [])[:160]:
+            geom = feat.get("geometry")
+            props = feat.get("properties") or {}
+            if not geom or geom.get("type") not in {"LineString", "MultiLineString"}:
+                continue
+            shp = shape(geom).simplify(0.02, preserve_topology=True)
+            features.append({
+                "type": "Feature",
+                "geometry": shp.__geo_interface__,
+                "properties": {
+                    "number": props.get("number"),
+                    "name": props.get("name"),
+                    "zone": props.get("zone"),
+                    "mode": "rail",
+                },
+            })
+        _RAIL_CORRIDORS_CACHE = {"type": "FeatureCollection", "features": features}
+        return _RAIL_CORRIDORS_CACHE
+
     rail = db.query(TransportMode).filter(TransportMode.code == "rail").first()
     if not rail:
         return {"type": "FeatureCollection", "features": []}
