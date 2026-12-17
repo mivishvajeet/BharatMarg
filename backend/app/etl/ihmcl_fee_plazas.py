@@ -1,4 +1,4 @@
-""""Extract the IHMCL NH fee-plaza PDF into a loss-aware review staging CSV.
+"""Extract the IHMCL NH fee-plaza PDF into a loss-aware review staging CSV.
 
 This deliberately preserves each row's raw text. It does not publish/import records.
 """
@@ -14,8 +14,7 @@ import pdfplumber
 
 SOURCE_URL = "https://ihmcl.co.in/wp-content/uploads/2026/07/NH-Fee-Plazas-5.pdf"
 EXPECTED_LAST_SERIAL = 1221
-ROW_START = re.compile(r"^\\s*(\\d{1,4})\\s+(.*)$")
-CODE = re.compile(r"^(\\d{3,7})\\s+(.*)$")
+CODE = re.compile(r"^(\d{3,7})\s+(.*)$")
 
 
 def _append_continuation(current: dict[str, object] | None, text: str) -> None:
@@ -56,7 +55,7 @@ def extract_rows(pdf_path: Path) -> list[dict[str, object]]:
                 remainder = line
                 while remainder:
                     boundary = re.search(
-                        rf"(?<!\\d){expected_serial}\\s+(?=\\S)", remainder
+                        rf"(?<!\d){expected_serial}\s+(?=\S)", remainder
                     )
                     if boundary is None:
                         _append_continuation(current, remainder)
@@ -67,15 +66,12 @@ def extract_rows(pdf_path: Path) -> list[dict[str, object]]:
                         rows.append(current)
 
                     entry_text = remainder[boundary.end():]
-                    # If the serial starts the line, this is a normal row start.
-                    # If it occurs later, the prefix was retained on the prior row.
                     current = _new_row(expected_serial, entry_text, page_number)
                     expected_serial += 1
                     remainder = ""
 
-                    # Process any subsequent sequential serial on the same line.
                     next_boundary = re.search(
-                        rf"(?<!\\d){expected_serial}\\s+(?=\\S)", entry_text
+                        rf"(?<!\d){expected_serial}\s+(?=\S)", entry_text
                     )
                     if next_boundary is not None:
                         current["raw_text"] = entry_text[:next_boundary.start()].strip()
@@ -126,7 +122,7 @@ def main() -> None:
     import json
     report = build_report(rows)
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
 
 
