@@ -27,7 +27,23 @@ The strongest current path is to separate the problem into three independently v
 | [OpenStreetMap](https://www.openstreetmap.org/) | Toll coordinate cross-check | Candidate only | Community coverage is incomplete; ODbL obligations apply |
 | [OGD India](https://www.data.gov.in/) / [PIB](https://pib.gov.in/) | Project and status observations | Catalogue discovery pending | Different datasets/releases may have incompatible grains and dates |
 
-The MoRTH annual report states a national NH network length of 146,195 km for FY 2024-25 and includes state/UT-wise schedules. NHAI's FY 2023-24 sustainability report publishes a state/UT table. These are useful aggregate controls, but neither is a substitute for segment geometry. The Dataful listing reports 1,719 toll-plaza rows as of 2026-12-16; treat that as a discovery count, not a verified count of active or complete plazas.
+The MoRTH annual report states a national NH network length of 146,195 km for FY 2024-25 and includes state/UT-wise schedules. NHAI's FY 2023-24 sustainability report publishes a state/UT table. These are useful aggregate controls, but neither is a substitute for segment geometry. The Dataful listing reports 1,719 rows as of 2026-12-16, but its published column profile already exposes material coverage and quality gaps: only 26 distinct state/UT values, 1,263 distinct plaza codes among 1,716 non-null codes, 1,279 distinct plaza names, and 1,584 non-null PIU/Regional Office values. Coordinates are present on all rows but are typed as strings in the published metadata. Treat these as profile indicators pending raw-file inspection, not a verified count of active or complete plazas.
+
+## Toll candidate: initial quality profile
+
+The [Dataful dataset page](https://dataful.in/datasets/21597/) reports nine columns: reference date, state, plaza code, plaza name, plaza type, PIU, Regional Office, latitude and longitude. Its published profile shows:
+
+| Field | Published profile | Implication |
+|---|---:|---|
+| Rows | 1,719 | Candidate rows, not necessarily unique plazas |
+| Distinct state/UT values | 26 (1,718 non-null) | Does not cover all 36 LGD units in the published profile |
+| Distinct plaza codes | 1,263 (1,716 non-null) | Code repetition requires reconciliation; do not blindly deduplicate |
+| Distinct plaza names | 1,279 | Names are not reliable unique keys |
+| PIU / Regional Office | 1,584 non-null each | Administrative metadata is incomplete |
+| Latitude / longitude | 1,719 non-null each | Coordinates exist, but are typed as strings in the metadata |
+| Reference date | 4 distinct values | Rows may reflect multiple data snapshots |
+
+These are counts published by the distributor's metadata, not our independent raw-file validation. The next step is to retrieve the actual CSV/Parquet, parse coordinate strings safely, inspect the four reference dates, and group repeated codes by date/name/coordinate before deciding whether they are duplicate snapshots or separate operational records.
 
 ## State/UT coverage register
 
