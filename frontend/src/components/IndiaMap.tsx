@@ -128,6 +128,7 @@ export function IndiaMap({
               districts: 'district_id',
               subdistricts: 'subdistrict_id',
               villages: 'village_id',
+              cities: 'city_id',
             },
           });
 
@@ -218,6 +219,22 @@ export function IndiaMap({
               'line-color': '#B45309',
               'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 14, 1.3],
               'line-opacity': 0.85,
+            },
+          }, 'facilities-clusters');
+
+          map.addLayer({
+            id: 'city-vector-points',
+            type: 'circle',
+            source: 'admin-vector-tiles',
+            'source-layer': 'cities',
+            minzoom: 5,
+            maxzoom: 12,
+            paint: {
+              'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 2.5, 9, 5.5, 12, 7],
+              'circle-color': '#B45309',
+              'circle-stroke-color': '#FFFFFF',
+              'circle-stroke-width': 1.2,
+              'circle-opacity': 0.92,
             },
           }, 'facilities-clusters');
 
