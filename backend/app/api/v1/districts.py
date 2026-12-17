@@ -1,11 +1,11 @@
 import csv
 import io
-import json
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.services.geo_utils import geometry_to_geojson
 from app.models import (
     AdministrativeBoundary,
     CoverageAssessment,
@@ -82,7 +82,7 @@ def get_district_access(
             "comparability_note": "Districts are comparable only when reporting periods, definitions, and LGD village import coverage match.",
             "notes": cov.notes if cov else "Village census import for this district is pending.",
         },
-        "boundary_geojson": json.loads(bnd.simplified_geom or bnd.geom) if bnd else None,
+        "boundary_geojson": geometry_to_geojson(bnd.simplified_geom or bnd.geom) if bnd else None,
         "villages": [
             {
                 "id": v.id,
