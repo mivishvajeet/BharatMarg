@@ -21,6 +21,8 @@ async function fetchJson<T>(path: string, signal?: AbortSignal): Promise<T> {
 }
 
 export const api = {
+  getMapConfig: () => fetchJson<{ vector_tiles_enabled: boolean; tile_url: string; tile_max_zoom: number; available_layers: string[] }>('/api/v1/geography/map-config'),
+  getVectorTileTemplate: () => `${API_BASE}/api/v1/geography/tiles/{z}/{x}/{y}.pbf`,
   getBasemap: () => fetchJson<GeoJSON.FeatureCollection>('/api/v1/geography/basemap'),
   getStates: () => fetchJson<{ count: number; items: StateItem[] }>('/api/v1/geography/states'),
   getDistricts: (stateId: number, includeBoundary = false) =>
