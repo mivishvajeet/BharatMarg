@@ -1,5 +1,6 @@
-import json
 from shapely.geometry import shape
+
+from app.services.geo_utils import geometry_to_geojson
 
 from app.database import SessionLocal
 from app.models import AdministrativeBoundary, District
@@ -28,7 +29,7 @@ def test_all_district_boundaries_are_valid_polygons():
         boundaries = db.query(AdministrativeBoundary).filter(AdministrativeBoundary.entity_type == "district").limit(100).all()
         assert len(boundaries) > 0
         for b in boundaries:
-            shp = shape(json.loads(b.geom))
+            shp = shape(geometry_to_geojson(b.geom))
             assert shp.is_valid, f"Invalid boundary geometry for entity_id={b.entity_id}"
             assert b.simplified_geom is not None
     finally:
