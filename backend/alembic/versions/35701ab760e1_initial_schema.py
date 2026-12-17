@@ -9,7 +9,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
-import app.database
+from geoalchemy2 import Geometry
 
 
 # revision identifiers, used by Alembic.
@@ -98,8 +98,8 @@ def upgrade() -> None:
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('entity_type', sa.String(length=32), nullable=False),
     sa.Column('entity_id', sa.Integer(), nullable=False),
-    sa.Column('geom', app.database.GeometryColumn(), nullable=False),
-    sa.Column('simplified_geom', app.database.GeometryColumn(), nullable=True),
+    sa.Column('geom', Geometry(geometry_type='MULTIPOLYGON', srid=4326), nullable=False),
+    sa.Column('simplified_geom', Geometry(geometry_type='MULTIPOLYGON', srid=4326), nullable=True),
     sa.Column('publisher', sa.String(length=255), nullable=False),
     sa.Column('publication_date', sa.Date(), nullable=True),
     sa.Column('resolution', sa.String(length=64), nullable=True),
@@ -420,7 +420,7 @@ def upgrade() -> None:
     sa.Column('census_year', sa.Integer(), nullable=True),
     sa.Column('centroid_lat', sa.Float(), nullable=True),
     sa.Column('centroid_lon', sa.Float(), nullable=True),
-    sa.Column('geom', app.database.GeometryColumn(), nullable=True),
+    sa.Column('geom', Geometry(geometry_type='POINT', srid=4326), nullable=True),
     sa.Column('source_id', sa.Integer(), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False),
@@ -470,7 +470,7 @@ def upgrade() -> None:
     sa.Column('census_year', sa.Integer(), nullable=True),
     sa.Column('centroid_lat', sa.Float(), nullable=True),
     sa.Column('centroid_lon', sa.Float(), nullable=True),
-    sa.Column('geom', app.database.GeometryColumn(), nullable=True),
+    sa.Column('geom', Geometry(geometry_type='POINT', srid=4326), nullable=True),
     sa.Column('access_status', sa.String(length=32), nullable=False),
     sa.Column('is_active', sa.Boolean(), nullable=False),
     sa.Column('source_id', sa.Integer(), nullable=True),
@@ -505,7 +505,7 @@ def upgrade() -> None:
     sa.Column('city_id', sa.Integer(), nullable=True),
     sa.Column('lat', sa.Float(), nullable=False),
     sa.Column('lon', sa.Float(), nullable=False),
-    sa.Column('geom', app.database.GeometryColumn(), nullable=True),
+    sa.Column('geom', Geometry(geometry_type='POINT', srid=4326), nullable=True),
     sa.Column('station_category', sa.String(length=32), nullable=True),
     sa.Column('railway_zone', sa.String(length=32), nullable=True),
     sa.Column('railway_division', sa.String(length=64), nullable=True),
@@ -549,7 +549,7 @@ def upgrade() -> None:
     sa.Column('name_local', sa.String(length=128), nullable=True),
     sa.Column('lat', sa.Float(), nullable=False),
     sa.Column('lon', sa.Float(), nullable=False),
-    sa.Column('geom', app.database.GeometryColumn(), nullable=True),
+    sa.Column('geom', Geometry(geometry_type='POINT', srid=4326), nullable=True),
     sa.Column('is_accessible', sa.Boolean(), nullable=False),
     sa.Column('source_id', sa.Integer(), nullable=False),
     sa.Column('last_verified_at', sa.Date(), nullable=True),
@@ -681,7 +681,7 @@ def upgrade() -> None:
     op.create_table('route_shapes',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.Column('route_id', sa.Integer(), nullable=False),
-    sa.Column('geom', app.database.GeometryColumn(), nullable=False),
+    sa.Column('geom', Geometry(geometry_type='LINESTRING', srid=4326), nullable=False),
     sa.Column('length_meters', sa.Float(), nullable=True),
     sa.Column('evidence_type', sa.String(length=32), nullable=False),
     sa.Column('source_id', sa.Integer(), nullable=False),
