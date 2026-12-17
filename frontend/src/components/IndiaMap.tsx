@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
 import { api } from '../lib/api';
 import { MODE_META } from '../lib/format';
@@ -93,10 +93,11 @@ export function IndiaMap({
 }: IndiaMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
-  const callbacksRef = useRef({ onFacilityClick, onDistrictClick, onVillageClick });
+  const [mapReady, setMapReady] = useState(false);
+  const callbacksRef = useRef({ onFacilityClick, onDistrictClick, onVillageClick, onViewportChange });
 
   useEffect(() => {
-    callbacksRef.current = { onFacilityClick, onDistrictClick, onVillageClick };
+    callbacksRef.current = { onFacilityClick, onDistrictClick, onVillageClick, onViewportChange };
   }, [onFacilityClick, onDistrictClick, onVillageClick]);
 
   useEffect(() => {
@@ -115,6 +116,7 @@ export function IndiaMap({
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
     map.on('load', () => {
+      setMapReady(true);
       // Prefer PostGIS vector tiles; retain the GeoJSON path for SQLite development.
       api.getMapConfig()
         .then((config) => {
@@ -451,7 +453,7 @@ export function IndiaMap({
       const emitBounds = () => {
         const b = map.getBounds();
         const bbox = `${b.getWest().toFixed(4)},${b.getSouth().toFixed(4)},${b.getEast().toFixed(4)},${b.getNorth().toFixed(4)}`;
-        onViewportChange(bbox, Number(map.getZoom().toFixed(2)));
+        callbacksRef.current.onViewportChange(bbox, Number(map.getZoom().toFixed(2)));
       };
 
       emitBounds();
@@ -462,6 +464,7 @@ export function IndiaMap({
     return () => {
       map.remove();
       mapRef.current = null;
+      setMapReady(false);
     };
   }, []);
 
@@ -479,7 +482,7 @@ export function IndiaMap({
         properties: { ...f },
       })),
     });
-  }, [facilities]);
+  }, [facilities, mapReady]);
 
   // Update boundaries GeoJSON
   useEffect(() => {
@@ -488,7 +491,7 @@ export function IndiaMap({
     const src = map.getSource('admin-boundaries') as maplibregl.GeoJSONSource | undefined;
     if (!src) return;
     src.setData(boundaryGeojson || { type: 'FeatureCollection', features: [] });
-  }, [boundaryGeojson]);
+  }, [boundaryGeojson, mapReady]);
 
   // Update route overlay
   useEffect(() => {
@@ -522,7 +525,7 @@ export function IndiaMap({
         })),
       });
     }
-  }, [routeOverlay]);
+  }, [routeOverlay, mapReady]);
 
   // Fly to center target when selected entity changes
   useEffect(() => {
