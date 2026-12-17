@@ -27,7 +27,7 @@ def test_extract_rows_keeps_wrapped_text_and_page(monkeypatch, tmp_path: Path):
 
     class FakePdf:
         pages = [
-            FakePage("S. No. NETC Plaza Code Fee Plaza Name\\n1 1002 Alpha Toll Plaza\\ncontinued section details\\n2 Bravo Toll Plaza"),
+            FakePage("S. No. NETC Plaza Code Fee Plaza Name\n1 1002 Alpha Toll Plaza\ncontinued section details\n2 Bravo Toll Plaza"),
             FakePage("3 3003 Charlie Toll Plaza"),
         ]
 
