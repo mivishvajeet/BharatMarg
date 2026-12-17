@@ -5,7 +5,7 @@ from slowapi.errors import RateLimitExceeded
 
 from app.api.v1 import (
     admin, coverage, districts, facilities, geography, highways,
-    operators, services, sources, villages,
+    metro, operators, services, sources, villages,
 )
 from app.config import settings
 
@@ -44,3 +44,4 @@ app.include_router(sources.router, prefix=API_PREFIX)
 app.include_router(coverage.router, prefix=API_PREFIX)
 app.include_router(admin.router, prefix=API_PREFIX)
 app.include_router(highways.router, prefix=API_PREFIX)
+app.include_router(metro.router, prefix=API_PREFIX)

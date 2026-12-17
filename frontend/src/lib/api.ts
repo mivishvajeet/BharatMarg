@@ -119,4 +119,21 @@ export const api = {
   getSourceDetail: (id: number) => fetchJson<Record<string, unknown>>(`/api/v1/sources/${id}`),
   getNationalCoverage: () => fetchJson<Record<string, unknown>>('/api/v1/coverage/national'),
   getStateCoverage: (id: number) => fetchJson<Record<string, unknown>>(`/api/v1/coverage/states/${id}`),
+  getMetroNetworks: () =>
+    fetchJson<{
+      count: number;
+      items: Array<{
+        operator_id: number;
+        code: string;
+        name_en: string;
+        line_count: number;
+        center_lat: number;
+        center_lon: number;
+        zoom: number;
+      }>;
+    }>('/api/v1/metro/networks'),
+  getMetroLines: (operatorCode?: string) =>
+    fetchJson<GeoJSON.FeatureCollection>(
+      `/api/v1/metro/lines${operatorCode ? `?operator_code=${encodeURIComponent(operatorCode)}` : ''}`
+    ),
 };

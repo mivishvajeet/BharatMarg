@@ -43,6 +43,8 @@ class Service(Base):
     name_en: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     name_local: Mapped[str | None] = mapped_column(String(255))
     service_type: Mapped[str] = mapped_column(String(64), nullable=False, default="Regular")
+    line_color: Mapped[str | None] = mapped_column(String(32))
+    opening_date: Mapped[date | None] = mapped_column(Date)
     source_id: Mapped[int] = mapped_column(ForeignKey("data_sources.id"), nullable=False)
     reporting_period_id: Mapped[int | None] = mapped_column(ForeignKey("reporting_periods.id"))
     last_verified_at: Mapped[date | None] = mapped_column(Date)

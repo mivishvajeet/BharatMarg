@@ -36,6 +36,10 @@ export function ExplorePage({ lang }: ExplorePageProps) {
   const [selectedServiceRoute, setSelectedServiceRoute] = useState<any | null>(null);
   const [routeDirection, setRouteDirection] = useState<'outbound' | 'inbound'>('outbound');
 
+  const [metroNetworks, setMetroNetworks] = useState<any[]>([]);
+  const [selectedMetroNetwork, setSelectedMetroNetwork] = useState<string>('');
+  const [metroLinesGeojson, setMetroLinesGeojson] = useState<GeoJSON.FeatureCollection | null>(null);
+
   const [coverage, setCoverage] = useState<any | null>(null);
   const [boundaryGeojson, setBoundaryGeojson] = useState<GeoJSON.FeatureCollection | null>(null);
   const [centerTarget, setCenterTarget] = useState<{ lat: number; lon: number; zoom: number } | null>(null);
@@ -44,6 +48,16 @@ export function ExplorePage({ lang }: ExplorePageProps) {
     zoom: 4.3,
   });
   const [mobileView, setMobileView] = useState<'map' | 'list'>('map');
+
+  // Load color-coded Metro networks & lines when Metro mode is active
+  useEffect(() => {
+    if (mode !== 'metro') {
+      setMetroLinesGeojson(null);
+      return;
+    }
+    api.getMetroNetworks().then((res) => setMetroNetworks(res.items)).catch(() => {});
+    api.getMetroLines(selectedMetroNetwork || undefined).then(setMetroLinesGeojson).catch(() => {});
+  }, [mode, selectedMetroNetwork]);
 
   // Initial load: states + national coverage
   useEffect(() => {
@@ -268,6 +282,46 @@ export function ExplorePage({ lang }: ExplorePageProps) {
         </div>
       </div>
 
+      {/* Metro City / Network Selector Bar when Metro mode is active */}
+      {mode === 'metro' && metroNetworks.length > 0 && (
+        <div className="border-b border-slate-200 bg-slate-50 px-3 py-1.5 sm:px-5">
+          <div className="mx-auto flex max-w-[1600px] items-center gap-1.5 overflow-x-auto text-xs">
+            <span className="shrink-0 font-semibold text-slate-600">Metro Systems:</span>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedMetroNetwork('');
+                setCenterTarget({ lat: 22.5937, lon: 78.9629, zoom: 4.5 });
+              }}
+              className={`shrink-0 rounded-md border px-2 py-0.5 font-medium ${
+                selectedMetroNetwork === ''
+                  ? 'border-teal-700 bg-teal-700 text-white'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              All India ({metroNetworks.length})
+            </button>
+            {metroNetworks.map((net) => (
+              <button
+                key={net.code}
+                type="button"
+                onClick={() => {
+                  setSelectedMetroNetwork(net.code);
+                  setCenterTarget({ lat: net.center_lat, lon: net.center_lon, zoom: net.zoom });
+                }}
+                className={`shrink-0 rounded-md border px-2 py-0.5 font-medium ${
+                  selectedMetroNetwork === net.code
+                    ? 'border-teal-700 bg-teal-700 text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {net.name_en.split(' (')[0]} ({net.line_count})
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Main Split Area: Map + Contextual Information Panel */}
       <div className="relative flex flex-1 overflow-hidden">
         {/* Map Container */}
@@ -275,10 +329,12 @@ export function ExplorePage({ lang }: ExplorePageProps) {
           <IndiaMap
             facilities={facilities}
             boundaryGeojson={boundaryGeojson}
+            metroLinesGeojson={metroLinesGeojson}
             routeOverlay={selectedServiceRoute}
             centerTarget={centerTarget}
             onViewportChange={handleViewportChange}
             onFacilityClick={handleFacilityClick}
+            onMetroLineClick={(svcId) => handleInspectService(svcId, 'outbound')}
             onDistrictClick={(distId) => {
               const d = districts.find((x) => x.id === distId);
               if (d) handleSelectDistrict(d);

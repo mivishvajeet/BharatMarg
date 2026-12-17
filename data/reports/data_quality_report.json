@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-16T17:35:21.967679+00:00",
+  "generated_at": "2026-12-17T14:35:56.233008+00:00",
   "layers": {
     "bronze": {
-      "source_files": 9,
-      "source_records": 16370
+      "source_files": 10,
+      "source_records": 16493
     },
     "silver": {
       "states": 36,
       "districts": 758,
       "villages": 14,
-      "active_facilities": 15581,
-      "removed_facilities": 0,
+      "active_facilities": 15571,
+      "removed_facilities": 10,
       "verified_facilities": 1,
       "unverified_facilities": 15580,
-      "import_errors": 2344,
+      "import_errors": 2930,
       "pending_reconciliation": 29
     },
     "gold": {
@@ -21,7 +21,7 @@
       "facilities_by_mode": {
         "bus": 5088,
         "rail": 8697,
-        "metro": 1172,
+        "metro": 1162,
         "air": 153,
         "water": 471
       }
@@ -33,7 +33,7 @@
       "import_status": "partial",
       "refresh_frequency": "Continuous / Monthly",
       "last_retrieval_date": "2026-12-16",
-      "days_since_retrieval": 0,
+      "days_since_retrieval": 1,
       "threshold_days": 45,
       "is_stale": false
     },
@@ -42,7 +42,7 @@
       "import_status": "imported",
       "refresh_frequency": "Periodic",
       "last_retrieval_date": "2026-12-16",
-      "days_since_retrieval": 0,
+      "days_since_retrieval": 1,
       "threshold_days": 180,
       "is_stale": false
     },
@@ -51,7 +51,7 @@
       "import_status": "partial",
       "refresh_frequency": "Annual",
       "last_retrieval_date": "2026-12-16",
-      "days_since_retrieval": 0,
+      "days_since_retrieval": 1,
       "threshold_days": 400,
       "is_stale": false
     },
@@ -60,7 +60,7 @@
       "import_status": "catalogued_only",
       "refresh_frequency": "Annual",
       "last_retrieval_date": "2026-12-16",
-      "days_since_retrieval": 0,
+      "days_since_retrieval": 1,
       "threshold_days": 400,
       "is_stale": true
     },
@@ -69,7 +69,7 @@
       "import_status": "catalogued_only",
       "refresh_frequency": "Periodic",
       "last_retrieval_date": "2026-12-16",
-      "days_since_retrieval": 0,
+      "days_since_retrieval": 1,
       "threshold_days": 180,
       "is_stale": true
     },
@@ -78,7 +78,7 @@
       "import_status": "imported",
       "refresh_frequency": "Community Maintained",
       "last_retrieval_date": "2026-12-16",
-      "days_since_retrieval": 0,
+      "days_since_retrieval": 1,
       "threshold_days": 180,
       "is_stale": false
     },
@@ -87,7 +87,7 @@
       "import_status": "imported",
       "refresh_frequency": "Upon Corridor Opening",
       "last_retrieval_date": "2026-12-16",
-      "days_since_retrieval": 0,
+      "days_since_retrieval": 1,
       "threshold_days": 180,
       "is_stale": false
     },
@@ -96,7 +96,7 @@
       "import_status": "imported",
       "refresh_frequency": "Periodic",
       "last_retrieval_date": "2026-12-16",
-      "days_since_retrieval": 0,
+      "days_since_retrieval": 1,
       "threshold_days": 180,
       "is_stale": false
     },
@@ -105,7 +105,7 @@
       "import_status": "imported",
       "refresh_frequency": "Monthly / Annual",
       "last_retrieval_date": "2026-12-16",
-      "days_since_retrieval": 0,
+      "days_since_retrieval": 1,
       "threshold_days": 60,
       "is_stale": false
     },
@@ -114,7 +114,7 @@
       "import_status": "partial",
       "refresh_frequency": "Periodic",
       "last_retrieval_date": "2026-12-16",
-      "days_since_retrieval": 0,
+      "days_since_retrieval": 1,
       "threshold_days": 180,
       "is_stale": false
     },
@@ -130,82 +130,82 @@
   ],
   "recent_jobs": [
     {
+      "id": 53,
+      "source_id": 9,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 0,
+      "records_rejected": 0
+    },
+    {
+      "id": 52,
+      "source_id": 1,
+      "pipeline_version": "1.1.0",
+      "status": "failed",
+      "records_processed": 0,
+      "records_rejected": 0
+    },
+    {
+      "id": 51,
+      "source_id": 11,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 123,
+      "records_rejected": 0
+    },
+    {
+      "id": 50,
+      "source_id": 6,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 8697,
+      "records_rejected": 293
+    },
+    {
+      "id": 49,
+      "source_id": 9,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 153,
+      "records_rejected": 0
+    },
+    {
+      "id": 48,
+      "source_id": 9,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 0,
+      "records_rejected": 0
+    },
+    {
+      "id": 47,
+      "source_id": 1,
+      "pipeline_version": "1.1.0",
+      "status": "failed",
+      "records_processed": 0,
+      "records_rejected": 0
+    },
+    {
+      "id": 46,
+      "source_id": 6,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 8697,
+      "records_rejected": 293
+    },
+    {
+      "id": 45,
+      "source_id": 9,
+      "pipeline_version": "1.1.0",
+      "status": "completed",
+      "records_processed": 153,
+      "records_rejected": 0
+    },
+    {
       "id": 44,
       "source_id": 9,
       "pipeline_version": "1.1.0",
       "status": "completed",
-      "records_processed": 0,
-      "records_rejected": 0
-    },
-    {
-      "id": 43,
-      "source_id": 1,
-      "pipeline_version": "1.1.0",
-      "status": "failed",
-      "records_processed": 0,
-      "records_rejected": 0
-    },
-    {
-      "id": 42,
-      "source_id": 6,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 8697,
-      "records_rejected": 293
-    },
-    {
-      "id": 41,
-      "source_id": 9,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 153,
-      "records_rejected": 0
-    },
-    {
-      "id": 40,
-      "source_id": 9,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 0,
-      "records_rejected": 0
-    },
-    {
-      "id": 39,
-      "source_id": 1,
-      "pipeline_version": "1.1.0",
-      "status": "failed",
-      "records_processed": 0,
-      "records_rejected": 0
-    },
-    {
-      "id": 38,
-      "source_id": 6,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 8697,
-      "records_rejected": 293
-    },
-    {
-      "id": 37,
-      "source_id": 9,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 153,
-      "records_rejected": 0
-    },
-    {
-      "id": 36,
-      "source_id": 9,
-      "pipeline_version": "1.1.0",
-      "status": "completed",
-      "records_processed": 0,
-      "records_rejected": 0
-    },
-    {
-      "id": 35,
-      "source_id": 1,
-      "pipeline_version": "1.1.0",
-      "status": "failed",
       "records_processed": 0,
       "records_rejected": 0
     }

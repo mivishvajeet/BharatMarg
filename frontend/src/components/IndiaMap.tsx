@@ -7,6 +7,7 @@ import { FacilityItem } from '../types';
 interface IndiaMapProps {
   facilities: FacilityItem[];
   boundaryGeojson?: GeoJSON.FeatureCollection | null;
+  metroLinesGeojson?: GeoJSON.FeatureCollection | null;
   routeOverlay?: {
     geometry: GeoJSON.LineString | null;
     evidence_type: string;
@@ -15,6 +16,7 @@ interface IndiaMapProps {
   centerTarget?: { lat: number; lon: number; zoom: number } | null;
   onViewportChange: (bbox: string, zoom: number) => void;
   onFacilityClick: (facility: FacilityItem) => void;
+  onMetroLineClick?: (serviceId: number) => void;
   onDistrictClick?: (districtId: number) => void;
   onVillageClick?: (villageId: number) => void;
 }
@@ -85,20 +87,23 @@ const LOCAL_ATLAS_STYLE: maplibregl.StyleSpecification = {
 export function IndiaMap({
   facilities,
   boundaryGeojson,
+  metroLinesGeojson,
   routeOverlay,
   centerTarget,
   onViewportChange,
   onFacilityClick,
+  onMetroLineClick,
   onDistrictClick,
   onVillageClick,
 }: IndiaMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const [mapReady, setMapReady] = useState(false);
-  const callbacksRef = useRef({ onFacilityClick, onDistrictClick, onVillageClick, onViewportChange });
+  const callbacksRef = useRef({ onFacilityClick, onMetroLineClick, onDistrictClick, onVillageClick, onViewportChange });
+  callbacksRef.current = { onFacilityClick, onMetroLineClick, onDistrictClick, onVillageClick, onViewportChange };
 
   useEffect(() => {
-    callbacksRef.current = { onFacilityClick, onDistrictClick, onVillageClick, onViewportChange };
+    callbacksRef.current = { onFacilityClick, onMetroLineClick, onDistrictClick, onVillageClick, onViewportChange };
   }, [onFacilityClick, onDistrictClick, onVillageClick]);
 
   useEffect(() => {
@@ -347,6 +352,26 @@ export function IndiaMap({
         },
       });
 
+      // Color-coded Metro lines source & layer
+      map.addSource('metro-lines', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'metro-lines-layer',
+        type: 'line',
+        source: 'metro-lines',
+        paint: {
+          'line-color': ['coalesce', ['get', 'color'], '#0F766E'],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2, 9, 3.5, 13, 5],
+          'line-opacity': 0.92,
+        },
+        layout: {
+          'line-cap': 'round',
+          'line-join': 'round',
+        },
+      });
+
       // Facilities source with clustering at national/state zoom
       map.addSource('facilities', {
         type: 'geojson',
@@ -439,6 +464,20 @@ export function IndiaMap({
         }).catch(() => {});
       });
 
+      map.on('click', 'metro-lines-layer', (e) => {
+        const feat = e.features?.[0];
+        const svcId = Number(feat?.properties?.service_id);
+        if (svcId && callbacksRef.current.onMetroLineClick) {
+          callbacksRef.current.onMetroLineClick(svcId);
+        }
+      });
+      map.on('mouseenter', 'metro-lines-layer', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
+      map.on('mouseleave', 'metro-lines-layer', () => {
+        map.getCanvas().style.cursor = '';
+      });
+
       map.on('click', 'facilities-circles', (e) => {
         const feat = e.features?.[0];
         if (feat?.properties) {
@@ -504,6 +543,15 @@ export function IndiaMap({
     if (!src) return;
     src.setData(boundaryGeojson || { type: 'FeatureCollection', features: [] });
   }, [boundaryGeojson, mapReady]);
+
+  // Update color-coded Metro lines GeoJSON
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.isStyleLoaded()) return;
+    const src = map.getSource('metro-lines') as maplibregl.GeoJSONSource | undefined;
+    if (!src) return;
+    src.setData(metroLinesGeojson || { type: 'FeatureCollection', features: [] });
+  }, [metroLinesGeojson, mapReady]);
 
   // Update route overlay
   useEffect(() => {
