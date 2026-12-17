@@ -129,3 +129,47 @@ OGD India lists monthly resources for LGD states, districts, subdistricts, villa
 - Bhuvan SISDP: https://bhuvan-rcc.nrsc.gov.in/sisdpu/
 - India Geodata: https://yashveeeeeer.github.io/india-geodata/
 - India Village Finder releases: https://github.com/mchittineni/india-village-finder/releases
+
+## State/UT package links — NWIC SoI GeoJSON
+
+The NWIC Village Boundary page exposes a separate GeoJSON ZIP download for each of the following 36 state/UT units. These are the direct targets behind the portal's Download links. Use the portal page for metadata and alternate SHP/KML formats. The direct ZIPs were discovered from the page, but their archive contents have not yet been fetched or inspected by BharatMarg.
+
+| State / UT | GeoJSON ZIP |
+|---|---|
+| Andaman and Nicobar Islands | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/8ecd1271-1838-4413-9d9a-599b122a2e8a/download/vb_soi_an_geojson.zip) |
+| Andhra Pradesh | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/80335829-b05e-4b0f-a920-91971a93bce1/download/vb_soi_ap_geojson.zip) |
+| Arunachal Pradesh | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/e47e23ab-7f6a-432a-8218-aa7e778e170c/download/vb_soi_ar_geojson.zip) |
+| Assam | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/bd9571d5-4874-4cfd-a78e-9d1fdddbe0b2/download/vb_soi_as_geojson.zip) |
+| Bihar | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/6f68ad30-a395-4037-a64a-ff42b3fd5a25/download/vb_soi_br_geojson.zip) |
+| Chandigarh | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/f7c76b46-75a6-4ab8-a64e-fe0764f20c55/download/vb_soi_ch_geojson.zip) |
+| Chhattisgarh | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/f91bf1e3-b973-46ae-9c5e-1a815a366f61/download/vb_soi_cg_geojson.zip) |
+| Dadra and Nagar Haveli and Daman and Diu | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/2f408b46-6b7b-4cd1-95e6-95b4101b0041/download/vb_soi_dh_dd_geojson.zip) |
+| Delhi | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/634ff8c6-03e6-45d1-b1a1-fcc9cc4a6842/download/vb_soi_dl_geojson.zip) |
+| Goa | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/1e2bab81-768d-475b-884c-3409d2b5dbd8/download/vb_soi_ga_geojson.zip) |
+| Gujarat | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/4ce4dc83-fe99-4394-b4db-55b51554828c/download/vb_soi_gj_geojson.zip) |
+| Haryana | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/534d7cd1-357e-4919-a672-a2eb77265f72/download/vb_soi_hr_geojson.zip) |
+| Himachal Pradesh | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/5e83ba19-b3bc-4dbc-be5f-33b0d229b1b3/download/vb_soi_hp_geojson.zip) |
+| Jharkhand | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/fb3b2f75-430c-4830-abec-5cec058b777d/download/vb_soi_jh_geojson.zip) |
+| Jammu and Kashmir | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/c65985c9-8e44-45e1-9ade-a54e9c747b63/download/vb_soi_jk_geojson.zip) |
+| Karnataka | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/1fd9b5a0-2a73-4404-9e45-7c1f3968e545/download/vb_soi_ka_geojson.zip) |
+| Kerala | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/e7968f1b-b9dc-4d30-9f55-6dbefba9fff6/download/vb_soi_kl_geojson.zip) |
+| Lakshadweep | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/d9e5840a-76cc-4456-88e6-b5d5c4bbab6d/download/vb_soi_ld_geojson.zip) |
+| Ladakh | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/72cbc4f1-acb2-46d6-87b9-9496572318d4/download/vb_soi_lk_geojson.zip) |
+| Madhya Pradesh | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/6312f443-cbb0-4bad-b889-daf09d45d39f/download/vb_soi_mp_geojson.zip) |
+| Maharashtra | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/41bc7681-d90c-4338-8fdc-35f5f98bc417/download/vb_soi_mh_geojson.zip) |
+| Manipur | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/dcb99b37-d358-481c-af8e-42ae64723511/download/vb_soi_mn_geojson.zip) |
+| Meghalaya | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/b11b4193-c185-477c-8eab-7e365f0bf751/download/vb_soi_ml_geojson.zip) |
+| Mizoram | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/d6c6f0f1-981b-4f31-8708-0c01e95637ed/download/vb_soi_mz_geojson.zip) |
+| Nagaland | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/41739322-d899-4471-ba51-adf8cb44c622/download/vb_soi_nl_geojson.zip) |
+| Odisha | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/8b78c6a6-1e58-485f-bb37-c7812fb93d18/download/vb_soi_or_geojson.zip) |
+| Punjab | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/2d014771-e5ff-4ee4-8b3d-730daa2e0d88/download/vb_soi_pb_geojson.zip) |
+| Puducherry | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/dd9cd307-f03a-49e1-8409-bad2d5568afc/download/vb_soi_py_geojson.zip) |
+| Rajasthan | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/fac4d409-954a-477d-8124-6607fcbd5a74/download/vb_soi_rj_geojson.zip) |
+| Sikkim | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/53071bb3-7403-4963-ace9-4f08ca1954ee/download/vb_soi_sk_geojson.zip) |
+| Tamil Nadu | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/6ffc418d-317b-42e7-9191-26612a05f1ad/download/vb_soi_tn_geojson.zip) |
+| Telangana | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/4e8ef6b2-d503-4258-b843-c342895d97de/download/vb_soi_ts_geojson.zip) |
+| Tripura | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/7a3a4855-2271-4f2b-a588-fd36d54e4af6/download/vb_soi_tr_geojson.zip) |
+| Uttar Pradesh | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/4756a27b-afc6-470f-af40-b418d830e298/download/vb_soi_up_geojson.zip) |
+| Uttarakhand | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/a2897943-3b36-4a3e-a4cf-7c0d247c8b7b/download/vb_soi_uk_geojson.zip) |
+| West Bengal | [Download](https://nwdp.nwic.gov.in/dataset/9bad17f2-9d88-428d-98ad-831ef01ae2e4/resource/1a8e4af1-42ad-4403-b116-3e8e6f357a88/download/vb_soi_wb_geojson.zip) |
+
