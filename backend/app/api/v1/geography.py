@@ -46,7 +46,7 @@ def get_map_config(db: Session = Depends(get_db)):
         "vector_tiles_enabled": vector_tiles_enabled,
         "tile_url": "/api/v1/geography/tiles/{z}/{x}/{y}.pbf",
         "tile_max_zoom": 14,
-        "available_layers": ["states", "districts", "subdistricts", "villages"],
+        "available_layers": ["states", "districts", "subdistricts", "villages", "cities"],
     }
 
 
@@ -147,6 +147,29 @@ def get_geography_vector_tile(
             WHERE ab.entity_type = 'village'
               AND ab.geom && ST_Transform(t.envelope, 4326)
               AND v.is_active = TRUE
+        ),
+        city_features AS (
+            SELECT
+                c.id AS id,
+                c.id AS city_id,
+                c.state_id,
+                c.district_id,
+                c.name_en AS name_en,
+                c.city_type,
+                ST_AsMVTGeom(
+                    ST_Transform(
+                        COALESCE(c.geom, ST_SetSRID(ST_MakePoint(c.centroid_lon, c.centroid_lat), 4326)),
+                        3857
+                    ),
+                    t.envelope, 4096, 64, TRUE
+                ) AS geom
+            FROM cities c
+            CROSS JOIN tile t
+            WHERE c.is_active = TRUE
+              AND COALESCE(
+                    c.geom,
+                    ST_SetSRID(ST_MakePoint(c.centroid_lon, c.centroid_lat), 4326)
+                  ) && ST_Transform(t.envelope, 4326)
         )
         SELECT
             COALESCE((SELECT ST_AsMVT(sf, 'states', 4096, 'geom') FROM state_features sf WHERE sf.geom IS NOT NULL), ''::bytea)
@@ -156,6 +179,8 @@ def get_geography_vector_tile(
             COALESCE((SELECT ST_AsMVT(sdf, 'subdistricts', 4096, 'geom') FROM subdistrict_features sdf WHERE sdf.geom IS NOT NULL), ''::bytea)
             ||
             COALESCE((SELECT ST_AsMVT(vf, 'villages', 4096, 'geom') FROM village_features vf WHERE vf.geom IS NOT NULL), ''::bytea)
+            ||
+            COALESCE((SELECT ST_AsMVT(cf, 'cities', 4096, 'geom') FROM city_features cf WHERE cf.geom IS NOT NULL), ''::bytea)
     """)
     tile_data = db.execute(statement, {"z": z, "x": x, "y": y}).scalar()
     return Response(
