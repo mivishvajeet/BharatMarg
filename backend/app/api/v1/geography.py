@@ -9,6 +9,9 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.database import get_db
 from app.services.geo_utils import geometry_to_geojson
+
+# Backwards-compatible alias for existing callers and tests.
+_geometry_to_geojson = geometry_to_geojson
 from app.models import (
     AdministrativeBoundary,
     District,
