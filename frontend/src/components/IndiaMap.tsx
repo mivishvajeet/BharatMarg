@@ -8,17 +8,21 @@ interface IndiaMapProps {
   facilities: FacilityItem[];
   boundaryGeojson?: GeoJSON.FeatureCollection | null;
   metroLinesGeojson?: GeoJSON.FeatureCollection | null;
+  railwayLinesGeojson?: GeoJSON.FeatureCollection | null;
+  theme?: 'light' | 'dark';
   routeOverlay?: {
     geometry: GeoJSON.LineString | null;
     evidence_type: string;
     stops: Array<{ stop_sequence: number; name_en: string; lat: number; lon: number; facility_id: number }>;
   } | null;
   centerTarget?: { lat: number; lon: number; zoom: number } | null;
+  fitBoundsTarget?: [[number, number], [number, number]] | null;
   onViewportChange: (bbox: string, zoom: number) => void;
   onFacilityClick: (facility: FacilityItem) => void;
   onMetroLineClick?: (serviceId: number) => void;
   onDistrictClick?: (districtId: number) => void;
   onVillageClick?: (villageId: number) => void;
+  onResetView?: () => void;
 }
 
 // Self-hosted, zero-external-dependency vector basemap style (no external tile servers or copyright overlays)
@@ -28,6 +32,7 @@ const LOCAL_ATLAS_STYLE: maplibregl.StyleSpecification = {
     'india-basemap': {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] },
+      generateId: true,
     },
     'bhuvan-wms': {
       type: 'raster',
@@ -88,13 +93,17 @@ export function IndiaMap({
   facilities,
   boundaryGeojson,
   metroLinesGeojson,
+  railwayLinesGeojson,
+  theme = 'light',
   routeOverlay,
   centerTarget,
+  fitBoundsTarget,
   onViewportChange,
   onFacilityClick,
   onMetroLineClick,
   onDistrictClick,
   onVillageClick,
+  onResetView,
 }: IndiaMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -352,6 +361,23 @@ export function IndiaMap({
         },
       });
 
+      // Railway corridors overlay (separate optional layer)
+      map.addSource('railway-lines', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'railway-lines-layer',
+        type: 'line',
+        source: 'railway-lines',
+        paint: {
+          'line-color': '#1E3A8A',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 4, 1.2, 9, 2.2],
+          'line-dasharray': [4, 2],
+          'line-opacity': 0.75,
+        },
+      });
+
       // Color-coded Metro lines source & layer
       map.addSource('metro-lines', {
         type: 'geojson',
@@ -452,7 +478,14 @@ export function IndiaMap({
         },
       });
 
-      // Click handlers
+      // Shared hover popup for stations, lines, and clusters
+      const hoverPopup = new maplibregl.Popup({
+        closeButton: false,
+        closeOnClick: false,
+        offset: 10,
+      });
+
+      // Click & hover handlers
       map.on('click', 'facilities-clusters', (e) => {
         const feat = e.features?.[0];
         if (!feat) return;
@@ -463,6 +496,21 @@ export function IndiaMap({
           map.easeTo({ center: [coords[0], coords[1]], zoom });
         }).catch(() => {});
       });
+      map.on('mouseenter', 'facilities-clusters', (e) => {
+        map.getCanvas().style.cursor = 'pointer';
+        const feat = e.features?.[0];
+        if (!feat) return;
+        const coords = (feat.geometry as GeoJSON.Point).coordinates;
+        const cnt = feat.properties?.point_count ?? '';
+        hoverPopup
+          .setLngLat([coords[0], coords[1]])
+          .setHTML(`<div class="text-xs font-medium text-slate-900">${cnt} stations / facilities<div class="text-[10px] text-slate-500">Click to zoom in</div></div>`)
+          .addTo(map);
+      });
+      map.on('mouseleave', 'facilities-clusters', () => {
+        map.getCanvas().style.cursor = '';
+        hoverPopup.remove();
+      });
 
       map.on('click', 'metro-lines-layer', (e) => {
         const feat = e.features?.[0];
@@ -471,11 +519,23 @@ export function IndiaMap({
           callbacksRef.current.onMetroLineClick(svcId);
         }
       });
-      map.on('mouseenter', 'metro-lines-layer', () => {
+      map.on('mousemove', 'metro-lines-layer', (e) => {
         map.getCanvas().style.cursor = 'pointer';
+        const feat = e.features?.[0];
+        if (!feat) return;
+        const p = feat.properties || {};
+        const color = p.color || '#0F766E';
+        const opDate = p.opening_date ? ` · Opened ${String(p.opening_date).slice(0, 4)}` : '';
+        hoverPopup
+          .setLngLat(e.lngLat)
+          .setHTML(
+            `<div class="text-xs"><div class="flex items-center gap-1.5 font-semibold text-slate-900"><span style="background:${color};width:10px;height:10px;border-radius:9999px;display:inline-block;"></span>${p.line_name || 'Metro Line'}</div><div class="text-[11px] text-slate-600">${p.operator_name || ''} · ${p.stop_count || 0} stops${opDate}</div><div class="text-[10px] text-amber-800 mt-0.5">Click line for full station sequence</div></div>`
+          )
+          .addTo(map);
       });
       map.on('mouseleave', 'metro-lines-layer', () => {
         map.getCanvas().style.cursor = '';
+        hoverPopup.remove();
       });
 
       map.on('click', 'facilities-circles', (e) => {
@@ -485,6 +545,26 @@ export function IndiaMap({
         }
       });
 
+      map.on('mouseenter', 'facilities-circles', (e) => {
+        map.getCanvas().style.cursor = 'pointer';
+        const feat = e.features?.[0];
+        if (!feat?.properties) return;
+        const p = feat.properties as Record<string, unknown>;
+        const coords = (feat.geometry as GeoJSON.Point).coordinates;
+        const badge = p.is_interchange ? '<span class="ml-1 rounded bg-amber-100 px-1 text-[10px] text-amber-900">Interchange</span>' : '';
+        const codeStr = p.code ? ` (${p.code})` : '';
+        hoverPopup
+          .setLngLat([coords[0], coords[1]])
+          .setHTML(
+            `<div class="text-xs"><div class="font-semibold text-slate-900">${p.name_en || ''}${codeStr}${badge}</div><div class="text-[11px] text-slate-600 capitalize">${p.mode || ''} · ${p.facility_type_name || ''}</div></div>`
+          )
+          .addTo(map);
+      });
+      map.on('mouseleave', 'facilities-circles', () => {
+        map.getCanvas().style.cursor = '';
+        hoverPopup.remove();
+      });
+
       map.on('click', 'india-districts-fill', (e) => {
         const facFeatures = map.queryRenderedFeatures(e.point, { layers: ['facilities-circles'] });
         if (facFeatures.length > 0) return;
@@ -492,13 +572,6 @@ export function IndiaMap({
         if (feat?.properties?.district_id && callbacksRef.current.onDistrictClick) {
           callbacksRef.current.onDistrictClick(Number(feat.properties.district_id));
         }
-      });
-
-      map.on('mouseenter', 'facilities-circles', () => {
-        map.getCanvas().style.cursor = 'pointer';
-      });
-      map.on('mouseleave', 'facilities-circles', () => {
-        map.getCanvas().style.cursor = '';
       });
 
       const emitBounds = () => {
@@ -519,10 +592,10 @@ export function IndiaMap({
     };
   }, []);
 
-  // Update facilities GeoJSON
+  // Update facilities GeoJSON (do not gate on isStyleLoaded(), which returns false while raster tiles are fetching)
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !mapReady) return;
     const src = map.getSource('facilities') as maplibregl.GeoJSONSource | undefined;
     if (!src) return;
     src.setData({
@@ -538,7 +611,7 @@ export function IndiaMap({
   // Update boundaries GeoJSON
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !mapReady) return;
     const src = map.getSource('admin-boundaries') as maplibregl.GeoJSONSource | undefined;
     if (!src) return;
     src.setData(boundaryGeojson || { type: 'FeatureCollection', features: [] });
@@ -547,16 +620,25 @@ export function IndiaMap({
   // Update color-coded Metro lines GeoJSON
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !mapReady) return;
     const src = map.getSource('metro-lines') as maplibregl.GeoJSONSource | undefined;
     if (!src) return;
     src.setData(metroLinesGeojson || { type: 'FeatureCollection', features: [] });
   }, [metroLinesGeojson, mapReady]);
 
+  // Update railway lines GeoJSON
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const src = map.getSource('railway-lines') as maplibregl.GeoJSONSource | undefined;
+    if (!src) return;
+    src.setData(railwayLinesGeojson || { type: 'FeatureCollection', features: [] });
+  }, [railwayLinesGeojson, mapReady]);
+
   // Update route overlay
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map || !mapReady) return;
     const routeSrc = map.getSource('selected-route') as maplibregl.GeoJSONSource | undefined;
     const stopsSrc = map.getSource('route-stops') as maplibregl.GeoJSONSource | undefined;
     if (routeSrc) {
@@ -598,9 +680,40 @@ export function IndiaMap({
     });
   }, [centerTarget]);
 
+  // Fit selected bounds when requested
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !fitBoundsTarget) return;
+    map.fitBounds(fitBoundsTarget, { padding: 48, duration: 750 });
+  }, [fitBoundsTarget]);
+
+  // Theme-aware ocean & landmass fill
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const isDark = theme === 'dark';
+    if (map.getLayer('background-ocean')) {
+      map.setPaintProperty('background-ocean', 'background-color', isDark ? '#0F172A' : '#E8EEF5');
+    }
+    if (map.getLayer('india-districts-fill')) {
+      map.setPaintProperty('india-districts-fill', 'fill-color', isDark ? '#1E293B' : '#FAF9F6');
+    }
+  }, [theme, mapReady]);
+
   return (
-    <div className="relative h-full w-full bg-[#E8E5DA]">
+    <div className={`relative h-full w-full ${theme === 'dark' ? 'bg-slate-900' : 'bg-[#E8E5DA]'}`}>
       <div ref={containerRef} className="h-full w-full" aria-label="Interactive public transport map of India" />
+      <button
+        type="button"
+        onClick={() => {
+          mapRef.current?.flyTo({ center: [78.9629, 22.5937], zoom: 4.3, duration: 700 });
+          onResetView?.();
+        }}
+        className="absolute right-2.5 top-24 z-10 rounded-lg border border-slate-300 bg-white/95 px-2 py-1 text-[11px] font-semibold text-slate-800 shadow-sm hover:bg-white"
+        title="Reset to India-wide view"
+      >
+        India
+      </button>
       <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-xl border border-[#D8CEBE] bg-[#FFFDF8]/95 px-3 py-2 shadow-sm backdrop-blur sm:left-4 sm:top-4">
         <div className="flex items-center gap-2">
           <span className="flex h-7 w-7 items-center justify-center rounded-full border border-amber-700/25 bg-amber-50 text-amber-800">

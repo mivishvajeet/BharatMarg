@@ -30,3 +30,19 @@ def test_metro_coverage_report_covers_all_18_gtfs_systems():
     assert gtfs["systems_discovered"] == 18
     assert gtfs["systems_imported"] == 18
     assert all(s["sha256_verified"] is True for s in gtfs["systems"])
+
+
+def test_metro_route_explorer_and_railway_corridors():
+    corridors = client.get("/api/v1/metro/railway-corridors")
+    assert corridors.status_code == 200
+    assert corridors.json()["type"] == "FeatureCollection"
+    assert len(corridors.json()["features"]) >= 100
+
+    # Find two GTFS Delhi Metro stations and test route explorer
+    rajiv = client.get("/api/v1/geography/search", params={"q": "Rajiv Chowk"}).json()["items"]
+    kash = client.get("/api/v1/geography/search", params={"q": "Kashmere Gate"}).json()["items"]
+    f1 = next((i for i in rajiv if i["entity_type"] == "facility" and i["mode"] == "metro"), None)
+    f2 = next((i for i in kash if i["entity_type"] == "facility" and i["mode"] == "metro"), None)
+    if f1 and f2:
+        r = client.get("/api/v1/metro/route-explorer", params={"from_station_id": f1["id"], "to_station_id": f2["id"]})
+        assert r.status_code == 200

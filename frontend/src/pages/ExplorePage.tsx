@@ -48,6 +48,7 @@ export function ExplorePage({ lang }: ExplorePageProps) {
     zoom: 4.3,
   });
   const [mobileView, setMobileView] = useState<'map' | 'list'>('map');
+  const [mapTheme, setMapTheme] = useState<'light' | 'dark'>('light');
 
   // Load color-coded Metro networks & lines when Metro mode is active
   useEffect(() => {
@@ -272,6 +273,15 @@ export function ExplorePage({ lang }: ExplorePageProps) {
 
             <button
               type="button"
+              onClick={() => setMapTheme(mapTheme === 'light' ? 'dark' : 'light')}
+              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              title="Toggle light/dark map theme"
+            >
+              {mapTheme === 'light' ? 'Dark' : 'Light'}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setMobileView(mobileView === 'map' ? 'list' : 'map')}
               className="inline-flex shrink-0 items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 lg:hidden"
             >
@@ -315,7 +325,7 @@ export function ExplorePage({ lang }: ExplorePageProps) {
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                {net.name_en.split(' (')[0]} ({net.line_count})
+                {net.city_name || net.name_en.split(' (')[0]} ({net.line_count})
               </button>
             ))}
           </div>
@@ -330,6 +340,7 @@ export function ExplorePage({ lang }: ExplorePageProps) {
             facilities={facilities}
             boundaryGeojson={boundaryGeojson}
             metroLinesGeojson={metroLinesGeojson}
+            theme={mapTheme}
             routeOverlay={selectedServiceRoute}
             centerTarget={centerTarget}
             onViewportChange={handleViewportChange}

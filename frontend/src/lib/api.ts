@@ -125,15 +125,41 @@ export const api = {
       items: Array<{
         operator_id: number;
         code: string;
+        city_name: string;
         name_en: string;
+        official_url: string | null;
+        opening_year: number;
         line_count: number;
         center_lat: number;
         center_lon: number;
         zoom: number;
+        status: string;
       }>;
     }>('/api/v1/metro/networks'),
   getMetroLines: (operatorCode?: string) =>
     fetchJson<GeoJSON.FeatureCollection>(
       `/api/v1/metro/lines${operatorCode ? `?operator_code=${encodeURIComponent(operatorCode)}` : ''}`
     ),
+  getMetroCoverage: () =>
+    fetchJson<{
+      official_national_benchmark: Record<string, unknown>;
+      gtfs_coverage: {
+        systems_discovered: number;
+        systems_imported: number;
+        systems: Array<Record<string, unknown>>;
+      };
+    }>('/api/v1/metro/coverage'),
+  exploreMetroRoute: (fromStationId: number, toStationId: number) =>
+    fetchJson<{
+      found: boolean;
+      interchanges?: number;
+      interchange_station?: string;
+      message?: string;
+      legs: Array<{
+        service_id: number;
+        line_name: string;
+        color: string;
+        stops: Array<{ facility_id: number; name_en: string }>;
+      }>;
+    }>(`/api/v1/metro/route-explorer?from_station_id=${fromStationId}&to_station_id=${toStationId}`),
 };

@@ -1,11 +1,13 @@
 import json
 from pathlib import Path
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
 from app.models import (
+    DataSource,
+    Facility,
     Operator,
     OrderedStop,
     Route,
@@ -18,68 +20,64 @@ from app.services.geo_utils import wkt_linestring_to_geojson
 
 router = APIRouter(prefix="/metro", tags=["Metro"])
 
-METRO_CITY_CENTERS: dict[str, tuple[float, float, float]] = {
-    "DMRC": (28.6139, 77.2090, 10.6),
-    "GTFS-DELHI": (28.6139, 77.2090, 10.6),
-    "NMRC": (28.5355, 77.3910, 11.2),
-    "RMGL": (28.4595, 77.0866, 12.0),
-    "BMRCL": (12.9716, 77.5946, 11.2),
-    "GTFS-BENGALURU": (12.9716, 77.5946, 11.2),
-    "MMRDA": (19.0760, 72.8777, 10.8),
-    "GTFS-MUMBAI": (19.0760, 72.8777, 10.8),
-    "CIDCO-M": (19.0330, 73.0297, 11.8),
-    "CMRL": (13.0827, 80.2707, 11.2),
-    "GTFS-CHENNAI": (13.0827, 80.2707, 11.2),
-    "KMRCL": (22.5726, 88.3639, 11.2),
-    "GTFS-KOLKATA": (22.5726, 88.3639, 11.2),
-    "HMRL": (17.3850, 78.4867, 11.2),
-    "GTFS-HYDERABAD": (17.3850, 78.4867, 11.2),
-    "MAHA-PUNE": (18.5204, 73.8567, 11.5),
-    "GTFS-PUNE": (18.5204, 73.8567, 11.5),
-    "MAHA-NGP": (21.1458, 79.0882, 11.5),
-    "GTFS-NAGPUR": (21.1458, 79.0882, 11.5),
-    "KMRL": (9.9816, 76.2999, 11.5),
-    "GTFS-KOCHI": (9.9816, 76.2999, 11.5),
-    "GMRC-AMD": (23.0225, 72.5714, 11.3),
-    "GTFS-AHMEDABAD": (23.0225, 72.5714, 11.3),
-    "UPMRC-LKO": (26.8467, 80.9462, 11.5),
-    "GTFS-LUCKNOW": (26.8467, 80.9462, 11.5),
-    "UPMRC-KNU": (26.4499, 80.3319, 11.8),
-    "GTFS-KANPUR": (26.4499, 80.3319, 11.8),
-    "UPMRC-AGR": (27.1767, 78.0081, 12.0),
-    "GTFS-AGRA": (27.1767, 78.0081, 12.0),
-    "JMRC": (26.9124, 75.7873, 11.8),
-    "GTFS-JAIPUR": (26.9124, 75.7873, 11.8),
-    "NCRTC": (28.6692, 77.4538, 10.2),
-    "GTFS-MEERUT": (28.9845, 77.7064, 11.5),
-    "GTFS-INDORE": (22.7196, 75.8577, 11.5),
-    "GTFS-BHOPAL": (23.2599, 77.4126, 11.5),
-    "GTFS-PATNA": (25.5941, 85.1376, 11.5),
+METRO_CITY_CENTERS: dict[str, tuple[float, float, float, str, int]] = {
+    # code: (lat, lon, zoom, city_name, opening_year)
+    "GTFS-DELHI": (28.6139, 77.2090, 10.6, "Delhi NCR", 2002),
+    "GTFS-MUMBAI": (19.0760, 72.8777, 10.8, "Mumbai & Navi Mumbai", 2014),
+    "GTFS-BENGALURU": (12.9716, 77.5946, 11.2, "Bengaluru", 2011),
+    "GTFS-CHENNAI": (13.0827, 80.2707, 11.2, "Chennai", 2015),
+    "GTFS-KOLKATA": (22.5726, 88.3639, 11.2, "Kolkata", 1984),
+    "GTFS-HYDERABAD": (17.3850, 78.4867, 11.2, "Hyderabad", 2017),
+    "GTFS-PUNE": (18.5204, 73.8567, 11.5, "Pune", 2022),
+    "GTFS-NAGPUR": (21.1458, 79.0882, 11.5, "Nagpur", 2019),
+    "GTFS-KOCHI": (9.9816, 76.2999, 11.5, "Kochi", 2017),
+    "GTFS-AHMEDABAD": (23.0225, 72.5714, 11.3, "Ahmedabad & Gandhinagar", 2019),
+    "GTFS-LUCKNOW": (26.8467, 80.9462, 11.5, "Lucknow", 2017),
+    "GTFS-KANPUR": (26.4499, 80.3319, 11.8, "Kanpur", 2021),
+    "GTFS-AGRA": (27.1767, 78.0081, 12.0, "Agra", 2024),
+    "GTFS-JAIPUR": (26.9124, 75.7873, 11.8, "Jaipur", 2015),
+    "GTFS-MEERUT": (28.9845, 77.7064, 11.5, "Meerut", 2025),
+    "GTFS-INDORE": (22.7196, 75.8577, 11.5, "Indore", 2025),
+    "GTFS-BHOPAL": (23.2599, 77.4126, 11.5, "Bhopal", 2025),
+    "GTFS-PATNA": (25.5941, 85.1376, 11.5, "Patna", 2025),
 }
 
 
 @router.get("/networks")
 def list_metro_networks(db: Session = Depends(get_db)):
     metro = db.query(TransportMode).filter(TransportMode.code == "metro").first()
-    if not metro:
+    gtfs_src = db.query(DataSource).filter(DataSource.source_code == "INDIA_GTFS_METRO").first()
+    if not metro or not gtfs_src:
         return {"count": 0, "items": []}
 
-    ops = db.query(Operator).filter(Operator.mode_id == metro.id).order_by(Operator.name_en.asc()).all()
+    ops = (
+        db.query(Operator)
+        .filter(Operator.mode_id == metro.id, Operator.source_id == gtfs_src.id)
+        .order_by(Operator.name_en.asc())
+        .all()
+    )
     items = []
     for op in ops:
-        svc_count = db.query(Service).filter(Service.operator_id == op.id, Service.mode_id == metro.id).count()
+        svc_count = db.query(Service).filter(Service.operator_id == op.id, Service.source_id == gtfs_src.id).count()
         if svc_count == 0:
             continue
-        lat, lon, zoom = METRO_CITY_CENTERS.get(op.code, (22.5937, 78.9629, 5.0))
+        lat, lon, zoom, city_name, opening_year = METRO_CITY_CENTERS.get(
+            op.code, (22.5937, 78.9629, 5.0, op.name_en, 2020)
+        )
         items.append({
             "operator_id": op.id,
             "code": op.code,
+            "city_name": city_name,
             "name_en": op.name_en,
+            "official_url": op.official_url,
+            "opening_year": opening_year,
             "line_count": svc_count,
             "center_lat": lat,
             "center_lon": lon,
             "zoom": zoom,
+            "status": "operational",
         })
+    items.sort(key=lambda x: x["line_count"], reverse=True)
     return {"count": len(items), "items": items}
 
 
@@ -89,10 +87,11 @@ def get_metro_lines_geojson(
     db: Session = Depends(get_db),
 ):
     metro = db.query(TransportMode).filter(TransportMode.code == "metro").first()
-    if not metro:
+    gtfs_src = db.query(DataSource).filter(DataSource.source_code == "INDIA_GTFS_METRO").first()
+    if not metro or not gtfs_src:
         return {"type": "FeatureCollection", "features": []}
 
-    q = db.query(Service).filter(Service.mode_id == metro.id)
+    q = db.query(Service).filter(Service.mode_id == metro.id, Service.source_id == gtfs_src.id)
     if operator_code:
         op = db.query(Operator).filter(Operator.code == operator_code).first()
         if op:
@@ -115,6 +114,7 @@ def get_metro_lines_geojson(
             continue
         stop_count = db.query(OrderedStop).filter(OrderedStop.route_id == route.id).count()
         op = ops_map.get(svc.operator_id)
+        city_info = METRO_CITY_CENTERS.get(op.code if op else "", (22.5937, 78.9629, 5.0, "", 2020))
         features.append({
             "type": "Feature",
             "geometry": geom,
@@ -124,12 +124,144 @@ def get_metro_lines_geojson(
                 "color": svc.line_color or "#0F766E",
                 "operator_code": op.code if op else None,
                 "operator_name": op.name_en if op else None,
-                "opening_date": svc.opening_date.isoformat() if svc.opening_date else None,
+                "city_name": city_info[3],
+                "opening_date": svc.opening_date.isoformat() if svc.opening_date else str(city_info[4]),
                 "stop_count": stop_count,
+                "status": "operational",
             },
         })
 
     return {"type": "FeatureCollection", "features": features}
+
+
+@router.get("/route-explorer")
+def explore_metro_route(
+    from_station_id: int = Query(...),
+    to_station_id: int = Query(...),
+    db: Session = Depends(get_db),
+):
+    """Finds direct or 1-interchange metro paths between two stations using verified OrderedStop records."""
+    if from_station_id == to_station_id:
+        raise HTTPException(status_code=400, detail="Origin and destination stations must differ")
+
+    gtfs_src = db.query(DataSource).filter(DataSource.source_code == "INDIA_GTFS_METRO").first()
+    if not gtfs_src:
+        return {"found": False, "legs": [], "message": "GTFS metro dataset not loaded"}
+
+    # Build route -> ordered station ids map for GTFS metro routes
+    routes = db.query(Route).filter(Route.source_id == gtfs_src.id).all()
+    route_stops: dict[int, list[OrderedStop]] = {}
+    station_routes: dict[int, list[int]] = {}
+    for r in routes:
+        sts = db.query(OrderedStop).filter(OrderedStop.route_id == r.id).order_by(OrderedStop.stop_sequence.asc()).all()
+        if not sts:
+            continue
+        route_stops[r.id] = sts
+        for s in sts:
+            station_routes.setdefault(s.facility_id, []).append(r.id)
+
+    def _service_info(route_id: int) -> dict:
+        r = db.query(Route).filter(Route.id == route_id).first()
+        sd = db.query(ServiceDirection).filter(ServiceDirection.id == r.service_direction_id).first()
+        svc = db.query(Service).filter(Service.id == sd.service_id).first()
+        return {"service_id": svc.id, "line_name": svc.name_en, "color": svc.line_color or "#0F766E"}
+
+    # 1. Check direct routes
+    from_rids = set(station_routes.get(from_station_id, []))
+    to_rids = set(station_routes.get(to_station_id, []))
+    for rid in from_rids & to_rids:
+        sts = route_stops[rid]
+        idx_map = {s.facility_id: i for i, s in enumerate(sts)}
+        i1, i2 = idx_map[from_station_id], idx_map[to_station_id]
+        if i1 < i2:
+            seg = sts[i1 : i2 + 1]
+            info = _service_info(rid)
+            return {
+                "found": True,
+                "interchanges": 0,
+                "legs": [{
+                    **info,
+                    "stops": [{"facility_id": s.facility_id, "name_en": s.stop_name_en} for s in seg],
+                }],
+            }
+
+    # 2. Check 1-interchange paths (matching station name or same facility_id)
+    for r1 in from_rids:
+        sts1 = route_stops[r1]
+        idx1 = next(i for i, s in enumerate(sts1) if s.facility_id == from_station_id)
+        for j1, mid in enumerate(sts1):
+            if j1 <= idx1:
+                continue
+            for r2 in to_rids:
+                if r2 == r1:
+                    continue
+                sts2 = route_stops[r2]
+                # Match by facility_id or exact station name (different line platforms)
+                match_idx2 = next(
+                    (k for k, s in enumerate(sts2) if s.facility_id == mid.facility_id or s.stop_name_en.lower() == mid.stop_name_en.lower()),
+                    None,
+                )
+                end_idx2 = next((k for k, s in enumerate(sts2) if s.facility_id == to_station_id), None)
+                if match_idx2 is not None and end_idx2 is not None and match_idx2 < end_idx2:
+                    return {
+                        "found": True,
+                        "interchanges": 1,
+                        "interchange_station": mid.stop_name_en,
+                        "legs": [
+                            {
+                                **_service_info(r1),
+                                "stops": [{"facility_id": s.facility_id, "name_en": s.stop_name_en} for s in sts1[idx1 : j1 + 1]],
+                            },
+                            {
+                                **_service_info(r2),
+                                "stops": [{"facility_id": s.facility_id, "name_en": s.stop_name_en} for s in sts2[match_idx2 : end_idx2 + 1]],
+                            },
+                        ],
+                    }
+
+    return {
+        "found": False,
+        "legs": [],
+        "message": "No verified direct or 1-interchange metro path found between these stations.",
+    }
+
+
+@router.get("/railway-corridors")
+def get_railway_junction_corridors(db: Session = Depends(get_db)):
+    """
+    Returns major Indian Railways junction hubs GeoJSON for the optional Railway overlay layer.
+    """
+    rail = db.query(TransportMode).filter(TransportMode.code == "rail").first()
+    if not rail:
+        return {"type": "FeatureCollection", "features": []}
+
+    junctions = (
+        db.query(Facility)
+        .filter(
+            Facility.mode_id == rail.id,
+            Facility.is_active == True,  # noqa: E712
+            Facility.station_category == "Junction",
+        )
+        .limit(450)
+        .all()
+    )
+    return {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [j.lon, j.lat]},
+                "properties": {
+                    "id": j.id,
+                    "name_en": j.name_en,
+                    "code": j.code,
+                    "zone": j.railway_zone,
+                    "mode": "rail",
+                },
+            }
+            for j in junctions
+        ],
+    }
 
 
 @router.get("/coverage")

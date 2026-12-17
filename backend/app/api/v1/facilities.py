@@ -47,6 +47,11 @@ def list_facilities(
         if not m:
             raise HTTPException(status_code=400, detail=f"Unknown transport mode '{mode}'")
         q = q.filter(Facility.mode_id == m.id)
+        # Prefer deduplicated GTFS Metro stations when INDIA_GTFS_METRO is present
+        if mode.lower() == "metro":
+            gtfs_src = db.query(DataSource).filter(DataSource.source_code == "INDIA_GTFS_METRO").first()
+            if gtfs_src:
+                q = q.filter(Facility.source_id == gtfs_src.id)
 
     if state_id is not None:
         q = q.filter(Facility.state_id == state_id)

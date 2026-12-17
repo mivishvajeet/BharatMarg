@@ -6,6 +6,7 @@ import { CoveragePage } from './pages/CoveragePage';
 import { DistrictAccessPage } from './pages/DistrictAccessPage';
 import { ExplorePage } from './pages/ExplorePage';
 import { FindConnectionPage } from './pages/FindConnectionPage';
+import { MetroAtlasPage } from './pages/MetroAtlasPage';
 import { OperatorsPage } from './pages/OperatorsPage';
 import { SourcesPage } from './pages/SourcesPage';
 import { VillageProfilePage } from './pages/VillageProfilePage';
@@ -21,6 +22,7 @@ export function App() {
           <Routes>
             <Route path="/" element={<ExplorePage lang={lang} />} />
             <Route path="/explore/:entityType/:entityId" element={<ExplorePage lang={lang} />} />
+            <Route path="/metro" element={<MetroAtlasPage />} />
             <Route path="/village/:id" element={<VillageProfilePage />} />
             <Route path="/districts" element={<DistrictAccessPage />} />
             <Route path="/district/:id" element={<DistrictAccessPage />} />
