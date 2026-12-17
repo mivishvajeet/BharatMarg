@@ -84,3 +84,22 @@ button { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Shared editorial rhythm across research, coverage and place pages. */
+h1, h2, h3 { font-family: var(--font-serif); letter-spacing: -0.025em; }
+h1 { text-wrap: balance; }
+p { text-wrap: pretty; }
+table { border-collapse: separate; border-spacing: 0; }
+thead th { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+input, select, textarea {
+  border-color: var(--atlas-line);
+  border-radius: 10px;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--atlas-saffron);
+  box-shadow: 0 0 0 3px rgba(184,106,64,.12);
+}
+@media (max-width: 640px) {
+  .maplibregl-ctrl-top-right { top: 3.75rem; }
+  .maplibregl-ctrl-bottom-right { bottom: 4.5rem; }
+}
