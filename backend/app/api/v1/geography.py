@@ -4,12 +4,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 from sqlalchemy import or_, text
-from geoalchemy2.shape import to_shape
-from shapely.geometry import mapping
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
+from app.services.geo_utils import geometry_to_geojson
 from app.models import (
     AdministrativeBoundary,
     District,
@@ -27,15 +26,6 @@ router = APIRouter(prefix="/geography", tags=["Geography & Search"])
 limiter = Limiter(key_func=get_remote_address)
 
 _BASEMAP_CACHE: dict | None = None
-
-
-def _geometry_to_geojson(geometry_value):
-    """Serialize geometry values from both SQLite text and PostGIS WKBElement."""
-    if geometry_value is None:
-        return None
-    if isinstance(geometry_value, str):
-        return json.loads(geometry_value)
-    return mapping(to_shape(geometry_value))
 
 
 @router.get("/map-config")
@@ -219,7 +209,7 @@ def get_india_vector_basemap(db: Session = Depends(get_db)):
             continue
         features.append({
             "type": "Feature",
-            "geometry": _geometry_to_geojson(geom_str),
+            "geometry": geometry_to_geojson(geom_str),
             "properties": {
                 "district_id": d.id,
                 "district_name": d.name_en,
