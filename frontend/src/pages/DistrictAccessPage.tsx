@@ -40,7 +40,8 @@ export function DistrictAccessPage() {
     setData(null);
     api.getDistrictAccess(Number(id), statusFilter).then((result) => {
       setData(result);
-      if (result.district?.state_id) setSelectedStateId(result.district.state_id);
+      const districtRecord = result.district as { state_id?: number } | undefined;
+      if (districtRecord?.state_id) setSelectedStateId(districtRecord.state_id);
     }).catch(() => {});
   }, [id, statusFilter]);
 
