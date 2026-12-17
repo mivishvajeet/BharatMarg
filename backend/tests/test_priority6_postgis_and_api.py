@@ -51,7 +51,7 @@ def test_map_config_reports_vector_tile_capability():
     body = res.json()
     assert body["vector_tiles_enabled"] is (engine.dialect.name == "postgresql")
     assert body["tile_max_zoom"] == 14
-    assert body["available_layers"] == ["states", "districts", "subdistricts", "villages"]
+    assert body["available_layers"] == ["states", "districts", "subdistricts", "villages", "cities"]
 
 
 def test_vector_tile_endpoint_validates_tile_coordinates():
