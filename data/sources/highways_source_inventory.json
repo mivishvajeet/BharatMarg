@@ -139,6 +139,21 @@
       "status": "catalogue_search_pending",
       "confidence": "medium_for_specific_release",
       "limitations": "News releases are point-in-time statements, not a normalized national project register."
+    },
+    {
+      "source_code": "IHMCL_NH_FEE_PLAZAS_THIRD_PARTY_INDEX",
+      "dataset": "National Highway fee-plaza list attributed to IHMCL",
+      "publisher": "IHMCL (upstream attribution); RoadAccidents.in (accessible third-party index)",
+      "url": "https://roadaccidents.in/road-safety/highways-tolls",
+      "intended_use": "Independent comparison set for NH fee-plaza names, NETC codes, states and NH numbers",
+      "format": "Web table; underlying official document URL and bulk export not verified",
+      "reported_records": 1159,
+      "reported_state_ut_values": 23,
+      "reported_highways": 296,
+      "reported_last_updated": "2026-12-07",
+      "status": "third_party_index_candidate",
+      "confidence": "medium_for_discovery_only",
+      "limitations": "The page attributes its list to an IHMCL official list but is not itself the primary publisher. Scope is NH fee plazas and may differ from Dataful's broader NHAI toll-plaza master. Counts are not directly comparable; retrieve the underlying IHMCL document and confirm reuse terms before import."
     }
   ],
   "state_ut_coverage": [
