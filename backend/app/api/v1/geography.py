@@ -3,11 +3,15 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from slowapi import Limiter
 from slowapi.util import get_remote_address
-from sqlalchemy import or_
+from sqlalchemy import or_, text
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
+from app.services.geo_utils import geometry_to_geojson
+
+# Backwards-compatible alias for existing callers and tests.
+_geometry_to_geojson = geometry_to_geojson
 from app.models import (
     AdministrativeBoundary,
     District,
@@ -25,6 +29,157 @@ router = APIRouter(prefix="/geography", tags=["Geography & Search"])
 limiter = Limiter(key_func=get_remote_address)
 
 _BASEMAP_CACHE: dict | None = None
+
+
+@router.get("/map-config")
+def get_map_config(db: Session = Depends(get_db)):
+    """Advertise the best boundary delivery mode supported by this database."""
+    vector_tiles_enabled = db.get_bind().dialect.name == "postgresql"
+    return {
+        "vector_tiles_enabled": vector_tiles_enabled,
+        "tile_url": "/api/v1/geography/tiles/{z}/{x}/{y}.pbf",
+        "tile_max_zoom": 14,
+        "available_layers": ["states", "districts", "subdistricts", "villages", "cities"],
+    }
+
+
+@router.get("/tiles/{z}/{x}/{y}.pbf")
+def get_geography_vector_tile(
+    z: int,
+    x: int,
+    y: int,
+    db: Session = Depends(get_db),
+):
+    """
+    Build Mapbox Vector Tiles from PostGIS on demand.
+    State polygons are dissolved from district boundaries; finer layers are served
+    only when their corresponding administrative boundary records exist.
+    """
+    if z < 0 or z > 14:
+        raise HTTPException(status_code=400, detail="Tile zoom must be between 0 and 14")
+    tile_count = 1 << z
+    if x < 0 or y < 0 or x >= tile_count or y >= tile_count:
+        raise HTTPException(status_code=400, detail="Tile coordinates are outside the zoom range")
+    if db.get_bind().dialect.name != "postgresql":
+        raise HTTPException(status_code=501, detail="Vector tiles require PostgreSQL with PostGIS")
+
+    statement = text("""
+        WITH tile AS (
+            SELECT ST_TileEnvelope(:z, :x, :y) AS envelope
+        ),
+        district_geometries AS (
+            SELECT
+                d.id AS district_id,
+                d.state_id,
+                d.name_en AS district_name,
+                d.lgd_code,
+                ST_Transform(COALESCE(ab.simplified_geom, ab.geom), 3857) AS geom
+            FROM administrative_boundaries ab
+            JOIN districts d ON d.id = ab.entity_id
+            CROSS JOIN tile t
+            WHERE ab.entity_type = 'district'
+              AND ab.geom && ST_Transform(t.envelope, 4326)
+              AND d.is_active = TRUE
+        ),
+        state_features AS (
+            SELECT
+                s.id AS id,
+                s.id AS state_id,
+                s.name_en AS name_en,
+                ST_AsMVTGeom(ST_Union(dg.geom), t.envelope, 4096, 64, TRUE) AS geom
+            FROM district_geometries dg
+            JOIN states s ON s.id = dg.state_id
+            CROSS JOIN tile t
+            GROUP BY s.id, s.name_en, t.envelope
+        ),
+        district_features AS (
+            SELECT
+                dg.district_id AS id,
+                dg.district_id AS district_id,
+                dg.state_id,
+                dg.district_name AS name_en,
+                dg.lgd_code,
+                ST_AsMVTGeom(dg.geom, t.envelope, 4096, 64, TRUE) AS geom
+            FROM district_geometries dg
+            CROSS JOIN tile t
+        ),
+        subdistrict_features AS (
+            SELECT
+                sd.id AS id,
+                sd.id AS subdistrict_id,
+                sd.district_id,
+                sd.state_id,
+                sd.name_en AS name_en,
+                ST_AsMVTGeom(
+                    ST_Transform(COALESCE(ab.simplified_geom, ab.geom), 3857),
+                    t.envelope, 4096, 64, TRUE
+                ) AS geom
+            FROM administrative_boundaries ab
+            JOIN subdistricts sd ON sd.id = ab.entity_id
+            CROSS JOIN tile t
+            WHERE ab.entity_type = 'subdistrict'
+              AND ab.geom && ST_Transform(t.envelope, 4326)
+              AND sd.is_active = TRUE
+        ),
+        village_features AS (
+            SELECT
+                v.id AS id,
+                v.id AS village_id,
+                v.subdistrict_id,
+                v.district_id,
+                v.state_id,
+                v.name_en AS name_en,
+                v.lgd_code,
+                ST_AsMVTGeom(
+                    ST_Transform(COALESCE(ab.simplified_geom, ab.geom), 3857),
+                    t.envelope, 4096, 64, TRUE
+                ) AS geom
+            FROM administrative_boundaries ab
+            JOIN villages v ON v.id = ab.entity_id
+            CROSS JOIN tile t
+            WHERE ab.entity_type = 'village'
+              AND ab.geom && ST_Transform(t.envelope, 4326)
+              AND v.is_active = TRUE
+        ),
+        city_features AS (
+            SELECT
+                c.id AS id,
+                c.id AS city_id,
+                c.state_id,
+                c.district_id,
+                c.name_en AS name_en,
+                c.city_type,
+                ST_AsMVTGeom(
+                    ST_Transform(
+                        COALESCE(c.geom, ST_SetSRID(ST_MakePoint(c.centroid_lon, c.centroid_lat), 4326)),
+                        3857
+                    ),
+                    t.envelope, 4096, 64, TRUE
+                ) AS geom
+            FROM cities c
+            CROSS JOIN tile t
+            WHERE COALESCE(
+                    c.geom,
+                    ST_SetSRID(ST_MakePoint(c.centroid_lon, c.centroid_lat), 4326)
+                  ) && ST_Transform(t.envelope, 4326)
+        )
+        SELECT
+            COALESCE((SELECT ST_AsMVT(sf, 'states', 4096, 'geom') FROM state_features sf WHERE sf.geom IS NOT NULL), ''::bytea)
+            ||
+            COALESCE((SELECT ST_AsMVT(df, 'districts', 4096, 'geom') FROM district_features df WHERE df.geom IS NOT NULL), ''::bytea)
+            ||
+            COALESCE((SELECT ST_AsMVT(sdf, 'subdistricts', 4096, 'geom') FROM subdistrict_features sdf WHERE sdf.geom IS NOT NULL), ''::bytea)
+            ||
+            COALESCE((SELECT ST_AsMVT(vf, 'villages', 4096, 'geom') FROM village_features vf WHERE vf.geom IS NOT NULL), ''::bytea)
+            ||
+            COALESCE((SELECT ST_AsMVT(cf, 'cities', 4096, 'geom') FROM city_features cf WHERE cf.geom IS NOT NULL), ''::bytea)
+    """)
+    tile_data = db.execute(statement, {"z": z, "x": x, "y": y}).scalar()
+    return Response(
+        content=tile_data or b"",
+        media_type="application/vnd.mapbox-vector-tile",
+        headers={"Cache-Control": "public, max-age=43200"},
+    )
 
 
 @router.get("/basemap")
@@ -56,7 +211,7 @@ def get_india_vector_basemap(db: Session = Depends(get_db)):
             continue
         features.append({
             "type": "Feature",
-            "geometry": json.loads(geom_str),
+            "geometry": geometry_to_geojson(geom_str),
             "properties": {
                 "district_id": d.id,
                 "district_name": d.name_en,
@@ -150,7 +305,7 @@ def list_districts(
             .all()
         )
         for b in bnds:
-            boundaries_map[b.entity_id] = json.loads(b.simplified_geom or b.geom)
+            boundaries_map[b.entity_id] = _geometry_to_geojson(b.simplified_geom or b.geom)
 
     items = []
     for d in districts:
@@ -441,7 +596,7 @@ def get_geography_entity(entity_type: str, entity_id: int, db: Session = Depends
             "state": {"id": st.id, "name_en": st.name_en, "name_local": st.name_local} if st else None,
             "centroid_lat": d.centroid_lat,
             "centroid_lon": d.centroid_lon,
-            "boundary_geojson": json.loads(bnd.simplified_geom or bnd.geom) if bnd else None,
+            "boundary_geojson": _geometry_to_geojson(bnd.simplified_geom or bnd.geom) if bnd else None,
             "boundary_provenance": {
                 "publisher": bnd.publisher,
                 "resolution": bnd.resolution,

@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from shapely.geometry import Point, shape
+from geoalchemy2.shape import to_shape
 from shapely.strtree import STRtree
 from sqlalchemy.orm import Session
 
@@ -31,10 +32,15 @@ def _build_district_spatial_index(db: Session):
         d = districts.get(b.entity_id)
         if not d:
             continue
-        geom_str = b.simplified_geom or b.geom
-        if not geom_str:
+        geom_value = b.simplified_geom or b.geom
+        if geom_value is None:
             continue
-        shp = shape(json.loads(geom_str))
+        # PostGIS returns GeoAlchemy WKBElement objects; SQLite stores GeoJSON text.
+        # Handle both representations so the same ETL works in CI and local development.
+        if isinstance(geom_value, str):
+            shp = shape(json.loads(geom_value))
+        else:
+            shp = to_shape(geom_value)
         geoms.append(shp)
         meta.append((d.id, d.state_id))
 

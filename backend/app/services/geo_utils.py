@@ -1,4 +1,17 @@
+import json
 import math
+
+from geoalchemy2.shape import to_shape
+from shapely.geometry import mapping
+
+
+def geometry_to_geojson(geometry_value):
+    """Convert SQLite GeoJSON text or a PostGIS GeoAlchemy geometry to GeoJSON."""
+    if geometry_value is None:
+        return None
+    if isinstance(geometry_value, str):
+        return json.loads(geometry_value)
+    return mapping(to_shape(geometry_value))
 
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -12,10 +25,19 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return round(2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a)), 2)
 
 
-def wkt_linestring_to_geojson(wkt: str) -> dict | None:
-    if not wkt or not wkt.upper().startswith("LINESTRING"):
+def wkt_linestring_to_geojson(geometry_value: str | object) -> dict | None:
+    """Serialize either a SQLite WKT line or a PostGIS WKB geometry as GeoJSON."""
+    if geometry_value is None:
         return None
-    inner = wkt[wkt.find("(") + 1 : wkt.rfind(")")]
+    if not isinstance(geometry_value, str):
+        geometry = to_shape(geometry_value)
+        if geometry.geom_type != "LineString":
+            return None
+        return mapping(geometry)
+
+    if not geometry_value.upper().startswith("LINESTRING"):
+        return None
+    inner = geometry_value[geometry_value.find("(") + 1 : geometry_value.rfind(")")]
     coords = []
     for pair in inner.split(","):
         parts = pair.strip().split()

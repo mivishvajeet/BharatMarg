@@ -280,6 +280,7 @@ export function ExplorePage({ lang }: ExplorePageProps) {
               const d = districts.find((x) => x.id === distId);
               if (d) handleSelectDistrict(d);
             }}
+            onVillageClick={(villageId) => navigate(`/village/${villageId}`)}
           />
         </div>
 
