@@ -14,43 +14,72 @@ import pdfplumber
 
 SOURCE_URL = "https://ihmcl.co.in/wp-content/uploads/2026/07/NH-Fee-Plazas-5.pdf"
 EXPECTED_LAST_SERIAL = 1221
-ROW_START = re.compile(r"^\s*(\d{1,4})\s+(.*)$")
 CODE = re.compile(r"^(\d{3,7})\s+(.*)$")
 
 
+def _append_continuation(current: dict[str, object] | None, text: str) -> None:
+    if current is not None and text.strip():
+        current["raw_text"] = f"{current['raw_text']} {text.strip()}".strip()
+
+
+def _new_row(serial: int, remainder: str, page_number: int) -> dict[str, object]:
+    code_match = CODE.match(remainder.strip())
+    code = code_match.group(1) if code_match else ""
+    detail = code_match.group(2).strip() if code_match else remainder.strip()
+    return {
+        "serial_number": serial,
+        "netc_plaza_code": code,
+        "raw_text": detail,
+        "pdf_page": page_number,
+    }
+
+
 def extract_rows(pdf_path: Path) -> list[dict[str, object]]:
-    """Extract numbered entries, retaining page and unmodified text for review."""
+    """Extract sequentially numbered entries, including multiple rows on one text line.
+
+    Some PDF text extractors concatenate adjacent table rows. The expected serial
+    sequence is used as a boundary hint; all non-code text remains in raw_text.
+    """
     rows: list[dict[str, object]] = []
     current: dict[str, object] | None = None
     expected_serial = 1
 
     with pdfplumber.open(pdf_path) as pdf:
         for page_number, page in enumerate(pdf.pages, start=1):
-            text = page.extract_text(layout=False) or ""
-            for raw_line in text.splitlines():
+            page_text = page.extract_text(layout=False) or ""
+            for raw_line in page_text.splitlines():
                 line = " ".join(raw_line.split())
                 if not line:
                     continue
 
-                match = ROW_START.match(line)
-                serial = int(match.group(1)) if match else None
-                if match and serial == expected_serial:
+                remainder = line
+                while remainder:
+                    boundary = re.search(
+                        rf"(?<!\d){expected_serial}\s+(?=\S)", remainder
+                    )
+                    if boundary is None:
+                        _append_continuation(current, remainder)
+                        break
+
+                    _append_continuation(current, remainder[:boundary.start()])
                     if current is not None:
                         rows.append(current)
-                    remainder = match.group(2).strip()
-                    code_match = CODE.match(remainder)
-                    code = code_match.group(1) if code_match else ""
-                    detail = code_match.group(2).strip() if code_match else remainder
-                    current = {
-                        "serial_number": serial,
-                        "netc_plaza_code": code,
-                        "raw_text": detail,
-                        "pdf_page": page_number,
-                    }
+
+                    entry_text = remainder[boundary.end():]
+                    current = _new_row(expected_serial, entry_text, page_number)
                     expected_serial += 1
-                elif current is not None:
-                    # Wrapped table cells continue the preceding numbered entry.
-                    current["raw_text"] = f"{current['raw_text']} {line}".strip()
+                    remainder = ""
+
+                    next_boundary = re.search(
+                        rf"(?<!\d){expected_serial}\s+(?=\S)", entry_text
+                    )
+                    if next_boundary is not None:
+                        first_entry = entry_text[:next_boundary.start()].strip()
+                        first_code = CODE.match(first_entry)
+                        current["raw_text"] = (
+                            first_code.group(2).strip() if first_code else first_entry
+                        )
+                        remainder = entry_text[next_boundary.start():]
 
     if current is not None:
         rows.append(current)

@@ -43,3 +43,26 @@ def test_extract_rows_keeps_wrapped_text_and_page(monkeypatch, tmp_path: Path):
     assert rows[0]["raw_text"] == "Alpha Toll Plaza continued section details"
     assert rows[1]["netc_plaza_code"] == ""
     assert rows[2]["pdf_page"] == 2
+
+
+def test_extract_rows_splits_multiple_sequential_entries_on_one_line(monkeypatch, tmp_path: Path):
+    class FakePage:
+        def extract_text(self, layout=False):
+            return "1 1001 Alpha Toll Plaza 2 2002 Bravo Toll Plaza 3 3003 Charlie Toll Plaza"
+
+    class FakePdf:
+        pages = [FakePage()]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr("app.etl.ihmcl_fee_plazas.pdfplumber.open", lambda path: FakePdf())
+    rows = extract_rows(tmp_path / "same-line.pdf")
+    assert [row["serial_number"] for row in rows] == [1, 2, 3]
+    assert [row["netc_plaza_code"] for row in rows] == ["1001", "2002", "3003"]
+    assert [row["raw_text"] for row in rows] == [
+        "Alpha Toll Plaza", "Bravo Toll Plaza", "Charlie Toll Plaza"
+    ]
