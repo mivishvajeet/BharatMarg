@@ -74,7 +74,11 @@ def extract_rows(pdf_path: Path) -> list[dict[str, object]]:
                         rf"(?<!\d){expected_serial}\s+(?=\S)", entry_text
                     )
                     if next_boundary is not None:
-                        current["raw_text"] = entry_text[:next_boundary.start()].strip()
+                        first_entry = entry_text[:next_boundary.start()].strip()
+                        first_code = CODE.match(first_entry)
+                        current["raw_text"] = (
+                            first_code.group(2).strip() if first_code else first_entry
+                        )
                         remainder = entry_text[next_boundary.start():]
 
     if current is not None:
