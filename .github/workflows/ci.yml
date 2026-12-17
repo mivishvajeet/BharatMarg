@@ -41,7 +41,7 @@ jobs:
           cd backend
           alembic upgrade head
           python -m app.etl.run_all
-          pytest -v
+          python -m pytest -v
 
   frontend-build:
     runs-on: ubuntu-latest
