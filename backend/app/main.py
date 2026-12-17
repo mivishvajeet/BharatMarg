@@ -4,15 +4,8 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.v1 import (
-    admin,
-    coverage,
-    districts,
-    facilities,
-    geography,
-    operators,
-    services,
-    sources,
-    villages,
+    admin, coverage, districts, facilities, geography, highways,
+    operators, services, sources, villages,
 )
 from app.config import settings
 
@@ -26,7 +19,6 @@ app = FastAPI(
 
 app.state.limiter = geography.limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
@@ -51,3 +43,4 @@ app.include_router(operators.router, prefix=API_PREFIX)
 app.include_router(sources.router, prefix=API_PREFIX)
 app.include_router(coverage.router, prefix=API_PREFIX)
 app.include_router(admin.router, prefix=API_PREFIX)
+app.include_router(highways.router, prefix=API_PREFIX)
