@@ -17,3 +17,6 @@ frontend/dist/
 
 # OS
 .DS_Store
+
+# Downloaded administrative boundary source archives and reports
+data/staging/soi-village-boundaries/

@@ -34,7 +34,7 @@ class DataSource(Base):
     data_format: Mapped[str] = mapped_column(String(64), nullable=False)
     reuse_terms: Mapped[str] = mapped_column(Text, nullable=False)
     attribution_text: Mapped[str] = mapped_column(Text, nullable=False)
-    refresh_frequency: Mapped[str | None] = mapped_column(String(64))
+    refresh_frequency: Mapped[str | None] = mapped_column(String(128))
     last_retrieval_date: Mapped[date | None] = mapped_column(Date)
     last_verification_date: Mapped[date | None] = mapped_column(Date)
     known_limitations: Mapped[str | None] = mapped_column(Text)
