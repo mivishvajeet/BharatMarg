@@ -23,10 +23,7 @@ export function DistrictAccessPage() {
   useEffect(() => {
     api.getStates().then((res) => {
       setStates(res.items);
-      const mh = res.items.find((s: any) => s.name_en === 'Maharashtra');
-      if (mh && !id) {
-        setSelectedStateId(mh.id);
-      }
+
     });
   }, [id]);
 
@@ -34,10 +31,7 @@ export function DistrictAccessPage() {
     if (!selectedStateId) return;
     api.getDistricts(selectedStateId, false).then((res) => {
       setDistricts(res.items);
-      if (!id && res.items.length > 0) {
-        const pune = res.items.find((d: any) => d.name_en === 'Pune') || res.items[0];
-        navigate(`/district/${pune.id}`, { replace: true });
-      }
+
     });
   }, [selectedStateId, id, navigate]);
 
@@ -59,7 +53,12 @@ export function DistrictAccessPage() {
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={selectedStateId || ''}
-            onChange={(e) => setSelectedStateId(Number(e.target.value))}
+            onChange={(e) => {
+              setSelectedStateId(e.target.value ? Number(e.target.value) : null);
+              setDistricts([]);
+              setData(null);
+              navigate('/districts', { replace: true });
+            }}
             aria-label="Select state"
             className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
           >
@@ -82,6 +81,16 @@ export function DistrictAccessPage() {
           )}
         </div>
       </div>
+
+      {!id && (
+        <section className="rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-10 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-amber-700/25 bg-amber-50 text-amber-800">
+            <span className="font-serif text-xl">भारत</span>
+          </div>
+          <h2 className="font-serif text-xl font-semibold text-slate-900">Start with a state</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">Choose any state or Union Territory, then select a district to explore village-level transport access. No region is preselected.</p>
+        </section>
+      )}
 
       {data && (
         <>
