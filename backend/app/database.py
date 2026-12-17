@@ -13,6 +13,9 @@ class GeometryColumn(TypeDecorator):
     """
     impl = Text
     cache_ok = True
+    # GeoAlchemy2's table DDL hooks inspect this attribute on every column.
+    # Spatial indexes are created explicitly by our Alembic migrations.
+    spatial_index = False
 
     def __init__(self, geometry_type: str = "GEOMETRY", srid: int = 4326):
         super().__init__()
@@ -20,10 +23,12 @@ class GeometryColumn(TypeDecorator):
         self.srid = srid
 
     def load_dialect_impl(self, dialect):
-        if dialect.name == "postgresql":
+        # GeoAlchemy2 inspects TypeDecorator instances before a dialect is
+        # available. Fall back to the portable representation in that case.
+        if dialect is not None and dialect.name == "postgresql":
             from geoalchemy2 import Geometry
             return dialect.type_descriptor(Geometry(geometry_type=self.geometry_type, srid=self.srid))
-        return dialect.type_descriptor(Text())
+        return dialect.type_descriptor(Text()) if dialect is not None else Text()
 
 
 def _create_engine():
