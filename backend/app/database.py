@@ -13,6 +13,9 @@ class GeometryColumn(TypeDecorator):
     """
     impl = Text
     cache_ok = True
+    # GeoAlchemy2's table DDL hooks inspect this attribute on every column.
+    # Spatial indexes are created explicitly by our Alembic migrations.
+    spatial_index = False
 
     def __init__(self, geometry_type: str = "GEOMETRY", srid: int = 4326):
         super().__init__()
