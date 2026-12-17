@@ -37,7 +37,11 @@ export function DistrictAccessPage() {
 
   useEffect(() => {
     if (!id) return;
-    api.getDistrictAccess(Number(id), statusFilter).then(setData).catch(() => {});
+    setData(null);
+    api.getDistrictAccess(Number(id), statusFilter).then((result) => {
+      setData(result);
+      if (result.district?.state_id) setSelectedStateId(result.district.state_id);
+    }).catch(() => {});
   }, [id, statusFilter]);
 
   return (
@@ -62,6 +66,7 @@ export function DistrictAccessPage() {
             aria-label="Select state"
             className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
           >
+            <option value="">Choose a state…</option>
             {states.map((s) => (
               <option key={s.id} value={s.id}>{s.name_en}</option>
             ))}
@@ -74,6 +79,7 @@ export function DistrictAccessPage() {
               aria-label="Select district"
               className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
             >
+              <option value="">Choose a district…</option>
               {districts.map((d) => (
                 <option key={d.id} value={d.id}>{d.name_en}</option>
               ))}
