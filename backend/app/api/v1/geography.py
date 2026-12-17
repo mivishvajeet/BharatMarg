@@ -158,8 +158,7 @@ def get_geography_vector_tile(
                 ) AS geom
             FROM cities c
             CROSS JOIN tile t
-            WHERE c.is_active = TRUE
-              AND COALESCE(
+            WHERE COALESCE(
                     c.geom,
                     ST_SetSRID(ST_MakePoint(c.centroid_lon, c.centroid_lat), 4326)
                   ) && ST_Transform(t.envelope, 4326)
