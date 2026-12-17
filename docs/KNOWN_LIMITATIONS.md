@@ -5,3 +5,5 @@
 3. **Rail & Air Timetables:** Station/airport locations are imported nationwide (8,697 rail stations, 153 airports), but live/full schedules require authorised IRCTC/NTES and OAG/DGCA feeds.
 4. **Road/Walking Routing:** Nearest connections use Haversine `straight_line` distance unless a `FacilityAccessPath` with `verified_walking` evidence exists (such as New Delhi Metro ↔ NDLS Railway Station and Swargate Bus ↔ Swargate Metro).
 5. **Local SQLite Mode:** When PostgreSQL+PostGIS is not running, `GeometryColumn` stores WKT/GeoJSON text and spatial filtering uses bounding-box + Haversine queries. Production deployment uses PostGIS `GEOMETRY(..., 4326)`.
+
+6. **Survey of India Boundary Packages:** The Survey of India administrative/village boundary database has been added to the source catalogue, but no package has yet been downloaded, reconciled or imported. State-level package availability and feature counts must be validated individually. Nationwide village geometry coverage must not be claimed until package-level import reports and LGD reconciliation support it. See [Administrative Boundary Ingestion](ADMIN_BOUNDARY_INGESTION.md).
