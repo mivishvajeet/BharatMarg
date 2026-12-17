@@ -24,6 +24,7 @@ The strongest current path is to separate the problem into three independently v
 | [HOT/HDX India roads](https://data.humdata.org/dataset/hotosm_ind_roads) | Candidate road geometry/topology | Candidate only | OSM road tags do not establish statutory NH/SH designation |
 | [NHAI Toll Information System](https://tis.nhai.gov.in/) | Primary toll-plaza validation | Primary source identified | Public bulk export/API and reuse terms not assumed |
 | [Dataful NHAI toll-plaza dataset](https://dataful.in/datasets/21597/) | Structured toll-plaza import candidate | 1,719 records reported; last updated 2026-12-16 | Secondary distribution; downloadable payload and every record require validation |
+| [RoadAccidents.in NH toll-plaza index](https://roadaccidents.in/road-safety/highways-tolls) | Independent comparison set attributed to IHMCL | 1,159 NH fee plazas, 23 states/UTs and 296 highways reported; updated 2026-12-07 | Third-party index, not the IHMCL primary file; scope differs from the broader Dataful NHAI plaza master |
 | [OpenStreetMap](https://www.openstreetmap.org/) | Toll coordinate cross-check | Candidate only | Community coverage is incomplete; ODbL obligations apply |
 | [OGD India](https://www.data.gov.in/) / [PIB](https://pib.gov.in/) | Project and status observations | Catalogue discovery pending | Different datasets/releases may have incompatible grains and dates |
 
@@ -43,7 +44,13 @@ The [Dataful dataset page](https://dataful.in/datasets/21597/) reports nine colu
 | Latitude / longitude | 1,719 non-null each | Coordinates exist, but are typed as strings in the metadata |
 | Reference date | 4 distinct values | Rows may reflect multiple data snapshots |
 
-These are counts published by the distributor's metadata, not our independent raw-file validation. The next step is to retrieve the actual CSV/Parquet, parse coordinate strings safely, inspect the four reference dates, and group repeated codes by date/name/coordinate before deciding whether they are duplicate snapshots or separate operational records.
+These are counts published by the distributor's metadata, not our independent raw-file validation. The page exposes preview rows and metadata, but the downloadable payload has not yet been retrieved in this audit; no download URL is assumed. Dataful's metadata identifies MoRTH as the organisation and NHAI as the source, with monthly updates and a 2026-12-16 last-updated date. [Source page](https://dataful.in/datasets/21597/).
+
+### Independent NH fee-plaza comparison
+
+A separate [RoadAccidents.in index](https://roadaccidents.in/road-safety/highways-tolls) reports 1,159 National Highway fee plazas across 23 states/UTs and 296 highways, last updated 2026-12-07, and attributes the underlying list to IHMCL. This is useful as a second discovery/comparison set, but it is not the primary IHMCL file and must not be treated as independently verified by BharatMarg. Its NH fee-plaza scope may be narrower than Dataful's broader NHAI toll-plaza master; the 1,159 and 1,719 row counts are therefore not directly contradictory or interchangeable. The next validation task is to obtain the underlying IHMCL document, confirm its publication date and terms, then compare normalized plaza codes, names, state and NH number against Dataful and NHAI TIS.
+
+The next step for Dataful remains to retrieve the actual CSV/Parquet, parse coordinate strings safely, inspect the four reference dates, and group repeated codes by date/name/coordinate before deciding whether they are duplicate snapshots or separate operational records.
 
 ## State/UT coverage register
 
@@ -84,18 +91,20 @@ A source is not eligible for production ingestion until the audit records:
 
 ## Recommended execution order
 
-1. **Validate the Dataful toll payload and NHAI lineage.** Inspect schema, coordinates, duplicates, state distribution and null rates. Do not write to production tables yet.
-2. **Extract and reconcile official NH aggregate tables.** Build a 36-unit baseline with report year, page/table citation and discrepancy flags.
-3. **Resolve NH geometry access.** Verify the Bharatlas layer's actual upstream source, licence, vintage, fields and download endpoint before selecting it.
-4. **Evaluate HDX/OSM separately.** Use it for topology and candidate roads, never as automatic NH/SH classification.
-5. **Build repeatable staged ingestion.** Validate in staging, preserve source records and publish only accepted features.
-6. **Add per-state coverage QA and map layers** after accepted geometry exists.
+1. **Retrieve and validate the Dataful toll payload and NHAI lineage.** Inspect schema, coordinates, duplicates, state distribution and null rates. Do not write to production tables yet.
+2. **Obtain the primary IHMCL NH fee-plaza list.** The third-party index is a lead, not the source file; retrieve and verify the original before record-level comparison.
+3. **Extract and reconcile official NH aggregate tables.** Build a 36-unit baseline with report year, page/table citation and discrepancy flags.
+4. **Resolve NH geometry access.** Verify the Bharatlas layer's actual upstream source, licence, vintage, fields and download endpoint before selecting it.
+5. **Evaluate HDX/OSM separately.** Use it for topology and candidate roads, never as automatic NH/SH classification.
+6. **Build repeatable staged ingestion.** Validate in staging, preserve source records and publish only accepted features.
+7. **Add per-state coverage QA and map layers** after accepted geometry exists.
 
 ## Status
 
 - [x] Establish all-India source candidates and validation rules.
 - [x] Add all 36 LGD state/UT units to the machine-readable audit.
-- [ ] Verify and retrieve Dataful toll-plaza file.
+- [ ] Retrieve and independently profile Dataful toll-plaza file (download URL/payload still unverified).
+- [ ] Obtain the primary IHMCL fee-plaza list; current 1,159-plaza reference is a third-party index only.
 - [ ] Reconcile toll records against NHAI TIS.
 - [ ] Extract MoRTH/NHAI aggregate tables into a validated state/UT baseline.
 - [ ] Verify NH geometry download, licence and schema.
