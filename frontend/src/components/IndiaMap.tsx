@@ -110,10 +110,11 @@ export function IndiaMap({
       zoom: 4.3,
       minZoom: 3.5,
       maxZoom: 18,
-      attributionControl: false,
+      attributionControl: true,
     });
 
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false, visualizePitch: true }), 'top-right');
+    map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-right');
 
     map.on('load', () => {
       setMapReady(true);
@@ -539,8 +540,16 @@ export function IndiaMap({
   }, [centerTarget]);
 
   return (
-    <div className="relative h-full w-full bg-[#E8EEF5]">
+    <div className="relative h-full w-full bg-[#E8E5DA]">
       <div ref={containerRef} className="h-full w-full" aria-label="Interactive public transport map of India" />
+      <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-xl border border-[#D8CEBE] bg-[#FFFDF8]/95 px-3 py-2 shadow-sm backdrop-blur sm:left-4 sm:top-4">
+        <div className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full border border-amber-700/25 bg-amber-50 text-amber-800">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.4"/><path d="M12 3v7.5M12 13.5V21M3 12h7.5M13.5 12H21M5.6 5.6l5.1 5.1m2.6 2.6 5.1 5.1m0-12.8-5.1 5.1m-2.6 2.6-5.1 5.1"/></svg>
+          </span>
+          <span><span className="block text-[9px] font-semibold uppercase tracking-[0.18em] text-amber-800">BharatMarg Atlas</span><span className="block font-serif text-sm font-semibold text-slate-900">India, in motion</span></span>
+        </div>
+      </div>
       {/* Accessible Map Legend */}
       <div className="pointer-events-auto absolute bottom-3 left-3 z-10 hidden rounded-lg border border-slate-200 bg-white/95 p-2.5 text-[11px] shadow-sm sm:block">
         <div className="mb-1 font-semibold text-slate-700">BharatMarg Atlas Legend</div>
