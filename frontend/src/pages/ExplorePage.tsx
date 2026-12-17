@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight, ExternalLink, Info, List, Map as MapIcon, ArrowLeftRight } from 'lucide-react';
 import { IndiaMap } from '../components/IndiaMap';
+import { BharatGlyph } from '../components/BharatGlyph';
 import { SearchBar } from '../components/SearchBar';
 import { Language, translations } from '../i18n/translations';
 import { api } from '../lib/api';
@@ -243,12 +244,13 @@ export function ExplorePage({ lang }: ExplorePageProps) {
                   key={m}
                   type="button"
                   onClick={() => setMode(m)}
-                  className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                     mode === m
                       ? 'bg-slate-900 text-white shadow-xs'
                       : 'text-slate-700 hover:bg-white'
                   }`}
                 >
+                  <BharatGlyph name={m === 'all' ? 'chakra' : m === 'bus' ? 'bus' : m === 'rail' || m === 'metro' ? 'rail' : m === 'air' ? 'air' : 'water'} className="h-3.5 w-3.5" />
                   {m === 'all' ? t.allModes : lang === 'mr' ? MODE_META[m].labelMr : MODE_META[m].label}
                 </button>
               ))}
