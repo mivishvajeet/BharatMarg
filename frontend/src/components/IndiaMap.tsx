@@ -108,13 +108,143 @@ export function IndiaMap({
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
     map.on('load', () => {
-      // Load self-hosted 755-district India GeoJSON basemap from backend
-      api.getBasemap()
-        .then((geojson) => {
-          const src = map.getSource('india-basemap') as maplibregl.GeoJSONSource | undefined;
-          if (src) src.setData(geojson);
+      // Prefer PostGIS vector tiles; retain the GeoJSON path for SQLite development.
+      api.getMapConfig()
+        .then((config) => {
+          if (!config.vector_tiles_enabled) {
+            return api.getBasemap().then((geojson) => {
+              const src = map.getSource('india-basemap') as maplibregl.GeoJSONSource | undefined;
+              if (src) src.setData(geojson);
+            });
+          }
+
+          map.addSource('admin-vector-tiles', {
+            type: 'vector',
+            tiles: [api.getVectorTileTemplate()],
+            minzoom: 0,
+            maxzoom: config.tile_max_zoom,
+            promoteId: {
+              states: 'state_id',
+              districts: 'district_id',
+              subdistricts: 'subdistrict_id',
+              villages: 'village_id',
+            },
+          });
+
+          // The legacy GeoJSON source remains available as a local-development fallback.
+          map.setLayoutProperty('india-districts-fill', 'visibility', 'none');
+          map.setLayoutProperty('india-districts-border', 'visibility', 'none');
+
+          map.addLayer({
+            id: 'state-vector-outline',
+            type: 'line',
+            source: 'admin-vector-tiles',
+            'source-layer': 'states',
+            minzoom: 3,
+            maxzoom: 7,
+            paint: {
+              'line-color': '#94A3B8',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 3, 1.1, 6, 1.8],
+              'line-opacity': 0.9,
+            },
+          }, 'facilities-clusters');
+
+          map.addLayer({
+            id: 'district-vector-fill',
+            type: 'fill',
+            source: 'admin-vector-tiles',
+            'source-layer': 'districts',
+            minzoom: 4,
+            maxzoom: 11,
+            paint: {
+              'fill-color': [
+                'case',
+                ['boolean', ['feature-state', 'hover'], false],
+                '#FDE68A',
+                '#FAF9F6',
+              ],
+              'fill-opacity': 0.82,
+            },
+          }, 'facilities-clusters');
+
+          map.addLayer({
+            id: 'district-vector-line',
+            type: 'line',
+            source: 'admin-vector-tiles',
+            'source-layer': 'districts',
+            minzoom: 4,
+            maxzoom: 11,
+            paint: {
+              'line-color': '#CBD5E1',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.45, 8, 1.1, 10, 1.4],
+            },
+          }, 'facilities-clusters');
+
+          map.addLayer({
+            id: 'subdistrict-vector-line',
+            type: 'line',
+            source: 'admin-vector-tiles',
+            'source-layer': 'subdistricts',
+            minzoom: 8,
+            maxzoom: 13,
+            paint: {
+              'line-color': '#A8A29E',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.6, 12, 1.2],
+              'line-dasharray': [2, 1],
+            },
+          }, 'facilities-clusters');
+
+          map.addLayer({
+            id: 'village-vector-fill',
+            type: 'fill',
+            source: 'admin-vector-tiles',
+            'source-layer': 'villages',
+            minzoom: 10,
+            maxzoom: 15,
+            paint: {
+              'fill-color': '#F5E7C8',
+              'fill-opacity': 0.38,
+            },
+          }, 'facilities-clusters');
+
+          map.addLayer({
+            id: 'village-vector-line',
+            type: 'line',
+            source: 'admin-vector-tiles',
+            'source-layer': 'villages',
+            minzoom: 10,
+            maxzoom: 15,
+            paint: {
+              'line-color': '#B45309',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 14, 1.3],
+              'line-opacity': 0.85,
+            },
+          }, 'facilities-clusters');
+
+          map.on('click', 'district-vector-fill', (e) => {
+            const facilityFeatures = map.queryRenderedFeatures(e.point, { layers: ['facilities-circles'] });
+            if (facilityFeatures.length > 0) return;
+            const feature = e.features?.[0];
+            const districtId = Number(feature?.properties?.district_id);
+            if (districtId && onDistrictClick) onDistrictClick(districtId);
+          });
+
+          map.on('mouseenter', 'district-vector-fill', () => {
+            map.getCanvas().style.cursor = 'pointer';
+          });
+          map.on('mouseleave', 'district-vector-fill', () => {
+            map.getCanvas().style.cursor = '';
+          });
         })
-        .catch(() => {});
+        .catch(() => {
+          // Preserve the existing map if the capability endpoint is temporarily unavailable.
+          api.getBasemap()
+            .then((geojson) => {
+              const src = map.getSource('india-basemap') as maplibregl.GeoJSONSource | undefined;
+              if (src) src.setData(geojson);
+            })
+            .catch(() => {});
+        });
 
       // Selected state/district highlight overlay
       map.addSource('admin-boundaries', {
