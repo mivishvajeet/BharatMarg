@@ -1,6 +1,9 @@
+import json
+from pathlib import Path
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
 from app.models import (
     Operator,
@@ -17,23 +20,41 @@ router = APIRouter(prefix="/metro", tags=["Metro"])
 
 METRO_CITY_CENTERS: dict[str, tuple[float, float, float]] = {
     "DMRC": (28.6139, 77.2090, 10.6),
+    "GTFS-DELHI": (28.6139, 77.2090, 10.6),
     "NMRC": (28.5355, 77.3910, 11.2),
     "RMGL": (28.4595, 77.0866, 12.0),
     "BMRCL": (12.9716, 77.5946, 11.2),
+    "GTFS-BENGALURU": (12.9716, 77.5946, 11.2),
     "MMRDA": (19.0760, 72.8777, 10.8),
+    "GTFS-MUMBAI": (19.0760, 72.8777, 10.8),
     "CIDCO-M": (19.0330, 73.0297, 11.8),
     "CMRL": (13.0827, 80.2707, 11.2),
+    "GTFS-CHENNAI": (13.0827, 80.2707, 11.2),
     "KMRCL": (22.5726, 88.3639, 11.2),
+    "GTFS-KOLKATA": (22.5726, 88.3639, 11.2),
     "HMRL": (17.3850, 78.4867, 11.2),
+    "GTFS-HYDERABAD": (17.3850, 78.4867, 11.2),
     "MAHA-PUNE": (18.5204, 73.8567, 11.5),
+    "GTFS-PUNE": (18.5204, 73.8567, 11.5),
     "MAHA-NGP": (21.1458, 79.0882, 11.5),
+    "GTFS-NAGPUR": (21.1458, 79.0882, 11.5),
     "KMRL": (9.9816, 76.2999, 11.5),
+    "GTFS-KOCHI": (9.9816, 76.2999, 11.5),
     "GMRC-AMD": (23.0225, 72.5714, 11.3),
+    "GTFS-AHMEDABAD": (23.0225, 72.5714, 11.3),
     "UPMRC-LKO": (26.8467, 80.9462, 11.5),
+    "GTFS-LUCKNOW": (26.8467, 80.9462, 11.5),
     "UPMRC-KNU": (26.4499, 80.3319, 11.8),
+    "GTFS-KANPUR": (26.4499, 80.3319, 11.8),
     "UPMRC-AGR": (27.1767, 78.0081, 12.0),
+    "GTFS-AGRA": (27.1767, 78.0081, 12.0),
     "JMRC": (26.9124, 75.7873, 11.8),
+    "GTFS-JAIPUR": (26.9124, 75.7873, 11.8),
     "NCRTC": (28.6692, 77.4538, 10.2),
+    "GTFS-MEERUT": (28.9845, 77.7064, 11.5),
+    "GTFS-INDORE": (22.7196, 75.8577, 11.5),
+    "GTFS-BHOPAL": (23.2599, 77.4126, 11.5),
+    "GTFS-PATNA": (25.5941, 85.1376, 11.5),
 }
 
 
@@ -109,3 +130,21 @@ def get_metro_lines_geojson(
         })
 
     return {"type": "FeatureCollection", "features": features}
+
+
+@router.get("/coverage")
+def get_metro_coverage_report():
+    """Returns per-system Indian Metro GTFS & official PIB March 2026 coverage summary."""
+    rep_path = Path(settings.DATA_DIR) / "reports" / "metro_coverage_report.json"
+    gtfs_report = json.loads(rep_path.read_text(encoding="utf-8")) if rep_path.exists() else {"systems": []}
+    return {
+        "official_national_benchmark": {
+            "source": "PIB — Metro Rail: A Catalyst for Sustainable Urban Growth and Financial Resilience (March 15, 2026)",
+            "operational_network_km": 1095,
+            "operational_cities": 26,
+            "fy_2025_26_budget_crore": 29550,
+            "sanctioned_projects_since_2014": 38,
+            "sanctioned_km_since_2014": 1051,
+        },
+        "gtfs_coverage": gtfs_report,
+    }

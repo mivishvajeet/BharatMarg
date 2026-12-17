@@ -1,0 +1,303 @@
+{
+  "systems_discovered": 18,
+  "systems_imported": 18,
+  "systems": [
+    {
+      "feed_id": "patna-india-metro",
+      "name": "Patna Metro (PMRCL)",
+      "state": "Bihar",
+      "agencies": [
+        "Patna Metro Rail Corporation Limited"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 1,
+      "stops_imported": 4,
+      "timetables_available": true,
+      "total_trips_in_feed": 6,
+      "status": "imported"
+    },
+    {
+      "feed_id": "delhi-india-metro",
+      "name": "Delhi NCR metro (DMRC, Noida Metro, Rapid Metro Gurugram, Namo Bharat)",
+      "state": "Delhi",
+      "agencies": [
+        "Delhi Metro Rail Corporation",
+        "Delhi Metro Rail Corporation (Airport Express)",
+        "Noida Metro Rail Corporation",
+        "Rapid Metro Gurugram (operated by DMRC)",
+        "National Capital Region Transport Corporation"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 17,
+      "stops_imported": 348,
+      "timetables_available": true,
+      "total_trips_in_feed": 2772,
+      "status": "imported"
+    },
+    {
+      "feed_id": "ahmedabad-india-metro",
+      "name": "Ahmedabad and Gandhinagar Metro (GMRC)",
+      "state": "Gujarat",
+      "agencies": [
+        "Gujarat Metro Rail Corporation"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 4,
+      "stops_imported": 59,
+      "timetables_available": true,
+      "total_trips_in_feed": 1316,
+      "status": "imported"
+    },
+    {
+      "feed_id": "bengaluru-india-metro",
+      "name": "Bengaluru Namma Metro (BMRCL)",
+      "state": "Karnataka",
+      "agencies": [
+        "Bangalore Metro Rail Corporation Limited"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 4,
+      "stops_imported": 94,
+      "timetables_available": true,
+      "total_trips_in_feed": 1966,
+      "status": "imported"
+    },
+    {
+      "feed_id": "kochi-india-metro",
+      "name": "Kochi Metro (KMRL)",
+      "state": "Kerala",
+      "agencies": [
+        "Kochi Metro Rail Limited"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 1,
+      "stops_imported": 25,
+      "timetables_available": true,
+      "total_trips_in_feed": 728,
+      "status": "imported"
+    },
+    {
+      "feed_id": "bhopal-india-metro",
+      "name": "Bhopal Metro (MPMRCL)",
+      "state": "Madhya Pradesh",
+      "agencies": [
+        "Madhya Pradesh Metro Rail Corporation Limited"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 1,
+      "stops_imported": 8,
+      "timetables_available": true,
+      "total_trips_in_feed": 124,
+      "status": "imported"
+    },
+    {
+      "feed_id": "indore-india-metro",
+      "name": "Indore Metro (MPMRCL)",
+      "state": "Madhya Pradesh",
+      "agencies": [
+        "Madhya Pradesh Metro Rail Corporation Limited"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 1,
+      "stops_imported": 16,
+      "timetables_available": true,
+      "total_trips_in_feed": 292,
+      "status": "imported"
+    },
+    {
+      "feed_id": "mumbai-india-metro",
+      "name": "Mumbai Metro (Lines 1, 2A, 2B, 3, 7) and Navi Mumbai Metro",
+      "state": "Maharashtra",
+      "agencies": [
+        "Mumbai Metro One Private Limited",
+        "Maha Mumbai Metro Operation Corporation Limited",
+        "Mumbai Metro Rail Corporation Limited",
+        "CIDCO (Navi Mumbai Metro)"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 7,
+      "stops_imported": 110,
+      "timetables_available": true,
+      "total_trips_in_feed": 1367,
+      "status": "imported"
+    },
+    {
+      "feed_id": "nagpur-india-metro",
+      "name": "Nagpur Metro (Maha Metro)",
+      "state": "Maharashtra",
+      "agencies": [
+        "Maharashtra Metro Rail Corporation Limited"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 2,
+      "stops_imported": 39,
+      "timetables_available": true,
+      "total_trips_in_feed": 1044,
+      "status": "imported"
+    },
+    {
+      "feed_id": "pune-india-metro",
+      "name": "Pune Metro (Maha Metro, PMRDA Line 3)",
+      "state": "Maharashtra",
+      "agencies": [
+        "Maharashtra Metro Rail Corporation Limited",
+        "Pune IT City Metro Rail Limited"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 3,
+      "stops_imported": 47,
+      "timetables_available": true,
+      "total_trips_in_feed": 1602,
+      "status": "imported"
+    },
+    {
+      "feed_id": "jaipur-india-metro",
+      "name": "Jaipur Metro (JMRC)",
+      "state": "Rajasthan",
+      "agencies": [
+        "Jaipur Metro Rail Corporation"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 1,
+      "stops_imported": 11,
+      "timetables_available": true,
+      "total_trips_in_feed": 600,
+      "status": "imported"
+    },
+    {
+      "feed_id": "chennai-india-metro",
+      "name": "Chennai Metro (CMRL), with the MRTS",
+      "state": "Tamil Nadu",
+      "agencies": [
+        "Chennai Metro Rail Limited",
+        "Southern Railway"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 4,
+      "stops_imported": 327,
+      "timetables_available": true,
+      "total_trips_in_feed": 1267,
+      "status": "imported"
+    },
+    {
+      "feed_id": "hyderabad-india-metro",
+      "name": "Hyderabad Metro (L&T Metro Rail)",
+      "state": "Telangana",
+      "agencies": [
+        "L&T Metro Rail (Hyderabad) Limited"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 3,
+      "stops_imported": 63,
+      "timetables_available": true,
+      "total_trips_in_feed": 2758,
+      "status": "imported"
+    },
+    {
+      "feed_id": "agra-india-metro",
+      "name": "Agra Metro (UPMRC)",
+      "state": "Uttar Pradesh",
+      "agencies": [
+        "Uttar Pradesh Metro Rail Corporation"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 1,
+      "stops_imported": 6,
+      "timetables_available": true,
+      "total_trips_in_feed": 22,
+      "status": "imported"
+    },
+    {
+      "feed_id": "kanpur-india-metro",
+      "name": "Kanpur Metro (UPMRC)",
+      "state": "Uttar Pradesh",
+      "agencies": [
+        "Uttar Pradesh Metro Rail Corporation"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 1,
+      "stops_imported": 14,
+      "timetables_available": true,
+      "total_trips_in_feed": 26,
+      "status": "imported"
+    },
+    {
+      "feed_id": "lucknow-india-metro",
+      "name": "Lucknow Metro (UPMRC)",
+      "state": "Uttar Pradesh",
+      "agencies": [
+        "Uttar Pradesh Metro Rail Corporation"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 1,
+      "stops_imported": 21,
+      "timetables_available": true,
+      "total_trips_in_feed": 22,
+      "status": "imported"
+    },
+    {
+      "feed_id": "meerut-india-metro",
+      "name": "Meerut Metro (NCRTC)",
+      "state": "Uttar Pradesh",
+      "agencies": [
+        "National Capital Region Transport Corporation"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 1,
+      "stops_imported": 12,
+      "timetables_available": true,
+      "total_trips_in_feed": 30,
+      "status": "imported"
+    },
+    {
+      "feed_id": "kolkata-india-metro",
+      "name": "Kolkata Metro (Metro Railway, KMRCL)",
+      "state": "West Bengal",
+      "agencies": [
+        "Metro Railway, Kolkata"
+      ],
+      "sha256_verified": true,
+      "service_start": "20261207",
+      "service_end": "20271207",
+      "routes_imported": 5,
+      "stops_imported": 59,
+      "timetables_available": true,
+      "total_trips_in_feed": 1669,
+      "status": "imported"
+    }
+  ]
+}
