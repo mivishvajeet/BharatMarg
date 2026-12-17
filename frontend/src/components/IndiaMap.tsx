@@ -111,7 +111,7 @@ export function IndiaMap({
       zoom: 4.3,
       minZoom: 3.5,
       maxZoom: 18,
-      attributionControl: true,
+      attributionControl: { compact: true },
     });
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false, visualizePitch: true }), 'top-right');
