@@ -4,6 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 from sqlalchemy import or_, text
+from geoalchemy2.shape import to_shape
+from shapely.geometry import mapping
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -25,6 +27,15 @@ router = APIRouter(prefix="/geography", tags=["Geography & Search"])
 limiter = Limiter(key_func=get_remote_address)
 
 _BASEMAP_CACHE: dict | None = None
+
+
+def _geometry_to_geojson(geometry_value):
+    """Serialize geometry values from both SQLite text and PostGIS WKBElement."""
+    if geometry_value is None:
+        return None
+    if isinstance(geometry_value, str):
+        return json.loads(geometry_value)
+    return mapping(to_shape(geometry_value))
 
 
 @router.get("/map-config")
@@ -183,7 +194,7 @@ def get_india_vector_basemap(db: Session = Depends(get_db)):
             continue
         features.append({
             "type": "Feature",
-            "geometry": json.loads(geom_str),
+            "geometry": _geometry_to_geojson(geom_str),
             "properties": {
                 "district_id": d.id,
                 "district_name": d.name_en,
@@ -277,7 +288,7 @@ def list_districts(
             .all()
         )
         for b in bnds:
-            boundaries_map[b.entity_id] = json.loads(b.simplified_geom or b.geom)
+            boundaries_map[b.entity_id] = _geometry_to_geojson(b.simplified_geom or b.geom)
 
     items = []
     for d in districts:
@@ -568,7 +579,7 @@ def get_geography_entity(entity_type: str, entity_id: int, db: Session = Depends
             "state": {"id": st.id, "name_en": st.name_en, "name_local": st.name_local} if st else None,
             "centroid_lat": d.centroid_lat,
             "centroid_lon": d.centroid_lon,
-            "boundary_geojson": json.loads(bnd.simplified_geom or bnd.geom) if bnd else None,
+            "boundary_geojson": _geometry_to_geojson(bnd.simplified_geom or bnd.geom) if bnd else None,
             "boundary_provenance": {
                 "publisher": bnd.publisher,
                 "resolution": bnd.resolution,
