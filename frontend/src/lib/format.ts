@@ -59,9 +59,9 @@ export const MODE_META: Record<
   string,
   { label: string; labelMr: string; color: string; shortCode: string }
 > = {
-  bus: { label: 'Bus', labelMr: 'बस', color: '#B45309', shortCode: 'BUS' },
-  rail: { label: 'Rail', labelMr: 'रेल्वे', color: '#1E3A8A', shortCode: 'RAIL' },
-  metro: { label: 'Metro', labelMr: 'मेट्रो', color: '#0F766E', shortCode: 'MTR' },
-  air: { label: 'Air', labelMr: 'विमान', color: '#6D28D9', shortCode: 'AIR' },
-  water: { label: 'Water', labelMr: 'जलमार्ग', color: '#0369A1', shortCode: 'WTR' },
+  bus: { label: 'Bus', labelMr: 'बस', color: '#B86A40', shortCode: 'BUS' },
+  rail: { label: 'Rail', labelMr: 'रेल्वे', color: '#315C70', shortCode: 'RAIL' },
+  metro: { label: 'Metro', labelMr: 'मेट्रो', color: '#486B57', shortCode: 'MTR' },
+  air: { label: 'Air', labelMr: 'विमान', color: '#8B6B8E', shortCode: 'AIR' },
+  water: { label: 'Water', labelMr: 'जलमार्ग', color: '#3C7D8A', shortCode: 'WTR' },
 };

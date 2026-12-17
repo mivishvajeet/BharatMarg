@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Search, MapPin, Train, Bus, Plane, Ship, Building2, Route } from 'lucide-react';
+import { Search } from 'lucide-react';
+import { BharatGlyph, BharatGlyphName } from './BharatGlyph';
 import { api } from '../lib/api';
 import { SearchResultItem } from '../types';
 
@@ -29,41 +30,37 @@ export function SearchBar({ placeholder, onSelect }: SearchBarProps) {
     const trimmed = query.trim();
     if (trimmed.length < 2) {
       setResults([]);
+      setLoading(false);
       return;
     }
-    const timer = setTimeout(async () => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
       setLoading(true);
       try {
-        const res = await api.search(trimmed);
-        setResults(res.items);
-        setOpen(true);
-      } catch {
-        setResults([]);
+        const res = await api.search(trimmed, controller.signal);
+        if (!controller.signal.aborted) {
+          setResults(res.items);
+          setOpen(true);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) setResults([]);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
-    }, 220);
-    return () => clearTimeout(timer);
+    }, 240);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [query]);
 
   const getIcon = (item: SearchResultItem) => {
+    let name: BharatGlyphName = 'place';
     if (item.entity_type === 'facility') {
-      switch (item.mode) {
-        case 'bus':
-          return <Bus className="h-4 w-4 text-amber-700" />;
-        case 'rail':
-          return <Train className="h-4 w-4 text-blue-900" />;
-        case 'air':
-          return <Plane className="h-4 w-4 text-violet-700" />;
-        case 'water':
-          return <Ship className="h-4 w-4 text-sky-700" />;
-        default:
-          return <MapPin className="h-4 w-4 text-teal-700" />;
-      }
-    }
-    if (item.entity_type === 'operator') return <Building2 className="h-4 w-4 text-slate-600" />;
-    if (item.entity_type === 'service') return <Route className="h-4 w-4 text-amber-700" />;
-    return <MapPin className="h-4 w-4 text-slate-600" />;
+      name = item.mode === 'bus' ? 'bus' : item.mode === 'rail' || item.mode === 'metro' ? 'rail' : item.mode === 'air' ? 'air' : item.mode === 'water' ? 'water' : 'place';
+    } else if (item.entity_type === 'service') name = 'route';
+    else if (item.entity_type === 'operator') name = 'civic';
+    return <BharatGlyph name={name} className="h-[18px] w-[18px] text-amber-800" />;
   };
 
   return (

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ChevronRight, ExternalLink, Info, List, Map as MapIcon, ArrowLeftRight } from 'lucide-react';
 import { IndiaMap } from '../components/IndiaMap';
+import { BharatGlyph } from '../components/BharatGlyph';
 import { SearchBar } from '../components/SearchBar';
 import { Language, translations } from '../i18n/translations';
 import { api } from '../lib/api';
@@ -227,11 +228,12 @@ export function ExplorePage({ lang }: ExplorePageProps) {
   const modes: TransportModeCode[] = ['all', 'bus', 'rail', 'metro', 'air', 'water'];
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] flex-col overflow-hidden">
+    <div className="flex h-[calc(100dvh-4.25rem)] min-h-[520px] flex-col overflow-hidden">
       {/* Top Control Strip: Search + Compact Mode Selector + Mobile View Toggle */}
       <div className="border-b border-slate-200 bg-white px-3 py-2 sm:px-5">
         <div className="mx-auto flex max-w-[1600px] flex-col gap-2 md:flex-row md:items-center md:justify-between">
           <div className="w-full md:max-w-md lg:max-w-lg">
+            <div className="mb-1.5 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.2em] text-slate-500"><span className="inline-block h-px w-5 bg-amber-700" />The living atlas · India in motion</div>
             <SearchBar placeholder={t.searchPlaceholder} onSelect={handleSearchSelect} />
           </div>
 
@@ -242,12 +244,13 @@ export function ExplorePage({ lang }: ExplorePageProps) {
                   key={m}
                   type="button"
                   onClick={() => setMode(m)}
-                  className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                     mode === m
                       ? 'bg-slate-900 text-white shadow-xs'
                       : 'text-slate-700 hover:bg-white'
                   }`}
                 >
+                  <BharatGlyph name={m === 'all' ? 'chakra' : m === 'bus' ? 'bus' : m === 'rail' || m === 'metro' ? 'rail' : m === 'air' ? 'air' : 'water'} className="h-3.5 w-3.5" />
                   {m === 'all' ? t.allModes : lang === 'mr' ? MODE_META[m].labelMr : MODE_META[m].label}
                 </button>
               ))}
@@ -437,13 +440,15 @@ export function ExplorePage({ lang }: ExplorePageProps) {
           {/* Geographic Hierarchy Drilldown */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-900">
+              <div className="mb-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-amber-800">Field notes · Geographic index</div>
+              <h2 className="font-serif text-[1.35rem] font-semibold leading-tight tracking-tight text-slate-900">
                 {selectedDistrict
                   ? `${selectedDistrict.name_en} District`
                   : selectedState
                   ? `${selectedState.name_en}`
                   : 'India — National Overview'}
               </h2>
+              <p className="mt-1 max-w-[28rem] text-[11px] leading-relaxed text-slate-500">{selectedDistrict ? "A closer look at local settlements, public transport access and the connections that link them." : selectedState ? "Move from the state outline into its districts, subdistricts and the everyday journeys between them." : "Begin with the national picture. Select a state, follow its districts, then explore the villages and transport links beneath."}</p>
               <span className="text-xs text-slate-500">
                 {formatIndianNumber(facilityTotal)} facilities in view
               </span>
