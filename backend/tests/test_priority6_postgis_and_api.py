@@ -32,6 +32,34 @@ def test_basemap_endpoint_serves_valid_geojson():
     assert len(geo["features"]) >= 755
 
 
+
+def test_map_config_reports_vector_tile_capability():
+    res = client.get("/api/v1/geography/map-config")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["vector_tiles_enabled"] is (engine.dialect.name == "postgresql")
+    assert body["tile_max_zoom"] == 14
+    assert body["available_layers"] == ["states", "districts", "subdistricts", "villages"]
+
+
+def test_vector_tile_endpoint_validates_tile_coordinates():
+    invalid_zoom = client.get("/api/v1/geography/tiles/15/0/0.pbf")
+    invalid_x = client.get("/api/v1/geography/tiles/1/2/0.pbf")
+    invalid_y = client.get("/api/v1/geography/tiles/1/0/2.pbf")
+    assert invalid_zoom.status_code == 400
+    assert invalid_x.status_code == 400
+    assert invalid_y.status_code == 400
+
+
+def test_vector_tile_endpoint_uses_postgis_only():
+    res = client.get("/api/v1/geography/tiles/0/0/0.pbf")
+    if engine.dialect.name == "postgresql":
+        assert res.status_code == 200
+        assert res.headers["content-type"].startswith("application/vnd.mapbox-vector-tile")
+    else:
+        assert res.status_code == 501
+
+
 def test_bhuvan_wms_proxy_validates_bbox():
     bad = client.get("/api/v1/geography/bhuvan-wms", params={"bbox": "not-a-bbox"})
     assert bad.status_code == 400
