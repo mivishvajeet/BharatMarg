@@ -101,7 +101,7 @@ A source is not eligible for production ingestion until the audit records:
 1. **Extract and profile the official IHMCL PDF.** Convert its 1,221 numbered rows into a staging file, preserve source text/page and check duplicate/missing NETC codes, state coverage and NH/NE fields.
 2. **Retrieve and validate the Dataful toll payload and NHAI lineage.** Inspect schema, coordinates, four reference dates, duplicate codes and null rates. Do not write to production tables yet.
 3. **Reconcile IHMCL, Dataful and NHAI TIS.** Report matched/unmatched/ambiguous records and keep source-specific versions. The RoadAccidents.in list is only a secondary comparator.
-3. **Extract and reconcile official NH aggregate tables.** Build a 36-unit baseline with report year, page/table citation and discrepancy flags.
+4. **Extract and reconcile official NH aggregate tables.** Build a 36-unit baseline with report year, page/table citation and discrepancy flags.
 5. **Resolve NH geometry access.** Verify the Bharatlas layer's actual upstream source, licence, vintage, fields and download endpoint before selecting it.
 6. **Evaluate HDX/OSM separately.** Use it for topology and candidate roads, never as automatic NH/SH classification.
 7. **Build repeatable staged ingestion.** Validate in staging, preserve source records and publish only accepted features.
