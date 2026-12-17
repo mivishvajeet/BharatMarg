@@ -3,7 +3,7 @@ import json
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from geoalchemy2.shape import from_shape
-from shapely.geometry import Point, mapping
+from shapely.geometry import Point, mapping, shape
 
 from app.database import engine
 from app.main import app
@@ -32,8 +32,8 @@ def test_api_validation_and_pagination():
 
 def test_geometry_serializer_supports_sqlite_geojson_and_postgis_wkb():
     point = Point(73.8567, 18.5204)
-    assert _geometry_to_geojson(json.dumps(mapping(point))) == mapping(point)
-    assert _geometry_to_geojson(from_shape(point, srid=4326)) == mapping(point)
+    assert shape(_geometry_to_geojson(json.dumps(mapping(point)))).equals(point)
+    assert shape(_geometry_to_geojson(from_shape(point, srid=4326))).equals(point)
 
 
 def test_basemap_endpoint_serves_valid_geojson():
