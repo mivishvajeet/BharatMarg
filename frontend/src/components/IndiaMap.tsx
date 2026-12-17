@@ -257,6 +257,16 @@ export function IndiaMap({
             if (districtId && callbacksRef.current.onDistrictClick) callbacksRef.current.onDistrictClick(districtId);
           });
 
+          map.on('mousemove', 'district-vector-fill', (e) => {
+            const feature = e.features?.[0];
+            const id = feature?.id ?? feature?.properties?.district_id;
+            if (id !== undefined && id !== null) {
+              map.setFeatureState({ source: 'admin-vector-tiles', sourceLayer: 'districts', id: Number(id) }, { hover: true });
+            }
+          });
+          map.on('mouseleave', 'district-vector-fill', () => {
+            map.removeFeatureState({ source: 'admin-vector-tiles', sourceLayer: 'districts' }, 'hover');
+          });
           map.on('mouseenter', 'district-vector-fill', () => {
             map.getCanvas().style.cursor = 'pointer';
           });
