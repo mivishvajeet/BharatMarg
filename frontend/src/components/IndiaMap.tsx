@@ -16,6 +16,7 @@ interface IndiaMapProps {
   onViewportChange: (bbox: string, zoom: number) => void;
   onFacilityClick: (facility: FacilityItem) => void;
   onDistrictClick?: (districtId: number) => void;
+  onVillageClick?: (villageId: number) => void;
 }
 
 // Self-hosted, zero-external-dependency vector basemap style (no external tile servers or copyright overlays)
@@ -88,6 +89,7 @@ export function IndiaMap({
   onViewportChange,
   onFacilityClick,
   onDistrictClick,
+  onVillageClick,
 }: IndiaMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -250,6 +252,17 @@ export function IndiaMap({
             map.getCanvas().style.cursor = 'pointer';
           });
           map.on('mouseleave', 'district-vector-fill', () => {
+            map.getCanvas().style.cursor = '';
+          });
+          map.on('click', 'village-vector-fill', (e) => {
+            const feature = e.features?.[0];
+            const villageId = Number(feature?.properties?.village_id);
+            if (villageId && onVillageClick) onVillageClick(villageId);
+          });
+          map.on('mouseenter', 'village-vector-fill', () => {
+            map.getCanvas().style.cursor = 'pointer';
+          });
+          map.on('mouseleave', 'village-vector-fill', () => {
             map.getCanvas().style.cursor = '';
           });
         })
