@@ -20,10 +20,12 @@ class GeometryColumn(TypeDecorator):
         self.srid = srid
 
     def load_dialect_impl(self, dialect):
-        if dialect.name == "postgresql":
+        # GeoAlchemy2 inspects TypeDecorator instances before a dialect is
+        # available. Fall back to the portable representation in that case.
+        if dialect is not None and dialect.name == "postgresql":
             from geoalchemy2 import Geometry
             return dialect.type_descriptor(Geometry(geometry_type=self.geometry_type, srid=self.srid))
-        return dialect.type_descriptor(Text())
+        return dialect.type_descriptor(Text()) if dialect is not None else Text()
 
 
 def _create_engine():
