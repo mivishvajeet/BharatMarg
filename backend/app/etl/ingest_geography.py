@@ -178,7 +178,6 @@ def ingest_geography(db: Session) -> dict[str, int]:
             db.flush()
             districts_count += 1
         else:
-            palghar.lgd_code = "675"
             palghar.name_local = "पालघर"
             palghar.effective_from = date(2014, 8, 1)
             palghar.parent_history_note = "Carved out of Thane district effective 2014-08-01"

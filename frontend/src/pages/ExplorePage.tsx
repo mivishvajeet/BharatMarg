@@ -359,18 +359,28 @@ export function ExplorePage({ lang }: ExplorePageProps) {
       {/* Main Split Area: Map + Contextual Information Panel */}
       <div className="relative flex flex-1 overflow-hidden">
         {/* Map Container */}
-        <div className={`relative flex-1 ${mobileView === 'list' ? 'hidden lg:block' : 'block'}`}>
+        <div className={`relative h-full flex-1 ${mobileView === 'list' ? 'hidden lg:block' : 'block'}`}>
           <IndiaMap
-            facilities={facilities}
+            facilities={mode === 'metro' && viewport.zoom < 7.5 ? [] : facilities}
             boundaryGeojson={boundaryGeojson}
             metroLinesGeojson={metroLinesGeojson}
+            metroNetworks={metroNetworks}
             railwayLinesGeojson={railwayLinesGeojson}
+            mode={mode}
             theme={mapTheme}
             routeOverlay={selectedServiceRoute}
             centerTarget={centerTarget}
             onViewportChange={handleViewportChange}
             onFacilityClick={handleFacilityClick}
             onMetroLineClick={(svcId) => handleInspectService(svcId, 'outbound')}
+            onMetroCityClick={(hub) => {
+              setSelectedMetroNetwork(hub.code);
+              setCenterTarget({ lat: hub.center_lat, lon: hub.center_lon, zoom: hub.zoom });
+            }}
+            onResetView={() => {
+              setSelectedMetroNetwork('');
+              handleResetIndia();
+            }}
             onDistrictClick={(distId) => {
               const d = districts.find((x) => x.id === distId);
               if (d) handleSelectDistrict(d);
