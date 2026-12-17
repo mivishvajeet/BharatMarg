@@ -98,6 +98,12 @@ export function ExplorePage({ lang }: ExplorePageProps) {
 
   // Fetch viewport facilities with debouncing + AbortController cancellation
   useEffect(() => {
+    if (mode === 'metro' && viewport.zoom < 7.2) {
+      setFacilities([]);
+      setFacilityTotal(0);
+      setFacilityTruncated(false);
+      return;
+    }
     const controller = new AbortController();
     const timer = setTimeout(() => {
       api
@@ -122,7 +128,7 @@ export function ExplorePage({ lang }: ExplorePageProps) {
             setFacilityTruncated(false);
           }
         });
-    }, 180);
+    }, 240);
     return () => {
       clearTimeout(timer);
       controller.abort();
