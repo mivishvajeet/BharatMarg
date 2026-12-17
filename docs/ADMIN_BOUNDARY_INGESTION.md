@@ -117,3 +117,8 @@ Track at least these metrics by state/UT and administrative level:
 - Survey of India, Online Maps Portal FAQs: https://onlinemaps.surveyofindia.gov.in/FAQs.aspx
 - Survey of India, Vector Data Catalog 2025: https://www.surveyofindia.gov.in/UserFiles/files/Vector%20Data%20Catalog%202025%281%29.pdf
 - Local Government Directory: https://lgdirectory.gov.in/
+
+
+## Nationwide source discovery
+
+The complete 36-state/UT data-source inventory and SoI 2025 state-by-state geometry coverage matrix are documented in [INDIA_BOUNDARY_DATA_CATALOG.md](INDIA_BOUNDARY_DATA_CATALOG.md). Use the NWIC/NWDP state-wise SoI package listing for acquisition discovery; do not limit acquisition to the 27 entries on the SoI landing page. Cross-check with NIC Bharatmaps admin2024, geoBoundaries/Census 2011, DataMeet, Bharatlas and Bhuvan as separately attributed alternatives. Each package must retain its own vintage, licence, source hash and feature counts.
