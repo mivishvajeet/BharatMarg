@@ -93,6 +93,11 @@ export function IndiaMap({
 }: IndiaMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const callbacksRef = useRef({ onFacilityClick, onDistrictClick, onVillageClick });
+
+  useEffect(() => {
+    callbacksRef.current = { onFacilityClick, onDistrictClick, onVillageClick };
+  }, [onFacilityClick, onDistrictClick, onVillageClick]);
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -245,7 +250,7 @@ export function IndiaMap({
             if (facilityFeatures.length > 0) return;
             const feature = e.features?.[0];
             const districtId = Number(feature?.properties?.district_id);
-            if (districtId && onDistrictClick) onDistrictClick(districtId);
+            if (districtId && callbacksRef.current.onDistrictClick) callbacksRef.current.onDistrictClick(districtId);
           });
 
           map.on('mouseenter', 'district-vector-fill', () => {
@@ -257,7 +262,7 @@ export function IndiaMap({
           map.on('click', 'village-vector-fill', (e) => {
             const feature = e.features?.[0];
             const villageId = Number(feature?.properties?.village_id);
-            if (villageId && onVillageClick) onVillageClick(villageId);
+            if (villageId && callbacksRef.current.onVillageClick) callbacksRef.current.onVillageClick(villageId);
           });
           map.on('mouseenter', 'village-vector-fill', () => {
             map.getCanvas().style.cursor = 'pointer';
@@ -423,7 +428,7 @@ export function IndiaMap({
       map.on('click', 'facilities-circles', (e) => {
         const feat = e.features?.[0];
         if (feat?.properties) {
-          onFacilityClick(feat.properties as unknown as FacilityItem);
+          callbacksRef.current.onFacilityClick(feat.properties as unknown as FacilityItem);
         }
       });
 
