@@ -108,7 +108,7 @@ flowchart TD
 | Layer | Technology |
 |---|---|
 | Frontend | React, TypeScript, Vite |
-| Mapping | MapLibre GL JS |
+| Mapping | MapLibre GL JS, PostGIS vector tiles (MVT/PBF), GeoJSON fallback |
 | API | Python, FastAPI, Pydantic |
 | Persistence | PostgreSQL, SQLAlchemy, PostGIS |
 | Migrations | Alembic |
@@ -158,6 +158,51 @@ The source inventory is maintained in `data/sources/source_inventory.json` and d
 | Water | IWAI, Kerala SWTD and Maharashtra Maritime Board references | Passenger service schedules and route coverage are partial |
 
 Every dataset should carry its publisher, source URL, coverage, reporting period, format, reuse terms, attribution, retrieval date, refresh expectations and known limitations.
+
+
+## Administrative geography and nationwide boundary acquisition
+
+BharatMarg's geography hierarchy is designed to move from **India → State / UT → District → Subdistrict → Village**. Administrative boundaries are treated as governed source data: each dataset needs provenance, a reporting vintage, reuse terms, attribution and reconciliation against current Local Government Directory (LGD) identifiers.
+
+### Map rendering
+
+For PostgreSQL + PostGIS deployments, BharatMarg supports zoom-aware administrative vector tiles:
+
+- `GET /api/v1/geography/map-config` — map layer configuration.
+- `GET /api/v1/geography/tiles/{z}/{x}/{y}.pbf` — Mapbox Vector Tile (PBF) response for the requested tile.
+- The frontend uses MapLibre layers, with GeoJSON fallback where vector-tile support is unavailable.
+
+This keeps large administrative geometries out of oversized all-at-once GeoJSON responses and allows detail to be rendered progressively as users zoom.
+
+### Survey of India / NWIC source acquisition
+
+The repository now includes a state/UT package manifest and a safe, repeatable downloader for the Survey of India village-boundary packages published through the National Water Data Portal (NWIC).
+
+| Resource | Repository path |
+|---|---|
+| Nationwide boundary source catalog and source notes | [`docs/INDIA_BOUNDARY_DATA_CATALOG.md`](docs/INDIA_BOUNDARY_DATA_CATALOG.md) |
+| State/UT GeoJSON ZIP URL manifest (36 entries) | [`data/sources/soi_village_boundary_packages.json`](data/sources/soi_village_boundary_packages.json) |
+| Downloader and archive-level checks | [`scripts/download_admin_boundaries.py`](scripts/download_admin_boundaries.py) |
+| Acquisition instructions and validation gates | [`docs/BOUNDARY_PACKAGE_ACQUISITION.md`](docs/BOUNDARY_PACKAGE_ACQUISITION.md) |
+
+Try one package first:
+
+```bash
+python scripts/download_admin_boundaries.py --only delhi
+```
+
+Or select multiple state/UT packages:
+
+```bash
+python scripts/download_admin_boundaries.py --only goa --only chandigarh --only puducherry
+```
+
+The downloader stages ZIP files under `data/staging/soi-village-boundaries/`, retries transient errors, resumes partial downloads when the server supports HTTP Range, verifies ZIP CRC integrity, calculates SHA-256 hashes and writes an `acquisition-report.json` inventory.
+
+> [!IMPORTANT]
+> **Acquisition tooling is not imported boundary coverage.** The manifest catalogs 36 state/UT download resources, but that does not establish that every archive contains complete village polygons. At this stage, the downloader does not extract archives, validate geometries, reconcile features to current LGD codes or import boundaries into PostGIS. No nationwide package coverage or import is claimed. The SoI catalogue also identifies states/UTs where village polygon data is listed as unavailable; village points must never be treated as polygon substitutes.
+
+Before any boundary is promoted to the application database, validate its source edition and reuse terms, layer inventory, feature counts, coordinate reference system, geometry validity, identifiers and parent hierarchy. Publish per-state matched, unmatched, ambiguous and rejected counts. See the [acquisition guide](docs/BOUNDARY_PACKAGE_ACQUISITION.md) for the full gates.
 
 ## Quick start
 
@@ -255,8 +300,10 @@ BharatMarg/
 │       └── types/           # Shared frontend types
 ├── data/
 │   ├── reports/             # Import and quality reports
-│   └── sources/             # Source inventory
-├── docs/                    # Architecture, sources, setup and limitations
+│   ├── staging/             # Ignored raw acquisition staging area
+│   └── sources/             # Source inventory and boundary package manifest
+├── docs/                    # Architecture, sources, boundary acquisition, setup and limitations
+├── scripts/                 # Repeatable source acquisition utilities
 ├── docker-compose.yml
 └── README.md
 ```
@@ -317,6 +364,10 @@ For spatial integration tests, use the PostgreSQL + PostGIS environment describe
 - [x] Initial transport and geography data models
 - [x] Source inventory and ingestion pipeline foundation
 - [x] Map-based exploration and core discovery pages
+- [x] Zoom-aware PostGIS vector-tile endpoint and MapLibre layer configuration
+- [x] Nationwide SoI/NWIC boundary source catalog and state/UT package manifest
+- [x] Safe ZIP acquisition tooling with checksum, archive integrity and report generation
+- [ ] Download, inspect and validate SoI/NWIC packages state by state
 - [ ] Complete nationwide LGD village import and administrative reconciliation
 - [ ] Improve source verification and stale-data workflows
 - [ ] Expand operator-published route and timetable coverage
