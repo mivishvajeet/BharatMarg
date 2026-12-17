@@ -381,9 +381,18 @@ export function ExplorePage({ lang }: ExplorePageProps) {
               setSelectedMetroNetwork('');
               handleResetIndia();
             }}
-            onDistrictClick={(distId) => {
+            onDistrictClick={async (distId) => {
               const d = districts.find((x) => x.id === distId);
-              if (d) handleSelectDistrict(d);
+              if (d) {
+                handleSelectDistrict(d);
+                return;
+              }
+              try {
+                const fetched = await api.getGeographyEntity('district', distId);
+                if (fetched) handleSelectDistrict(fetched);
+              } catch {
+                // ignore
+              }
             }}
             onVillageClick={(villageId) => navigate(`/village/${villageId}`)}
           />
@@ -541,19 +550,35 @@ export function ExplorePage({ lang }: ExplorePageProps) {
 
           {/* Geographic Hierarchy Drilldown */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="mb-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-amber-800">Field notes · Geographic index</div>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[9px] font-semibold uppercase tracking-[0.2em] text-amber-800">
+                  Field notes · Geographic index
+                </div>
+                <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                  {formatIndianNumber(facilityTotal)} in view
+                </span>
+              </div>
               <h2 className="font-serif text-[1.35rem] font-semibold leading-tight tracking-tight text-slate-900">
                 {selectedDistrict
                   ? `${selectedDistrict.name_en} District`
                   : selectedState
                   ? `${selectedState.name_en}`
+                  : mode === 'metro' && selectedMetroNetwork
+                  ? metroNetworks.find((m) => m.code === selectedMetroNetwork)?.name_en || 'Metro Network'
+                  : mode === 'metro'
+                  ? 'India — Metro & Rapid Transit'
                   : 'India — National Overview'}
               </h2>
-              <p className="mt-1 max-w-[28rem] text-[11px] leading-relaxed text-slate-500">{selectedDistrict ? "A closer look at local settlements, public transport access and the connections that link them." : selectedState ? "Move from the state outline into its districts, subdistricts and the everyday journeys between them." : "Begin with the national picture. Select a state, follow its districts, then explore the villages and transport links beneath."}</p>
-              <span className="text-xs text-slate-500">
-                {formatIndianNumber(facilityTotal)} facilities in view
-              </span>
+              <p className="max-w-[28rem] text-[11px] leading-relaxed text-slate-500">
+                {selectedDistrict
+                  ? 'A closer look at local settlements, public transport access and the connections that link them.'
+                  : selectedState
+                  ? 'Move from the state outline into its districts, subdistricts and the everyday journeys between them.'
+                  : mode === 'metro'
+                  ? 'Click any city hub on the map or select a Metro system above to inspect color-coded alignments and stations.'
+                  : 'Begin with the national picture. Select a state, follow its districts, then explore the villages and transport links beneath.'}
+              </p>
             </div>
             {facilityTruncated && (
               <div className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900">
@@ -674,6 +699,56 @@ export function ExplorePage({ lang }: ExplorePageProps) {
                       {st.name_en}
                     </button>
                   ))}
+                </div>
+              </div>
+            )}
+
+            {/* Metro Lines Explorer when Metro mode is active */}
+            {mode === 'metro' && metroLinesGeojson && metroLinesGeojson.features.length > 0 && (
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Metro Lines ({metroLinesGeojson.features.length})
+                  </h3>
+                  {selectedMetroNetwork && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedMetroNetwork('');
+                        setCenterTarget({ lat: 22.5937, lon: 78.9629, zoom: 4.5 });
+                      }}
+                      className="text-[11px] font-medium text-teal-700 hover:underline"
+                    >
+                      All India
+                    </button>
+                  )}
+                </div>
+                <div className="max-h-60 space-y-1.5 overflow-y-auto pr-1">
+                  {metroLinesGeojson.features.map((feat, idx) => {
+                    const p = (feat.properties || {}) as Record<string, any>;
+                    return (
+                      <button
+                        key={`${p.service_id}-${idx}`}
+                        type="button"
+                        onClick={() => p.service_id && handleInspectService(Number(p.service_id), 'outbound')}
+                        className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left text-xs hover:border-teal-500 hover:bg-slate-50"
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span
+                            className="h-3 w-3 shrink-0 rounded-full border border-white shadow-xs"
+                            style={{ backgroundColor: p.color || '#0F766E' }}
+                          />
+                          <div className="min-w-0">
+                            <div className="truncate font-medium text-slate-900">{p.line_name}</div>
+                            <div className="truncate text-[11px] text-slate-500">
+                              {p.city_name || p.operator_name} · {p.stop_count || 0} stops
+                            </div>
+                          </div>
+                        </div>
+                        <span className="ml-2 shrink-0 text-[11px] font-medium text-teal-700">Inspect</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
