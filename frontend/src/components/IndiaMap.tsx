@@ -31,6 +31,7 @@ const LOCAL_ATLAS_STYLE: maplibregl.StyleSpecification = {
       type: 'raster',
       tiles: ['/api/v1/geography/bhuvan-wms?bbox={bbox-epsg-3857}'],
       tileSize: 256,
+      attribution: 'Bhuvan · National Remote Sensing Centre (NRSC), ISRO',
     },
   },
   layers: [
@@ -439,8 +440,8 @@ export function IndiaMap({
         const facFeatures = map.queryRenderedFeatures(e.point, { layers: ['facilities-circles'] });
         if (facFeatures.length > 0) return;
         const feat = e.features?.[0];
-        if (feat?.properties?.district_id && onDistrictClick) {
-          onDistrictClick(Number(feat.properties.district_id));
+        if (feat?.properties?.district_id && callbacksRef.current.onDistrictClick) {
+          callbacksRef.current.onDistrictClick(Number(feat.properties.district_id));
         }
       });
 
