@@ -28,7 +28,7 @@ def upgrade() -> None:
         batch_op.add_column(sa.Column('source_presence_status', sa.String(length=32), nullable=False, server_default='present_in_source'))
         batch_op.add_column(sa.Column('data_quality_status', sa.String(length=32), nullable=False, server_default='valid'))
         batch_op.add_column(sa.Column('operational_status', sa.String(length=32), nullable=False, server_default='unknown'))
-        batch_op.add_column(sa.Column('is_active', sa.Boolean(), nullable=False, server_default=sa.text('1')))
+        batch_op.add_column(sa.Column('is_active', sa.Boolean(), nullable=False, server_default=sa.text('true')))
         batch_op.add_column(sa.Column('removed_at', sa.DateTime(timezone=True), nullable=True))
 
     with op.batch_alter_table('import_jobs', schema=None) as batch_op:
