@@ -99,7 +99,7 @@ A future corridor can be published as geometry only when:
 - Engineering/design centres: separate symbol and layer; never style these as factories.
 - A click on a project/facility should expose status, supplier/partner roles, source date, document title, page/figure reference and verification grade.
 
-Factory coordinates and future corridor station coordinates are not yet in this change. Do not place pins at approximate city centres and present them as facility locations. Geocode exact factory addresses from official facility sources and validate them against a second source before publishing.
+Factory coordinates and future corridor station coordinates are not yet in this change. The station evidence table now includes 20 Line 2B stations and 30 Line 4 stations from MMRDA; these are text records only until coordinates are independently reconciled. Do not place pins at approximate city centres and present them as facility locations. Geocode exact factory addresses from official facility sources and validate them against a second source before publishing.
 
 
 ### Mumbai Metro source additions (18 December 2026)
