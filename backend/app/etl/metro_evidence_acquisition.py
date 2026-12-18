@@ -144,6 +144,8 @@ def download_source(source: dict[str, Any], max_bytes: int = MAX_DOWNLOAD_BYTES)
                             "retrieved_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
                            indent=2), encoding="utf-8")
             return result
+    except ValueError as exc:
+        return {"source_id": source["id"], "status": "download_rejected", "error": str(exc)}
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         return {"source_id": source["id"], "status": "download_failed", "error": str(exc)}
 
