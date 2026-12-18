@@ -1,17 +1,31 @@
-source_document,answer_date,as_of_date,project,length_km,physical_progress_percent
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Bangalore Metro Rail Project Phase-2,72.09,95.70
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Pune Metro Line 3 (Maan-Hinjawadi-Shivajinagar),23.20,95.73
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Delhi Metro Phase IV (03 Priority Corridors),65.202,82.20
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Kanpur Metro Rail Project,32.4,82.00
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Surat Metro Rail Project,40.35,81.10
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Bangalore Metro Rail Project Phase-2A & 2B,58.19,72.75
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Agra Metro Rail Project,29.4,72.00
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Indore Metro Rail Project,31.15,64.15
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Bhopal Metro Rail Project,30.90,59.94
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Patna Metro Rail Project,32.50,53.00
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Chennai Metro Rail Project Phase 2,118.90,54.62
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Jaipur Metro Phase 1D,1.35,49.00
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Pune Metro Rail Project Phase-1 Extension (PCMC to Nigdi),4.40,47.17
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Nagpur Metro Rail Project Phase-II,43.80,40.86
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Kochi Metro Phase II,11.20,39.56
-Rajya Sabha Unstarred Question 68,2026-07-20,2026-06-30,Thane Metro Rail Project,29.00,9.49
+source_document,answer_date,as_of_date,project,length_km,physical_progress_percent,progress_note
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Bangalore Metro Rail Project Phase-2,72.09,95.70,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Pune Metro Line 3 Maan-Hinjawadi-Shivajinagar PPP,23.20,95.73,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Delhi Metro Phase IV 03 Priority Corridors,65.202,82.20,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Kanpur Metro Rail Project,32.4,82.00,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Surat Metro Rail Project,40.35,81.10,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Bangalore Metro Rail Project Phase-2A and 2B,58.19,72.75,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Agra Metro Rail Project,29.4,72.00,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Indore Metro Rail Project,31.15,64.15,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Bhopal Metro Rail Project,30.90,59.94,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Patna Metro Rail Project,32.50,53.00,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Chennai Metro Rail Project Phase 2,118.90,54.62,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Jaipur Metro Phase 1D,1.35,49.00,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Pune Metro Phase-1 Extension PCMC to Nigdi,4.40,47.17,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Nagpur Metro Rail Project Phase-II,43.80,40.86,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Kochi Metro Phase II,11.20,39.56,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Thane Metro Rail Project,29.00,9.49,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Pune Metro Phase-1 Extension Swargate to Katraj,5.464,6.20,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Delhi Metro Phase V A,16.076,5.63,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Bangalore Metro Rail Project Phase-3,44.65,3.60,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Millennium City Centre to Cyber City Gurugram,28.50,3.30,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Delhi Metro Phase IV 02 Remaining Corridors,20.762,3.80,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Delhi Metro Phase IV Rithala Kundli Corridor,26.463,3.02,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Pune Metro Phase 2 Vanaz to Chandni Chowk and Ramwadi to Wagholi,12.75,1.88,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Pune Metro Phase 2 Line 4 Kharadi to Khadakwasla,31.63,1.30,
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Extension of Noida Metro Sector 142 to Botanical Garden,11.56,,Preliminary works under progress
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Lucknow Metro Rail Project Phase 1B,11.165,,Preliminary works under progress
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Noida Metro Aqua Line Depot to Boraki MMTH,2.60,,Preliminary works under progress
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Ahmedabad Metro Phase 2B,3.33,,Preliminary works under progress
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Jaipur Metro Phase 2,41.00,,Preliminary works under progress
+Rajya Sabha USQ 58,2026-07-20,2026-06-30,Ahmedabad Metro Phase 2A,6.032,,Preliminary works under progress
