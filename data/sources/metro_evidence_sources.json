@@ -588,5 +588,6 @@
       "geometry_status": "not_geocoded",
       "notes": "Official project overview gives 32.32 km and 30 stations; use current page rather than older DPR values."
     }
-  ]
+  ],
+  "last_reviewed_utc": "2026-12-18"
 }
