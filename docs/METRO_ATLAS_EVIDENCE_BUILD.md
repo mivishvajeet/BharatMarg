@@ -38,7 +38,7 @@ python -m app.etl.metro_evidence_acquisition --download --only bmrc_phase3_dpr
 python -m app.etl.metro_evidence_acquisition --convert-kml data/staging/metro_evidence/<source-id>/<file>.kmz
 ```
 
-Downloads are opt-in. The utility enforces HTTPS, a source-domain allowlist, redirect-domain validation, a configurable maximum size, SHA-256, and archive checks. It writes only under `data/staging/metro_evidence`; staged source files are not automatically imported into PostGIS. The `Metro evidence acquisition` GitHub Actions workflow downloads registered direct files, performs page-aware PDF inspection/OCR and publishes short page references as a reviewable CSV. Original PDFs and full extraction text are retained as a 14-day workflow artifact, not committed into the source tree.
+Downloads are opt-in. The utility enforces HTTPS, a source-domain allowlist, redirect-domain validation, a configurable maximum size, SHA-256, and archive checks. It writes only under `data/staging/metro_evidence`; staged source files are not automatically imported into PostGIS. The `Metro evidence acquisition` GitHub Actions workflow downloads registered direct files in selectable `priority`, `city_dprs` or `all` batches, performs page-aware PDF inspection/OCR and publishes short page references as a reviewable CSV. Original PDFs and full extraction text are retained as a 14-day workflow artifact, not committed into the source tree.
 
 ## KML/KMZ geometry rules
 
