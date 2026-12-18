@@ -267,6 +267,86 @@
       "evidence_grade": "A",
       "geometry_status": "documented_not_digitised",
       "notes": "Extract corridor lengths, station counts, elevated/underground split and interchange; dated project snapshot."
+    },
+    {
+      "id": "gmrc_ahmedabad_phase2a_sanction_2026",
+      "publisher": "Government of India / MoHUA via GMRC",
+      "title": "Ahmedabad Metro Phase 2A sanction letter — Koteshwar Road to Airport, 7 July 2026",
+      "city": "Ahmedabad",
+      "source_type": "government_sanction_letter",
+      "landing_page": "https://www.gujaratmetrorail.com/reports/",
+      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/2026/07/Ahmedabad-Phase-2A-DPR.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "The sanction letter is a separate PDF listed on GMRC Reports page; capture its exact link from the official portal before treating it as downloaded. Official sanction letter confirms 6.032 km, 5 stations and 5.11 km elevated plus 0.922 km underground."
+    },
+    {
+      "id": "gmrc_ahmedabad_phase2b_sanction_2026",
+      "publisher": "Government of India / MoHUA via GMRC",
+      "title": "Ahmedabad Metro Phase 2B GIFT City extension sanction letter, 17 March 2026",
+      "city": "Ahmedabad; Gandhinagar",
+      "source_type": "government_sanction_letter",
+      "landing_page": "https://www.gujaratmetrorail.com/reports/",
+      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/2026/07/Ahmedabad-Phase-2B-GIFT-City-excluding-to-ShahpurSanction-letter-dated-17.03.2026.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Official sanction letter listed on GMRC Reports page. Verify actual PDF content and route station table before mapping."
+    },
+    {
+      "id": "gmrc_surat_hsr_extension_sanction_2026",
+      "publisher": "Government of India / MoHUA via GMRC",
+      "title": "Surat Metro Phase I extension from Saroli to HSR station sanction letter, 14 September 2026",
+      "city": "Surat",
+      "source_type": "government_sanction_letter",
+      "landing_page": "https://www.gujaratmetrorail.com/reports/",
+      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Extension-of-Phase-I-to-HSR-station-letter-14.09.2026.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Official approval: 4.4 km elevated corridor, 3 stations, Saroli to HSR station, completion cost ₹1,094.96 crore."
+    },
+    {
+      "id": "gmrc_ahmedabad_phase2_route_map",
+      "publisher": "Gujarat Metro Rail Corporation",
+      "title": "Ahmedabad Metro Phase II alignment map PDF",
+      "city": "Ahmedabad; Gandhinagar",
+      "source_type": "official_alignment_map",
+      "landing_page": "https://www.gujaratmetrorail.com/reports/",
+      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Phase-II-Map-Final.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "One-page official map contains named stations, two corridor lengths and station counts; map image needs georeferencing before GIS use."
+    },
+    {
+      "id": "gmrc_surat_alignment_map",
+      "publisher": "Gujarat Metro Rail Corporation",
+      "title": "Surat Metro Phase I alignment map PDF",
+      "city": "Surat",
+      "source_type": "official_alignment_map",
+      "landing_page": "https://www.gujaratmetrorail.com/reports/",
+      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surt-Map-New.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Official alignment map. Verify spelling/route revision and georeference before publishing geometry."
     }
   ]
 }
