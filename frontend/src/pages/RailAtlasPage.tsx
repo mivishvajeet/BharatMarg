@@ -126,6 +126,203 @@ export function RailAtlasPage() {
             ))}
           </section>
 
+          {/* Visual Analytics: Electrification, Track Renewals, Kavach & Corridors */}
+          <section className="grid gap-6 lg:grid-cols-3">
+            {/* 1. Electrification Acceleration & UIC Global Standing */}
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <h2 className="font-serif text-base font-semibold text-slate-900">
+                Broad Gauge Electrification &amp; Global Standing
+              </h2>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                Lok Sabha Q. 563 (22.07.2026) &amp; UIC Report (June 2025)
+              </p>
+
+              {/* Pre-2014 vs 2014-26 */}
+              <div className="mt-4 space-y-2.5 rounded-lg border border-slate-100 bg-slate-50 p-3">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+                  Route Km Electrified
+                </div>
+                <div>
+                  <div className="flex justify-between text-xs">
+                    <span className="text-slate-600">Before 2014 (~60 yrs)</span>
+                    <span className="font-mono font-semibold text-slate-800">21,801 RKm</span>
+                  </div>
+                  <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div className="h-full rounded-full bg-slate-500" style={{ width: '45.3%' }} />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex justify-between text-xs">
+                    <span className="font-medium text-slate-900">2014 – 2026</span>
+                    <span className="font-mono font-bold text-emerald-700">48,072 RKm</span>
+                  </div>
+                  <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div className="h-full rounded-full bg-emerald-600" style={{ width: '100%' }} />
+                  </div>
+                </div>
+              </div>
+
+              {/* UIC Global Comparison */}
+              <div className="mt-4 space-y-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+                  UIC Global Comparison (%)
+                </div>
+                {[
+                  { country: 'Switzerland', pct: 100, highlight: false },
+                  { country: 'India', pct: 99.6, highlight: true },
+                  { country: 'China', pct: 82, highlight: false },
+                  { country: 'Spain', pct: 67, highlight: false },
+                  { country: 'Japan', pct: 64, highlight: false },
+                  { country: 'France', pct: 60, highlight: false },
+                  { country: 'United Kingdom', pct: 39, highlight: false },
+                ].map((row) => (
+                  <div key={row.country} className="flex items-center gap-2 text-xs">
+                    <span className={`w-28 shrink-0 ${row.highlight ? 'font-bold text-amber-800' : 'text-slate-600'}`}>
+                      {row.country}
+                    </span>
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className={`h-full rounded-full ${row.highlight ? 'bg-amber-600' : 'bg-blue-900/75'}`}
+                        style={{ width: `${row.pct}%` }}
+                      />
+                    </div>
+                    <span className={`w-11 text-right font-mono text-[11px] ${row.highlight ? 'font-bold text-amber-800' : 'text-slate-700'}`}>
+                      {row.pct}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 2. Complete Track Renewal (CTR) & Expenditure SVG Chart */}
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <h2 className="font-serif text-base font-semibold text-slate-900">
+                Track Renewals (CTR) &amp; Expenditure
+              </h2>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                Standing Committee 8th Report Ch. XIV (March 2026)
+              </p>
+
+              <svg viewBox="0 0 320 190" className="mt-4 w-full" role="img" aria-label="Complete Track Renewal growth 2022-23 to 2024-25">
+                {[
+                  { year: '2022-23', tkm: 5227, exp: '₹16,325 Cr', x: 35, h: 92 },
+                  { year: '2023-24', tkm: 5950, exp: '₹17,850 Cr', x: 130, h: 105 },
+                  { year: '2024-25', tkm: 6851, exp: '₹23,433 Cr', x: 225, h: 122 },
+                ].map((bar) => (
+                  <g key={bar.year}>
+                    <rect
+                      x={bar.x}
+                      y={150 - bar.h}
+                      width={60}
+                      height={bar.h}
+                      rx={6}
+                      fill={bar.year === '2024-25' ? '#1E3A8A' : '#64748B'}
+                    />
+                    <text
+                      x={bar.x + 30}
+                      y={142 - bar.h}
+                      textAnchor="middle"
+                      className="fill-slate-900 text-[11px] font-bold"
+                    >
+                      {bar.tkm.toLocaleString('en-IN')} TKm
+                    </text>
+                    <text
+                      x={bar.x + 30}
+                      y={166}
+                      textAnchor="middle"
+                      className="fill-slate-700 text-[11px] font-semibold"
+                    >
+                      {bar.year}
+                    </text>
+                    <text
+                      x={bar.x + 30}
+                      y={180}
+                      textAnchor="middle"
+                      className="fill-amber-800 text-[10px] font-medium"
+                    >
+                      {bar.exp}
+                    </text>
+                  </g>
+                ))}
+                <line x1="16" y1="150" x2="304" y2="150" stroke="#CBD5E1" strokeWidth="1.5" />
+              </svg>
+
+              <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs">
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Interlocked Stations</div>
+                  <div className="font-mono text-sm font-bold text-slate-900">6,663</div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Interlocked LC Gates</div>
+                  <div className="font-mono text-sm font-bold text-slate-900">10,123</div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Track Circuiting</div>
+                  <div className="font-mono text-sm font-bold text-slate-900">6,668 stns</div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase text-slate-500">Auto Block Signalling</div>
+                  <div className="font-mono text-sm font-bold text-slate-900">6,709 RKm</div>
+                </div>
+              </div>
+            </div>
+
+            {/* 3. Kavach ATP & DFC / HSR Corridors */}
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <h2 className="font-serif text-base font-semibold text-slate-900">
+                Kavach ATP, DFCCIL &amp; High-Speed Corridors
+              </h2>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                Rajya Sabha Q. 1563 (12.12.2025) &amp; SCR 8th Report
+              </p>
+
+              <div className="mt-4 space-y-2.5">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+                  Kavach Deployment Pipeline
+                </div>
+                {[
+                  { label: 'Ver 4.0 Commissioned (Delhi–Mum/Hwh)', val: '738 RKm', pct: 5, color: 'bg-emerald-600' },
+                  { label: 'Ver 3.2 Operational (SCR)', val: '1,465 RKm', pct: 9.5, color: 'bg-teal-600' },
+                  { label: 'Trackside Equipment Installed', val: '2,674 RKm', pct: 17.2, color: 'bg-blue-700' },
+                  { label: 'Ongoing GQ / GD / HDN Rollout', val: '15,512 RKm', pct: 100, color: 'bg-amber-600' },
+                ].map((k) => (
+                  <div key={k.label}>
+                    <div className="flex justify-between text-[11px]">
+                      <span className="truncate pr-2 text-slate-700">{k.label}</span>
+                      <span className="shrink-0 font-mono font-semibold text-slate-900">{k.val}</span>
+                    </div>
+                    <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className={`h-full rounded-full ${k.color}`} style={{ width: `${k.pct}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 space-y-2 border-t border-slate-100 pt-3">
+                <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-600">
+                  Dedicated Corridors (km)
+                </div>
+                {[
+                  { name: 'WDFC (Dadri – JNPT)', km: 1506, status: 'Operational', color: 'bg-amber-700', pct: 100 },
+                  { name: 'EDFC (Ludhiana – Sonnagar)', km: 1337, status: 'Operational', color: 'bg-amber-600', pct: 88.8 },
+                  { name: 'MAHSR (Mumbai – Ahmedabad)', km: 508, status: 'Under Const.', color: 'bg-rose-700', pct: 33.7 },
+                ].map((c) => (
+                  <div key={c.name}>
+                    <div className="flex justify-between text-[11px]">
+                      <span className="font-medium text-slate-800">{c.name}</span>
+                      <span className="font-mono font-semibold text-slate-700">
+                        {c.km.toLocaleString('en-IN')} km · {c.status}
+                      </span>
+                    </div>
+                    <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className={`h-full rounded-full ${c.color}`} style={{ width: `${c.pct}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
           {/* Two-Column Core: Metrics Register + Zone Electrification */}
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Left: Track, Signalling, Kavach, DFCCIL & HSR */}
