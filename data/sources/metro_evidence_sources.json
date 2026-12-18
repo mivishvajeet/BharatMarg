@@ -10,7 +10,11 @@
       "source_type": "official_alignment_portal",
       "landing_page": "https://delhimetrorail.com/pages/en/phase-iv",
       "download_url": null,
-      "expected_formats": ["kml", "kmz", "pdf"],
+      "expected_formats": [
+        "kml",
+        "kmz",
+        "pdf"
+      ],
       "acquisition_mode": "manual_page",
       "evidence_grade": "A",
       "geometry_status": "not_acquired",
@@ -24,7 +28,12 @@
       "source_type": "official_alignment_portal",
       "landing_page": "https://www.mmrda.maharashtra.gov.in/en/division/metro-piu/overview",
       "download_url": null,
-      "expected_formats": ["kml", "kmz", "pdf", "xlsx"],
+      "expected_formats": [
+        "kml",
+        "kmz",
+        "pdf",
+        "xlsx"
+      ],
       "acquisition_mode": "manual_page",
       "evidence_grade": "A",
       "geometry_status": "not_acquired",
@@ -38,7 +47,9 @@
       "source_type": "official_dpr",
       "landing_page": "https://www.data.opencity.in/dataset/bengaluru-metro-phase-3-documents",
       "download_url": "https://phase3laq.bmrc.co.in/DPR%20for%20Phase-3%20-%20Executive%20Summary%20-%20Phase%203.pdf",
-      "expected_formats": ["pdf"],
+      "expected_formats": [
+        "pdf"
+      ],
       "acquisition_mode": "direct_download",
       "evidence_grade": "A",
       "geometry_status": "documented_not_digitised",
@@ -52,7 +63,9 @@
       "source_type": "official_dpr",
       "landing_page": "https://chennaimetrorail.org/",
       "download_url": "https://chennaimetrorail.org/wp-content/uploads/2025/07/Project-DPR-for-Chennai-Metro-Rail-Phase-II.pdf",
-      "expected_formats": ["pdf"],
+      "expected_formats": [
+        "pdf"
+      ],
       "acquisition_mode": "direct_download",
       "evidence_grade": "A",
       "geometry_status": "documented_not_digitised",
@@ -66,7 +79,10 @@
       "source_type": "official_document_portal",
       "landing_page": "https://www.gujaratmetrorail.com/reports/",
       "download_url": null,
-      "expected_formats": ["pdf", "xlsx"],
+      "expected_formats": [
+        "pdf",
+        "xlsx"
+      ],
       "acquisition_mode": "manual_page",
       "evidence_grade": "A",
       "geometry_status": "not_acquired",
@@ -80,7 +96,10 @@
       "source_type": "official_dpr_portal",
       "landing_page": "https://www.gmrl.org.in/Dpr.aspx",
       "download_url": null,
-      "expected_formats": ["pdf", "xlsx"],
+      "expected_formats": [
+        "pdf",
+        "xlsx"
+      ],
       "acquisition_mode": "manual_page",
       "evidence_grade": "A",
       "geometry_status": "not_acquired",
@@ -94,7 +113,9 @@
       "source_type": "official_dpr",
       "landing_page": "https://thanemetrorail.com/",
       "download_url": "https://thanemetrorail.com/File/StaticPdf/Thane%20Integral%20Ring%20Metro%20DPR%2012200.01.pdf",
-      "expected_formats": ["pdf"],
+      "expected_formats": [
+        "pdf"
+      ],
       "acquisition_mode": "direct_download",
       "evidence_grade": "A",
       "geometry_status": "documented_not_digitised",
@@ -108,11 +129,144 @@
       "source_type": "official_dpr_portal",
       "landing_page": "https://mmrda.maharashtra.gov.in/en/divisions/transport-communications/metro-dprs",
       "download_url": null,
-      "expected_formats": ["pdf", "xlsx", "kml", "kmz"],
+      "expected_formats": [
+        "pdf",
+        "xlsx",
+        "kml",
+        "kmz"
+      ],
       "acquisition_mode": "manual_page",
       "evidence_grade": "A",
       "geometry_status": "not_acquired",
       "notes": "Use line-specific DPRs and compare with the MMRDA alignment file revision."
+    },
+    {
+      "id": "mohua_rs_usq58_jul2026",
+      "publisher": "Ministry of Housing and Urban Affairs / Rajya Sabha",
+      "title": "Unstarred Question 58 — metro project progress and assistance, 20 July 2026",
+      "city": "National",
+      "source_type": "parliamentary_answer",
+      "landing_page": "https://sansad.in/",
+      "download_url": "https://www.sansad.in/getFile/annex/271/AU58_udcVs1.pdf?source=pqars",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Extract all annexures with page references. The headline operational km includes RRTS and must not be used as metro-only length."
+    },
+    {
+      "id": "mohua_rs_usq68_jul2026",
+      "publisher": "Ministry of Housing and Urban Affairs / Rajya Sabha",
+      "title": "Unstarred Question 68 — metro project progress and approvals, 20 July 2026",
+      "city": "National",
+      "source_type": "parliamentary_answer",
+      "landing_page": "https://sansad.in/",
+      "download_url": "https://www.sansad.in/getFile/annex/271/AU68_EWIkT1.pdf?source=pqars",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Extract project-wise progress, sanctioned projects and central assistance tables. Do not treat progress rows as operational lines."
+    },
+    {
+      "id": "mohua_ls_usq1054_feb2026",
+      "publisher": "Ministry of Housing and Urban Affairs / Lok Sabha",
+      "title": "Unstarred Question 1054 — city network, ridership, revenue and funding, 5 February 2026",
+      "city": "National",
+      "source_type": "parliamentary_answer",
+      "landing_page": "https://sansad.in/",
+      "download_url": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU1054_J10HGm.pdf?source=lsapps",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Normalize tables carefully; combined NCR values must not be assigned to individual cities."
+    },
+    {
+      "id": "pib_metro_backgrounder_jun2025",
+      "publisher": "Press Information Bureau",
+      "title": "Metro Rail in India backgrounder, June 2025",
+      "city": "National",
+      "source_type": "government_backgrounder",
+      "landing_page": "https://pib.gov.in/",
+      "download_url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/jun/doc2025620574001.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Historical national backgrounder. Preserve June 2025 snapshot date."
+    },
+    {
+      "id": "cmrl_annual_report_2024_25",
+      "publisher": "Chennai Metro Rail Limited",
+      "title": "18th Annual Report 2024–25",
+      "city": "Chennai",
+      "source_type": "operator_annual_report",
+      "landing_page": "https://chennaimetrorail.org/",
+      "download_url": "https://chennaimetrorail.org/wp-content/uploads/2026/01/CMRL-18th-Annual-Report-2024-25-English.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Map on page 281 is a topology/station-name cross-check, not precise GIS geometry. Extract annual operations and financial tables."
+    },
+    {
+      "id": "gmrc_surat_dpr_2020",
+      "publisher": "Gujarat Metro Rail Corporation",
+      "title": "Surat Metro Detailed Project Report 2020",
+      "city": "Surat",
+      "source_type": "official_dpr",
+      "landing_page": "https://www.gujaratmetrorail.com/reports/",
+      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/DPR/Surat-DPR-2020_opt.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Extract corridor station lists, chainage, alignment maps and interchange data; planned alignment, not as-built geometry."
+    },
+    {
+      "id": "mahametro_annual_report_2024_25",
+      "publisher": "Maha Metro",
+      "title": "Annual Report 2024–25",
+      "city": "Pune; Nagpur; Navi Mumbai",
+      "source_type": "operator_annual_report",
+      "landing_page": "https://www.punemetrorail.org/",
+      "download_url": "https://www.punemetrorail.org/download/MAHA%20METRO_ANNUAL%20REPORT%202024%2025_ENG.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Disaggregate combined operational and under-construction totals by project before use."
+    },
+    {
+      "id": "pune_esia_esmp",
+      "publisher": "Maha Metro",
+      "title": "Pune Metro Environmental and Social Impact Assessment / Management Plan",
+      "city": "Pune",
+      "source_type": "official_project_report",
+      "landing_page": "https://www.punemetrorail.org/",
+      "download_url": "https://punemetrorail.org/download/PuneMetro_ESIA_ESMP.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Extract corridor lengths, station counts, elevated/underground split and interchange; dated project snapshot."
     }
   ]
 }
