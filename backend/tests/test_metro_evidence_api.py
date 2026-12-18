@@ -46,3 +46,13 @@ def test_manufacturing_and_technology_partnership_registers():
     assert facilities.json()["count"] >= 6
     assert partnerships.json()["count"] >= 2
     assert any(item["foreign_partner"] == "ABB" for item in partnerships.json()["items"])
+
+
+def test_engineering_centres_are_separate_from_manufacturing_facilities():
+    response = client.get("/api/v1/metro/engineering-centres")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] >= 1
+    centre = next(item for item in payload["items"] if item["centre_id"] == "ALSTOM-BLR-ENG")
+    assert centre["city"] == "Bengaluru"
+    assert "not physical train manufacturing" in centre["functions"]
