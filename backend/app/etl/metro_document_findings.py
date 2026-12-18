@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
@@ -50,12 +51,23 @@ def relevant_snippet(text: str, topic: str, limit: int = 20) -> str:
     )
     return compact_words(selected, limit)
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ocr", action="store_true", help="OCR pages with no extractable text")
+    parser.add_argument("--only", action="append", default=[], help="limit to a source id (repeatable)")
+    args = parser.parse_args(argv)
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    sources = manifest["sources"]
+    if args.only:
+        unknown = set(args.only) - {source["id"] for source in sources}
+        if unknown:
+            parser.error(f"Unknown source id(s): {', '.join(sorted(unknown))}")
+        selected_ids = set(args.only)
+        sources = [source for source in sources if source["id"] in selected_ids]
     rows: list[dict[str, str]] = []
     missing: list[str] = []
-    ocr_enabled = "--ocr" in sys.argv
-    for source in manifest["sources"]:
+    ocr_enabled = args.ocr
+    for source in sources:
         folder = STAGING / source["id"]
         pdfs = sorted(folder.glob("*.pdf")) if folder.exists() else []
         if not pdfs:
