@@ -363,7 +363,12 @@ def main(argv: list[str] | None = None) -> int:
             if folder.exists():
                 for path in sorted(folder.iterdir()):
                     if path.is_file() and path.name != "acquisition.json" and not path.name.endswith((".extracted.txt", ".part")):
-                        results.append(inspect_staged_file(path))
+                        try:
+                            result = inspect_staged_file(path)
+                        except Exception as exc:
+                            result = {"file": display_path(path), "status": "inspection_failed", "error": str(exc)}
+                        results.append(result)
+                        print(json.dumps(result, ensure_ascii=False), flush=True)
     report_dir = ROOT / "data" / "reports"
     report_dir.mkdir(parents=True, exist_ok=True)
     report = {"generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
