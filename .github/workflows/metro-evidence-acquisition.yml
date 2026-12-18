@@ -101,8 +101,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Rebase the generated evidence index onto the latest branch head.
+          # Other UI/docs commits may land while the PDFs are being downloaded.
+          git fetch origin "$GITHUB_REF_NAME"
+          git checkout -B "$GITHUB_REF_NAME" "origin/$GITHUB_REF_NAME"
           git add data/reports/metro_document_findings.csv data/reports/metro_document_findings_status.json
           if ! git diff --cached --quiet; then
             git commit -m "data(metro): add page-indexed evidence from primary documents"
-            git push origin HEAD:feat/metro-source-ingestion-phase2
+            git push origin "$GITHUB_REF_NAME"
           fi
