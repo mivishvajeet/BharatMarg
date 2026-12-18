@@ -1,13 +1,12 @@
 name: Metro evidence acquisition
 
 on:
+  # Acquisition is intentionally manifest-triggered only. Code pushes should not
+  # cancel and restart large document downloads while the implementation is evolving.
   push:
     branches: [feat/metro-source-ingestion-phase2]
     paths:
       - "data/sources/metro_evidence_sources.json"
-      - "backend/app/etl/metro_evidence_acquisition.py"
-      - "backend/app/etl/metro_document_findings.py"
-      - ".github/workflows/metro-evidence-acquisition.yml"
   workflow_dispatch:
     inputs:
       batch:
