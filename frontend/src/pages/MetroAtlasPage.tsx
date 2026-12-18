@@ -327,10 +327,10 @@ export function MetroAtlasPage() {
                       <td className="py-2.5 pr-3 font-mono">{item.length_km ? `${Number(item.length_km).toFixed(2)} km` : '—'}</td>
                       <td className="py-2.5 pr-3">
                         <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${item.status === 'approved' ? 'bg-emerald-50 text-emerald-800' : item.status === 'under_construction' ? 'bg-sky-50 text-sky-800' : 'bg-amber-50 text-amber-900'}`}>
-                          {String(item.status || 'unknown').replaceAll('_', ' ')}
+                          {String(item.status || 'unknown').replace(/_/g, ' ')}
                         </span>
                       </td>
-                      <td className="py-2.5 pr-3 text-slate-600">{String(item.geometry_status || 'not acquired').replaceAll('_', ' ')}</td>
+                      <td className="py-2.5 pr-3 text-slate-600">{String(item.geometry_status || 'not acquired').replace(/_/g, ' ')}</td>
                       <td className="py-2.5">
                         {item.source_url ? <a href={item.source_url} target="_blank" rel="noreferrer" className="text-amber-800 hover:underline">Open source ↗</a> : '—'}
                         <div className="mt-0.5 text-[10px] text-slate-500">Grade {item.confidence || '—'} · {item.document_status || 'source pending'}</div>
@@ -381,7 +381,7 @@ export function MetroAtlasPage() {
                   <div key={item.facility_id} className="border-b border-slate-100 pb-3 last:border-0">
                     <div className="flex items-start justify-between gap-2">
                       <div className="text-xs font-semibold text-slate-900">{item.facility_name}</div>
-                      <span className="text-[10px] text-slate-500">{String(item.status).replaceAll('_', ' ')}</span>
+                      <span className="text-[10px] text-slate-500">{String(item.status).replace(/_/g, ' ')}</span>
                     </div>
                     <div className="mt-1 text-[11px] text-slate-600">{item.manufacturer} · {item.city}, {item.state}</div>
                     <div className="mt-1 text-[10px] text-slate-500">{item.capability}</div>
