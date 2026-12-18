@@ -91,7 +91,8 @@ A future corridor can be published as geometry only when:
 ## Intended map symbology
 
 - Operational track: solid line using the operator's official line colour.
-- Under construction: dashed line, only when an official alignment geometry is available.\n- Partially operational corridor: split the geometry by commissioned phase; draw commissioned segments as operational and only the remaining sections as under construction.
+- Under construction: dashed line, only when an official alignment geometry is available.
+- Partially operational corridor: split the geometry by commissioned phase; draw commissioned segments as operational and only the remaining sections as under construction.
 - Approved but not yet under construction: long-dash line.
 - DPR / feasibility proposal: faint dotted line, hidden by default and only when a sourced alignment is available.
 - Media-reported concepts without official alignment: project record in the evidence panel only; no map line.
