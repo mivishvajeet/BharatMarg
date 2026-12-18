@@ -24,7 +24,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: metro-evidence-acquisition
+  group: metro-evidence-acquisition-priority-v2
   cancel-in-progress: false
 
 jobs:
