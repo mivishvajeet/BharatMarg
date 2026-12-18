@@ -277,6 +277,12 @@ def get_metro_manufacturing_facilities():
     return {"count": len(items), "items": items}
 
 
+@router.get("/engineering-centres")
+def get_metro_engineering_centres():
+    items = _read_metro_evidence_csv("metro_engineering_centres.csv")
+    return {"count": len(items), "items": items}
+
+
 @router.get("/technology-partnerships")
 def get_metro_technology_partnerships():
     items = _read_metro_evidence_csv("metro_technology_partnerships.csv")
