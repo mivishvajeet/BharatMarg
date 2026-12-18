@@ -8,6 +8,7 @@ export function MetroAtlasPage() {
   const [networks, setNetworks] = useState<any[]>([]);
   const [coverage, setCoverage] = useState<any | null>(null);
   const [expansion, setExpansion] = useState<any[]>([]);
+  const [stationEvidence, setStationEvidence] = useState<any[]>([]);
   const [rollingStock, setRollingStock] = useState<any[]>([]);
   const [manufacturingFacilities, setManufacturingFacilities] = useState<any[]>([]);
   const [engineeringCentres, setEngineeringCentres] = useState<any[]>([]);
@@ -28,6 +29,7 @@ export function MetroAtlasPage() {
     api.getMetroNetworks().then((r) => setNetworks(r.items)).catch(() => {});
     api.getMetroCoverage().then(setCoverage).catch(() => {});
     api.getMetroExpansion().then((r) => setExpansion(r.items)).catch(() => {});
+    api.getMetroStationEvidence().then((r) => setStationEvidence(r.items)).catch(() => {});
     api.getMetroRollingStock().then((r) => setRollingStock(r.items)).catch(() => {});
     api.getMetroManufacturingFacilities().then((r) => setManufacturingFacilities(r.items)).catch(() => {});
     api.getMetroEngineeringCentres().then((r) => setEngineeringCentres(r.items)).catch(() => {});
@@ -342,6 +344,39 @@ export function MetroAtlasPage() {
                 </tbody>
               </table>
             </div>
+          </section>
+
+          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">Official station sequence evidence</h2>
+                <p className="mt-1 text-xs text-slate-600">Station names transcribed from the GMRC Ahmedabad Phase II alignment map. Coordinates have not been geocoded, so these are evidence records, not map pins.</p>
+              </div>
+              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">{stationEvidence.length} station labels</span>
+            </div>
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              {[
+                { id: 'AHM-P2-MOTERA-MAHATMA', name: 'Motera – Mahatma Mandir', colour: 'border-l-4 border-red-500' },
+                { id: 'AHM-P2-GNLU-GIFT', name: 'GNLU – GIFT City', colour: 'border-l-4 border-emerald-500' },
+              ].map((corridor) => (
+                <div key={corridor.id} className={`rounded-lg border border-slate-200 p-3 ${corridor.colour}`}>
+                  <h3 className="text-xs font-semibold text-slate-900">{corridor.name}</h3>
+                  <ol className="mt-2 space-y-1">
+                    {stationEvidence.filter((item) => item.corridor_id === corridor.id).map((item) => (
+                      <li key={item.record_id} className="flex items-start gap-2 text-[11px]">
+                        <span className="w-5 shrink-0 font-mono text-slate-400">{item.station_order === 0 ? '↔' : item.station_order}</span>
+                        <span className="text-slate-700">{item.station_name}</span>
+                        {item.station_role !== 'Metro station' && <span className="ml-auto text-[9px] font-medium text-amber-800">{item.station_role}</span>}
+                      </li>
+                    ))}
+                  </ol>
+                  {corridor.id === 'AHM-P2-MOTERA-MAHATMA' && (
+                    <p className="mt-2 text-[10px] leading-4 text-amber-800">Source summary says 20 stations; 19 labels were legible in the map. One label needs reconciliation.</p>
+                  )}
+                </div>
+              ))}
+            </div>
+            <a href="https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Phase-II-Map-Final.pdf" target="_blank" rel="noreferrer" className="mt-3 inline-block text-[10px] text-amber-800 hover:underline">Open official alignment map ↗</a>
           </section>
 
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
