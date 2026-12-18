@@ -32,7 +32,7 @@ ALLOWED_EXTENSIONS = {".pdf", ".xlsx", ".xls", ".csv", ".kml", ".kmz", ".geojson
 KML_NS = "http://www.opengis.net/kml/2.2"
 
 
-def load_manifest(path: Path = MANIFEST) -> dict[str, Any]:
+def display_path(path: Path) -> str:\n    try:\n        return display_path(path)\n    except ValueError:\n        return str(path)\n\n\ndef load_manifest(path: Path = MANIFEST) -> dict[str, Any]:
     payload = json.loads(path.read_text(encoding="utf-8"))
     if payload.get("schema_version") != 1 or not isinstance(payload.get("sources"), list):
         raise ValueError("Unsupported metro evidence manifest schema")
@@ -102,7 +102,7 @@ def download_source(source: dict[str, Any], max_bytes: int = MAX_DOWNLOAD_BYTES)
     if target.exists() and target.stat().st_size:
         return {
             "source_id": source["id"], "status": "already_staged",
-            "path": str(target.relative_to(ROOT)), "bytes": target.stat().st_size,
+            "path": display_path(target), "bytes": target.stat().st_size,
             "sha256": sha256_file(target),
         }
 
@@ -267,7 +267,7 @@ def extract_xlsx(path: Path) -> dict[str, Any]:
                                      "formula": formula_el.text if formula_el is not None else ""})
                     row_count += 1
             sheet_results.append({"sheet": sheet_name, "cells": row_count,
-                                  "csv": str(csv_path.relative_to(ROOT))})
+                                  "csv": display_path(csv_path)})
     return {"file": str(path.relative_to(ROOT)), "sheets": sheet_results}
 
 
@@ -284,7 +284,7 @@ def inspect_pdf(path: Path) -> dict[str, Any]:
     output = path.with_suffix(".extracted.txt")
     output.write_text("\n".join(pages), encoding="utf-8")
     return {"file": str(path.relative_to(ROOT)), "status": "inspected",
-            "pages": page_count, "text_output": str(output.relative_to(ROOT))}
+            "pages": page_count, "text_output": display_path(output)}
 
 
 def inspect_staged_file(path: Path) -> dict[str, Any]:
