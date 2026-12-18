@@ -150,6 +150,8 @@ export const api = {
     fetchJson<{ count: number; items: Array<Record<string, any>> }>('/api/v1/metro/rolling-stock'),
   getMetroManufacturingFacilities: () =>
     fetchJson<{ count: number; items: Array<Record<string, any>> }>('/api/v1/metro/manufacturing-facilities'),
+  getMetroEngineeringCentres: () =>
+    fetchJson<{ count: number; items: Array<Record<string, any>> }>('/api/v1/metro/engineering-centres'),
   getMetroTechnologyPartnerships: () =>
     fetchJson<{ count: number; items: Array<Record<string, any>> }>('/api/v1/metro/technology-partnerships'),
   getMetroCoverage: () =>
