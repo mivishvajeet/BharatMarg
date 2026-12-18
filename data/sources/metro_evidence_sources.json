@@ -275,14 +275,14 @@
       "city": "Ahmedabad",
       "source_type": "government_sanction_letter",
       "landing_page": "https://www.gujaratmetrorail.com/reports/",
-      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/2026/07/Ahmedabad-Phase-2A-DPR.pdf",
+      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/2026/07/Ahmedabad-Phase-2A-Koteshwar-Road-to-Airport-Sanction-letter-dated-07.07.2026.pdf",
       "expected_formats": [
         "pdf"
       ],
       "acquisition_mode": "direct_download",
       "evidence_grade": "A",
       "geometry_status": "documented_not_digitised",
-      "notes": "The sanction letter is a separate PDF listed on GMRC Reports page; capture its exact link from the official portal before treating it as downloaded. Official sanction letter confirms 6.032 km, 5 stations and 5.11 km elevated plus 0.922 km underground."
+      "notes": "Official MoHUA sanction letter linked from GMRC Reports page. Confirms 6.032 km, 5 stations and 5.11 km elevated plus 0.922 km underground."
     },
     {
       "id": "gmrc_ahmedabad_phase2b_sanction_2026",
