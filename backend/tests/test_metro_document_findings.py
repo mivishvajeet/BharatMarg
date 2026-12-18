@@ -8,7 +8,7 @@ def test_relevant_snippet_selects_topic_sentence_and_limits_words():
         "A separate paragraph discusses funding."
     )
     snippet = relevant_snippet(text, "alignment", limit=8)
-    assert snippet == "The corridor alignment is 6.032 km long with five"
+    assert snippet == "The corridor alignment is 6.032 km long with"
     assert len(snippet.split()) <= 8
 
 
