@@ -1,0 +1,59 @@
+name: Metro evidence acquisition
+
+on:
+  push:
+    branches: [feat/metro-source-ingestion-phase2]
+    paths:
+      - "data/sources/metro_evidence_sources.json"
+      - "backend/app/etl/metro_evidence_acquisition.py"
+      - "backend/app/etl/metro_document_findings.py"
+      - ".github/workflows/metro-evidence-acquisition.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: metro-evidence-acquisition
+  cancel-in-progress: false
+
+jobs:
+  acquire-and-index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/metro-source-ingestion-phase2
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install document extraction dependency
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pdfplumber
+      - name: Download registered public PDFs and inspect staged files
+        run: |
+          cd backend
+          python -m app.etl.metro_evidence_acquisition --download
+          python -m app.etl.metro_evidence_acquisition --inspect
+          python -m app.etl.metro_document_findings
+      - name: Upload source PDFs and full extraction outputs as review artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: metro-evidence-source-documents
+          path: |
+            data/staging/metro_evidence/
+            data/reports/metro_evidence_acquisition_report.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Commit concise page-level evidence index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/reports/metro_document_findings.csv data/reports/metro_document_findings_status.json
+          if ! git diff --cached --quiet; then
+            git commit -m "data(metro): add page-indexed evidence from primary documents"
+            git push origin HEAD:feat/metro-source-ingestion-phase2
+          fi
