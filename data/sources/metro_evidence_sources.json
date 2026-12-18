@@ -748,22 +748,6 @@
       "evidence_grade": "A",
       "geometry_status": "documented_not_digitised",
       "notes": "Contains Line 4A alignment figure and station/chainage labels; historical design revision."
-    },
-    {
-      "id": "mmrda_line4_alignment_drawing_2023",
-      "publisher": "Mumbai Metropolitan Region Development Authority",
-      "title": "Metro Line 4 EIA and approved alignment drawing",
-      "city": "Mumbai; Thane",
-      "source_type": "official_eia_alignment",
-      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview",
-      "download_url": "https://www.mmrda.maharashtra.gov.in/sites/default/files/2023-05/4.pdf",
-      "expected_formats": [
-        "pdf"
-      ],
-      "acquisition_mode": "direct_download",
-      "evidence_grade": "A",
-      "geometry_status": "documented_not_digitised",
-      "notes": "Contains official alignment figure and project description; older EIA revision reports 34 stations for an extended alignment while current overview lists 30 for the 32.32 km corridor. Keep revision discrepancy."
     }
   ],
   "last_reviewed_utc": "2026-12-18",
