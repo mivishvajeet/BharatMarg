@@ -64,7 +64,24 @@ def main() -> int:
             continue
         for path in pdfs:
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
-            with pdfplumber.open(path) as pdf:
+            try:
+                pdf_context = pdfplumber.open(path)
+            except Exception as exc:
+                rows.append({
+                    "source_id": source["id"],
+                    "publisher": source.get("publisher", ""),
+                    "document_title": source.get("title", ""),
+                    "file_name": path.name,
+                    "sha256": digest,
+                    "page": "",
+                    "topic": "document_parse_error",
+                    "keyword_score": "0",
+                    "evidence_snippet_max_20_words": compact_words(str(exc)),
+                    "verification_status": "manual_review_required",
+                    "source_url": source.get("download_url", ""),
+                })
+                continue
+            with pdf_context as pdf:
                 scored = []
                 for page_no, page in enumerate(pdf.pages, start=1):
                     text = page.extract_text() or ""
