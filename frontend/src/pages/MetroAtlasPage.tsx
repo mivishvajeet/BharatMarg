@@ -10,6 +10,7 @@ export function MetroAtlasPage() {
   const [expansion, setExpansion] = useState<any[]>([]);
   const [rollingStock, setRollingStock] = useState<any[]>([]);
   const [manufacturingFacilities, setManufacturingFacilities] = useState<any[]>([]);
+  const [engineeringCentres, setEngineeringCentres] = useState<any[]>([]);
   const [technologyPartnerships, setTechnologyPartnerships] = useState<any[]>([]);
   const [tab, setTab] = useState<'explorer' | 'timeline' | 'route' | 'engineering'>('explorer');
 
@@ -29,6 +30,7 @@ export function MetroAtlasPage() {
     api.getMetroExpansion().then((r) => setExpansion(r.items)).catch(() => {});
     api.getMetroRollingStock().then((r) => setRollingStock(r.items)).catch(() => {});
     api.getMetroManufacturingFacilities().then((r) => setManufacturingFacilities(r.items)).catch(() => {});
+    api.getMetroEngineeringCentres().then((r) => setEngineeringCentres(r.items)).catch(() => {});
     api.getMetroTechnologyPartnerships().then((r) => setTechnologyPartnerships(r.items)).catch(() => {});
   }, []);
 
@@ -385,6 +387,20 @@ export function MetroAtlasPage() {
                     </div>
                     <div className="mt-1 text-[11px] text-slate-600">{item.manufacturer} · {item.city}, {item.state}</div>
                     <div className="mt-1 text-[10px] text-slate-500">{item.capability}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <h2 className="text-sm font-bold text-slate-900">Engineering & design centres</h2>
+              <p className="mt-1 text-[10px] text-slate-500">Design capability is shown separately from physical train manufacturing.</p>
+              <div className="mt-3 space-y-3">
+                {engineeringCentres.map((item) => (
+                  <div key={item.centre_id} className="border-b border-slate-100 pb-3 last:border-0">
+                    <div className="text-xs font-semibold text-slate-900">{item.centre_name}</div>
+                    <div className="mt-1 text-[11px] text-slate-600">{item.company} · {item.city}, {item.state}</div>
+                    <div className="mt-1 text-[10px] text-slate-500">{item.functions}</div>
+                    {item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[10px] text-amber-800 hover:underline">Evidence ↗</a>}
                   </div>
                 ))}
               </div>
