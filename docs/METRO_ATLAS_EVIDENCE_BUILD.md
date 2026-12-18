@@ -19,12 +19,12 @@ A record's project status and evidence grade are separate. An official DPR can d
 
 ## Files
 
-- `data/sources/metro_evidence_sources.json`: acquisition register. A landing page is never treated as a downloadable file.
+- `data/sources/metro_evidence_sources.json`: acquisition register. A landing page is never treated as a downloadable file. The register now includes parliamentary answers, operator reports/DPRs, GMRC sanction letters/alignment maps and manufacturer evidence pages.
 - `data/sources/metro_future_corridors.csv`: corridor-level project evidence, status and geometry readiness.
 - `data/sources/metro_rolling_stock.csv`: train supplier, technology origin and assembly evidence.
-- `data/sources/metro_manufacturing_facilities.csv`: manufacturing and component facilities with operational status.\n- `data/sources/metro_technology_partnerships.csv`: documented propulsion, TCMS and technology-transfer partnerships.
-- `backend/app/etl/metro_evidence_acquisition.py`: controlled download, hashing, archive inspection, PDF/XLSX inspection and KML/KMZ conversion.
-- `backend/tests/test_metro_evidence_acquisition.py`: offline parser and safety tests.\n- `backend/tests/test_metro_evidence_api.py`: API contract tests for evidence registers and the empty-until-verified geometry endpoint.\n- `GET /api/v1/metro/expansion`, `/rolling-stock`, `/manufacturing-facilities`, `/technology-partnerships` and `/expansion/geometry`: read APIs consumed by the Metro Atlas Engineering tab.
+- `data/sources/metro_manufacturing_facilities.csv`: physical manufacturing and component facilities with operational status.\n- `data/sources/metro_engineering_centres.csv`: design/engineering centres, explicitly separate from factories.\n- `data/sources/metro_technology_partnerships.csv`: documented propulsion, TCMS and technology-transfer partnerships.
+- `backend/app/etl/metro_evidence_acquisition.py`: controlled download, hashing, archive inspection, PDF/XLSX inspection and KML/KMZ conversion.\n- `backend/app/etl/metro_document_findings.py`: page-indexed, short evidence snippets with OCR fallback for scanned pages.
+- `backend/tests/test_metro_evidence_acquisition.py`: offline parser and safety tests.\n- `backend/tests/test_metro_evidence_api.py`: API contract tests for evidence registers and the empty-until-verified geometry endpoint.\n- `GET /api/v1/metro/expansion`, `/rolling-stock`, `/manufacturing-facilities`, `/engineering-centres`, `/technology-partnerships` and `/expansion/geometry`: read APIs consumed by the Metro Atlas Engineering tab.
 
 ## Acquisition workflow
 
@@ -38,7 +38,7 @@ python -m app.etl.metro_evidence_acquisition --download --only bmrc_phase3_dpr
 python -m app.etl.metro_evidence_acquisition --convert-kml data/staging/metro_evidence/<source-id>/<file>.kmz
 ```
 
-Downloads are opt-in. The utility enforces HTTPS, a source-domain allowlist, redirect-domain validation, a configurable maximum size, SHA-256, and archive checks. It writes only under `data/staging/metro_evidence`; staged source files are not automatically imported into PostGIS.
+Downloads are opt-in. The utility enforces HTTPS, a source-domain allowlist, redirect-domain validation, a configurable maximum size, SHA-256, and archive checks. It writes only under `data/staging/metro_evidence`; staged source files are not automatically imported into PostGIS. The `Metro evidence acquisition` GitHub Actions workflow downloads registered direct files, performs page-aware PDF inspection/OCR and publishes short page references as a reviewable CSV. Original PDFs and full extraction text are retained as a 14-day workflow artifact, not committed into the source tree.
 
 ## KML/KMZ geometry rules
 
