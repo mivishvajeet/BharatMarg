@@ -886,9 +886,10 @@ export function IndiaMap({
             </div>
           ))}
         </div>
-        <div className={`mt-1.5 border-t pt-1 text-[10px] ${theme === 'dark' ? 'border-slate-700 text-slate-400' : 'border-slate-100 text-slate-500'}`}>
-          <div>─── Verified route / Metro line</div>
-          <div>- - - Estimated road / Rail corridor</div>
+        <div className={`mt-1.5 border-t pt-1 text-[10px] space-y-0.5 ${theme === 'dark' ? 'border-slate-700 text-slate-400' : 'border-slate-100 text-slate-500'}`}>
+          <div className="flex items-center gap-1.5"><span className="inline-block h-0.5 w-3.5 bg-[#1E3A8A]" /><span>IR Trunk / Metro line</span></div>
+          <div className="flex items-center gap-1.5"><span className="inline-block h-0.5 w-3.5 bg-[#B45309]" /><span>DFC Freight Corridor</span></div>
+          <div className="flex items-center gap-1.5"><span className="inline-block h-0.5 w-3.5 bg-[#BE123C]" /><span>HSR (Under Const.)</span></div>
         </div>
       </div>
     </div>

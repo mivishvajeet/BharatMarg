@@ -78,7 +78,7 @@ export function RailAtlasPage() {
         </div>
 
         <Link
-          to="/"
+          to="/?mode=rail&rail_lines=1"
           className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-slate-800"
         >
           <MapIcon className="h-4 w-4" />

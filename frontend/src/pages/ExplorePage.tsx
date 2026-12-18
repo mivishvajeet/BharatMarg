@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronRight, ExternalLink, Info, List, Map as MapIcon, ArrowLeftRight } from 'lucide-react';
 import { IndiaMap } from '../components/IndiaMap';
 import { BharatGlyph } from '../components/BharatGlyph';
@@ -16,9 +16,13 @@ interface ExplorePageProps {
 export function ExplorePage({ lang }: ExplorePageProps) {
   const t = translations[lang];
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { entityType, entityId } = useParams<{ entityType?: string; entityId?: string }>();
 
-  const [mode, setMode] = useState<TransportModeCode>('all');
+  const initialMode = (searchParams.get('mode') as TransportModeCode) || 'all';
+  const [mode, setMode] = useState<TransportModeCode>(
+    ['all', 'bus', 'rail', 'metro', 'air', 'water'].includes(initialMode) ? initialMode : 'all'
+  );
   const [states, setStates] = useState<StateItem[]>([]);
   const [selectedState, setSelectedState] = useState<StateItem | null>(null);
   const [districts, setDistricts] = useState<DistrictItem[]>([]);
@@ -49,7 +53,9 @@ export function ExplorePage({ lang }: ExplorePageProps) {
   });
   const [mobileView, setMobileView] = useState<'map' | 'list'>('map');
   const [mapTheme, setMapTheme] = useState<'light' | 'dark'>('light');
-  const [showRailCorridors, setShowRailCorridors] = useState<boolean>(false);
+  const [showRailCorridors, setShowRailCorridors] = useState<boolean>(
+    searchParams.get('rail_lines') === '1' || initialMode === 'rail'
+  );
   const [railwayLinesGeojson, setRailwayLinesGeojson] = useState<GeoJSON.FeatureCollection | null>(null);
 
   // Load color-coded Metro networks & lines when Metro mode is active
