@@ -32,6 +32,24 @@ def page_topic_score(text: str, terms: tuple[str, ...]) -> int:
     low = text.lower()
     return sum(low.count(term) for term in terms)
 
+
+def relevant_snippet(text: str, topic: str, limit: int = 20) -> str:
+    """Choose a short sentence containing a topic keyword; not a verified fact."""
+    terms = TOPICS.get(topic, ())
+    normalized = re.sub(r"\\s+", " ", text).strip()
+    sentences = re.split(r"(?<=[.!?])\\s+|\\n+", normalized)
+    candidates = [
+        sentence.strip()
+        for sentence in sentences
+        if sentence.strip() and any(term in sentence.lower() for term in terms)
+    ]
+    selected = max(
+        candidates,
+        key=lambda item: sum(item.lower().count(term) for term in terms),
+        default=normalized,
+    )
+    return compact_words(selected, limit)
+
 def main() -> int:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     rows: list[dict[str, str]] = []
