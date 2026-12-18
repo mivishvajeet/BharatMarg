@@ -350,33 +350,43 @@ export function MetroAtlasPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-sm font-bold text-slate-900">Official station sequence evidence</h2>
-                <p className="mt-1 text-xs text-slate-600">Station names transcribed from the GMRC Ahmedabad Phase II alignment map. Coordinates have not been geocoded, so these are evidence records, not map pins.</p>
+                <p className="mt-1 text-xs text-slate-600">Station names transcribed from official project maps and operator pages. Coordinates have not been geocoded, so these are evidence records, not map pins.</p>
               </div>
               <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">{stationEvidence.length} station labels</span>
             </div>
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
-              {[
-                { id: 'AHM-P2-MOTERA-MAHATMA', name: 'Motera – Mahatma Mandir', colour: 'border-l-4 border-red-500' },
-                { id: 'AHM-P2-GNLU-GIFT', name: 'GNLU – GIFT City', colour: 'border-l-4 border-emerald-500' },
-              ].map((corridor) => (
-                <div key={corridor.id} className={`rounded-lg border border-slate-200 p-3 ${corridor.colour}`}>
-                  <h3 className="text-xs font-semibold text-slate-900">{corridor.name}</h3>
-                  <ol className="mt-2 space-y-1">
-                    {stationEvidence.filter((item) => item.corridor_id === corridor.id).map((item) => (
-                      <li key={item.record_id} className="flex items-start gap-2 text-[11px]">
-                        <span className="w-5 shrink-0 font-mono text-slate-400">{item.station_order === 0 ? '↔' : item.station_order}</span>
-                        <span className="text-slate-700">{item.station_name}</span>
-                        {item.station_role !== 'Metro station' && <span className="ml-auto text-[9px] font-medium text-amber-800">{item.station_role}</span>}
-                      </li>
-                    ))}
-                  </ol>
-                  {corridor.id === 'AHM-P2-MOTERA-MAHATMA' && (
-                    <p className="mt-2 text-[10px] leading-4 text-amber-800">Source summary says 20 stations; 19 labels were legible in the map. One label needs reconciliation.</p>
-                  )}
-                </div>
-              ))}
+              {Array.from(new Map(stationEvidence.map((item) => [item.corridor_id, item])).values()).map((corridor) => {
+                const items = stationEvidence
+                  .filter((item) => item.corridor_id === corridor.corridor_id)
+                  .sort((a, b) => Number(a.station_order) - Number(b.station_order));
+                const sourceUrl = items[0]?.source_url;
+                const statusLabel = String(corridor.project_status || '').replace(/_/g, ' ');
+                return (
+                  <div key={corridor.corridor_id} className="rounded-lg border border-slate-200 border-l-4 border-l-amber-600 p-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-xs font-semibold text-slate-900">{corridor.city} · {corridor.corridor_name}</h3>
+                        <p className="mt-1 text-[10px] capitalize text-slate-500">{statusLabel}</p>
+                      </div>
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600">{items.length} records</span>
+                    </div>
+                    <ol className="mt-3 grid gap-x-3 gap-y-1 sm:grid-cols-2">
+                      {items.map((item) => (
+                        <li key={item.record_id} className="flex items-start gap-2 text-[11px]">
+                          <span className="w-5 shrink-0 font-mono text-slate-400">{item.station_order}</span>
+                          <span className="text-slate-700">{item.station_name}</span>
+                          {item.station_role !== 'Metro station' && <span className="ml-auto text-[9px] font-medium text-amber-800">{item.station_role}</span>}
+                        </li>
+                      ))}
+                    </ol>
+                    {corridor.verification_notes && (
+                      <p className="mt-3 text-[10px] leading-4 text-amber-800">{corridor.verification_notes}</p>
+                    )}
+                    {sourceUrl && <a href={sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[10px] text-amber-800 hover:underline">Open primary source ↗</a>}
+                  </div>
+                );
+              })}
             </div>
-            <a href="https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Phase-II-Map-Final.pdf" target="_blank" rel="noreferrer" className="mt-3 inline-block text-[10px] text-amber-800 hover:underline">Open official alignment map ↗</a>
           </section>
 
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
