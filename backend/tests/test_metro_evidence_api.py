@@ -68,4 +68,8 @@ def test_official_station_evidence_preserves_map_count_discrepancy():
     green = [item for item in payload["items"] if item["corridor_id"] == "AHM-P2-GNLU-GIFT"]
     assert len(red) == 19
     assert len(green) == 3  # includes GNLU shared interchange reference
+    mumbai = [item for item in payload["items"] if item["corridor_id"] == "MMR-L2B-DN-MANDALE"]
+    assert len(mumbai) == 20
+    assert mumbai[0]["station_name"] == "ESIC Nagar"
+    assert mumbai[-1]["station_name"] == "Mandale Metro"
     assert all(item["coordinate_status"] == "not_geocoded" for item in payload["items"])
