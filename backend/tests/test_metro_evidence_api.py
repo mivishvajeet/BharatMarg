@@ -56,3 +56,15 @@ def test_engineering_centres_are_separate_from_manufacturing_facilities():
     centre = next(item for item in payload["items"] if item["centre_id"] == "ALSTOM-BLR-ENG")
     assert centre["city"] == "Bengaluru"
     assert "not physical train manufacturing" in centre["functions"]
+
+
+def test_official_station_evidence_preserves_map_count_discrepancy():
+    response = client.get("/api/v1/metro/station-evidence")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["count"] == 21
+    red = [item for item in payload["items"] if item["corridor_id"] == "AHM-P2-MOTERA-MAHATMA"]
+    green = [item for item in payload["items"] if item["corridor_id"] == "AHM-P2-GNLU-GIFT"]
+    assert len(red) == 19
+    assert len(green) == 3  # includes GNLU shared interchange reference
+    assert all(item["coordinate_status"] == "not_geocoded" for item in payload["items"])
