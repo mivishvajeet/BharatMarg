@@ -36,6 +36,7 @@ def main() -> int:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     rows: list[dict[str, str]] = []
     missing: list[str] = []
+    ocr_enabled = "--ocr" in sys.argv
     for source in manifest["sources"]:
         folder = STAGING / source["id"]
         pdfs = sorted(folder.glob("*.pdf")) if folder.exists() else []
@@ -49,6 +50,12 @@ def main() -> int:
                 scored = []
                 for page_no, page in enumerate(pdf.pages, start=1):
                     text = page.extract_text() or ""
+                    if not text.strip() and ocr_enabled:
+                        try:
+                            import pytesseract
+                            text = pytesseract.image_to_string(page.to_image(resolution=160).original)
+                        except (ImportError, RuntimeError, OSError) as exc:
+                            text = f"[OCR unavailable: {exc}]"
                     for topic, terms in TOPICS.items():
                         score = page_topic_score(text, terms)
                         if score:
@@ -77,7 +84,7 @@ def main() -> int:
                         "page": str(page_no),
                         "topic": topic,
                         "keyword_score": str(score),
-                        "evidence_snippet_max_20_words": compact_words(text),
+                        "evidence_snippet_max_20_words": relevant_snippet(text, topic),
                         "verification_status": "machine_extracted_human_review_required",
                         "source_url": source.get("download_url", ""),
                     })
