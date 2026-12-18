@@ -21,6 +21,9 @@ def test_metro_expansion_records_are_evidence_not_map_geometry():
     assert line2b["stations_count"] == 20
     assert line4["status"] == "under_construction"
     assert line4["length_km"] == 32.32
+    line12_tender = next(item for item in payload["items"] if item["project_id"] == "MUM-L12-TENDER-2026")
+    assert line12_tender["length_km"] == 20.756
+    assert line12_tender["stations_count"] == 17
 
 
 def test_future_metro_geometry_is_not_fabricated_when_not_promoted():
