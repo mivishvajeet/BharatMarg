@@ -63,7 +63,7 @@ def test_official_station_evidence_preserves_map_count_discrepancy():
     response = client.get("/api/v1/metro/station-evidence")
     assert response.status_code == 200
     payload = response.json()
-    assert payload["count"] == 21
+    assert payload["count"] == 22
     red = [item for item in payload["items"] if item["corridor_id"] == "AHM-P2-MOTERA-MAHATMA"]
     green = [item for item in payload["items"] if item["corridor_id"] == "AHM-P2-GNLU-GIFT"]
     assert len(red) == 19
