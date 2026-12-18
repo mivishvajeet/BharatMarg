@@ -1,3 +1,4 @@
+import csv
 import json
 from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -225,6 +226,78 @@ def explore_metro_route(
         "message": "No verified direct or 1-interchange metro path found between these stations.",
     }
 
+
+
+def _read_metro_evidence_csv(filename: str) -> list[dict]:
+    path = Path(settings.DATA_DIR) / "sources" / filename
+    if not path.exists():
+        return []
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def _optional_number(value: str | None, cast):
+    if value is None or not value.strip():
+        return None
+    try:
+        return cast(value)
+    except (TypeError, ValueError):
+        return None
+
+
+@router.get("/expansion")
+def get_metro_expansion_evidence():
+    """Return sourced future corridor records; this endpoint does not imply geometry is map-ready."""
+    items = _read_metro_evidence_csv("metro_future_corridors.csv")
+    for item in items:
+        item["length_km"] = _optional_number(item.get("length_km"), float)
+        item["stations_count"] = _optional_number(item.get("stations_count"), int)
+        item["source_date"] = item.get("source_date") or None
+    return {
+        "count": len(items),
+        "geometry_ready_count": sum(1 for item in items if item.get("geometry_status") == "verified"),
+        "items": items,
+    }
+
+
+@router.get("/rolling-stock")
+def get_metro_rolling_stock_evidence():
+    """Return fleet supplier and manufacturing evidence, preserving unknown values."""
+    items = _read_metro_evidence_csv("metro_rolling_stock.csv")
+    for item in items:
+        item["trainsets"] = _optional_number(item.get("trainsets"), int)
+        item["coaches"] = _optional_number(item.get("coaches"), int)
+        item["source_date"] = item.get("source_date") or None
+    return {"count": len(items), "items": items}
+
+
+@router.get("/manufacturing-facilities")
+def get_metro_manufacturing_facilities():
+    items = _read_metro_evidence_csv("metro_manufacturing_facilities.csv")
+    return {"count": len(items), "items": items}
+
+
+@router.get("/technology-partnerships")
+def get_metro_technology_partnerships():
+    items = _read_metro_evidence_csv("metro_technology_partnerships.csv")
+    return {"count": len(items), "items": items}
+
+
+@router.get("/expansion/geometry")
+def get_metro_expansion_geometry():
+    """Serve only manually promoted, validated geometry; staging KML is never exposed."""
+    path = Path(settings.DATA_DIR) / "processed" / "metro" / "future_alignments.geojson"
+    if not path.exists():
+        return {
+            "type": "FeatureCollection",
+            "features": [],
+            "geometry_ready": False,
+            "message": "No future corridor geometry has passed the verification and promotion gate yet.",
+        }
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("type") != "FeatureCollection" or not isinstance(payload.get("features"), list):
+        raise HTTPException(status_code=500, detail="Published metro alignment GeoJSON is invalid")
+    return {**payload, "geometry_ready": True}
 
 _RAIL_CORRIDORS_CACHE: dict | None = None
 
