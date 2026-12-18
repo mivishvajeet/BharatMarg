@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import io
 import json
@@ -27,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = ROOT / "data" / "sources" / "metro_evidence_sources.json"
 STAGING = ROOT / "data" / "staging" / "metro_evidence"
 USER_AGENT = "BharatMarg-MetroEvidenceBot/1.0 (public research; contact via GitHub)"
-MAX_DOWNLOAD_BYTES = 80 * 1024 * 1024
+MAX_DOWNLOAD_BYTES = 250 * 1024 * 1024
 ALLOWED_EXTENSIONS = {".pdf", ".xlsx", ".xls", ".csv", ".kml", ".kmz", ".geojson", ".json", ".zip"}
 KML_NS = "http://www.opengis.net/kml/2.2"
 
@@ -96,7 +97,7 @@ def _redirect_checked_url(original_url: str, allowed: set[str]) -> urllib.reques
     return urllib.request.Request(original_url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
 
 
-def download_source(source: dict[str, Any], max_bytes: int = MAX_DOWNLOAD_BYTES) -> dict[str, Any]:
+def download_source(source: dict[str, Any], max_bytes: int = MAX_DOWNLOAD_BYTES, timeout_seconds: int = 20) -> dict[str, Any]:
     """Download one explicitly registered direct file, enforcing host and size checks."""
     if source.get("acquisition_mode") != "direct_download" or not source.get("download_url"):
         return {"source_id": source["id"], "status": "manual_acquisition_required"}
@@ -115,7 +116,7 @@ def download_source(source: dict[str, Any], max_bytes: int = MAX_DOWNLOAD_BYTES)
 
     opener = urllib.request.build_opener()
     try:
-        with opener.open(request, timeout=45) as response:
+        with opener.open(request, timeout=timeout_seconds) as response:
             final_url = response.geturl()
             final = validate_https_url(final_url)
             if final.hostname.lower() not in allowed:
@@ -144,6 +145,8 @@ def download_source(source: dict[str, Any], max_bytes: int = MAX_DOWNLOAD_BYTES)
                             "retrieved_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
                            indent=2), encoding="utf-8")
             return result
+    except ValueError as exc:
+        return {"source_id": source["id"], "status": "download_rejected", "error": str(exc)}
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         return {"source_id": source["id"], "status": "download_failed", "error": str(exc)}
 
@@ -275,7 +278,7 @@ def extract_xlsx(path: Path) -> dict[str, Any]:
                     row_count += 1
             sheet_results.append({"sheet": sheet_name, "cells": row_count,
                                   "csv": display_path(csv_path)})
-    return {"file": str(path.relative_to(ROOT)), "sheets": sheet_results}
+    return {"file": display_path(path), "sheets": sheet_results}
 
 
 def inspect_pdf(path: Path) -> dict[str, Any]:
@@ -342,14 +345,30 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     results: list[dict[str, Any]] = []
     if args.download:
-        results.extend(download_source(source) for source in sources)
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            futures = {executor.submit(download_source, source): source for source in sources}
+            for future in as_completed(futures):
+                source = futures[future]
+                try:
+                    result = future.result()
+                except Exception as exc:
+                    result = {"source_id": source["id"], "status": "unexpected_error", "error": str(exc)}
+                results.append(result)
+                print(json.dumps(result, ensure_ascii=False), flush=True)
+        manifest_order = {source["id"]: index for index, source in enumerate(sources)}
+        results.sort(key=lambda item: manifest_order.get(item.get("source_id", ""), len(manifest_order)))
     if args.inspect:
         for source in sources:
             folder = STAGING / source["id"]
             if folder.exists():
                 for path in sorted(folder.iterdir()):
                     if path.is_file() and path.name != "acquisition.json" and not path.name.endswith((".extracted.txt", ".part")):
-                        results.append(inspect_staged_file(path))
+                        try:
+                            result = inspect_staged_file(path)
+                        except Exception as exc:
+                            result = {"file": display_path(path), "status": "inspection_failed", "error": str(exc)}
+                        results.append(result)
+                        print(json.dumps(result, ensure_ascii=False), flush=True)
     report_dir = ROOT / "data" / "reports"
     report_dir.mkdir(parents=True, exist_ok=True)
     report = {"generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

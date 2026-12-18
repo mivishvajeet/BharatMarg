@@ -8,8 +8,10 @@ export function MetroAtlasPage() {
   const [networks, setNetworks] = useState<any[]>([]);
   const [coverage, setCoverage] = useState<any | null>(null);
   const [expansion, setExpansion] = useState<any[]>([]);
+  const [stationEvidence, setStationEvidence] = useState<any[]>([]);
   const [rollingStock, setRollingStock] = useState<any[]>([]);
   const [manufacturingFacilities, setManufacturingFacilities] = useState<any[]>([]);
+  const [engineeringCentres, setEngineeringCentres] = useState<any[]>([]);
   const [technologyPartnerships, setTechnologyPartnerships] = useState<any[]>([]);
   const [tab, setTab] = useState<'explorer' | 'timeline' | 'route' | 'engineering'>('explorer');
 
@@ -27,8 +29,10 @@ export function MetroAtlasPage() {
     api.getMetroNetworks().then((r) => setNetworks(r.items)).catch(() => {});
     api.getMetroCoverage().then(setCoverage).catch(() => {});
     api.getMetroExpansion().then((r) => setExpansion(r.items)).catch(() => {});
+    api.getMetroStationEvidence().then((r) => setStationEvidence(r.items)).catch(() => {});
     api.getMetroRollingStock().then((r) => setRollingStock(r.items)).catch(() => {});
     api.getMetroManufacturingFacilities().then((r) => setManufacturingFacilities(r.items)).catch(() => {});
+    api.getMetroEngineeringCentres().then((r) => setEngineeringCentres(r.items)).catch(() => {});
     api.getMetroTechnologyPartnerships().then((r) => setTechnologyPartnerships(r.items)).catch(() => {});
   }, []);
 
@@ -343,6 +347,49 @@ export function MetroAtlasPage() {
           </section>
 
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">Official station sequence evidence</h2>
+                <p className="mt-1 text-xs text-slate-600">Station names transcribed from official project maps and operator pages. Coordinates have not been geocoded, so these are evidence records, not map pins.</p>
+              </div>
+              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">{stationEvidence.length} station labels</span>
+            </div>
+            <div className="mt-4 grid gap-4 lg:grid-cols-3">
+              {Array.from(new Map(stationEvidence.map((item) => [item.corridor_id, item])).values()).map((corridor) => {
+                const items = stationEvidence
+                  .filter((item) => item.corridor_id === corridor.corridor_id)
+                  .sort((a, b) => Number(a.station_order) - Number(b.station_order));
+                const sourceUrl = items[0]?.source_url;
+                const statusLabel = String(corridor.project_status || '').replace(/_/g, ' ');
+                return (
+                  <div key={corridor.corridor_id} className="rounded-lg border border-slate-200 border-l-4 border-l-amber-600 p-3">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-xs font-semibold text-slate-900">{corridor.city} · {corridor.corridor_name}</h3>
+                        <p className="mt-1 text-[10px] capitalize text-slate-500">{statusLabel}</p>
+                      </div>
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-600">{items.length} records</span>
+                    </div>
+                    <ol className="mt-3 grid gap-x-3 gap-y-1 sm:grid-cols-2">
+                      {items.map((item) => (
+                        <li key={item.record_id} className="flex items-start gap-2 text-[11px]">
+                          <span className="w-5 shrink-0 font-mono text-slate-400">{item.station_order}</span>
+                          <span className="text-slate-700">{item.station_name}</span>
+                          {item.station_role !== 'Metro station' && <span className="ml-auto text-[9px] font-medium text-amber-800">{item.station_role}</span>}
+                        </li>
+                      ))}
+                    </ol>
+                    {corridor.verification_notes && (
+                      <p className="mt-3 text-[10px] leading-4 text-amber-800">{corridor.verification_notes}</p>
+                    )}
+                    {sourceUrl && <a href={sourceUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[10px] text-amber-800 hover:underline">Open primary source ↗</a>}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
             <h2 className="text-sm font-bold text-slate-900">Who builds India's metro trains?</h2>
             <p className="mt-1 text-xs text-slate-600">Supplier, OEM country and physical assembly location are separate fields. Unknown locations are deliberately not inferred.</p>
             <div className="mt-4 overflow-x-auto">
@@ -385,6 +432,20 @@ export function MetroAtlasPage() {
                     </div>
                     <div className="mt-1 text-[11px] text-slate-600">{item.manufacturer} · {item.city}, {item.state}</div>
                     <div className="mt-1 text-[10px] text-slate-500">{item.capability}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <h2 className="text-sm font-bold text-slate-900">Engineering & design centres</h2>
+              <p className="mt-1 text-[10px] text-slate-500">Design capability is shown separately from physical train manufacturing.</p>
+              <div className="mt-3 space-y-3">
+                {engineeringCentres.map((item) => (
+                  <div key={item.centre_id} className="border-b border-slate-100 pb-3 last:border-0">
+                    <div className="text-xs font-semibold text-slate-900">{item.centre_name}</div>
+                    <div className="mt-1 text-[11px] text-slate-600">{item.company} · {item.city}, {item.state}</div>
+                    <div className="mt-1 text-[10px] text-slate-500">{item.functions}</div>
+                    {item.source_url && <a href={item.source_url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[10px] text-amber-800 hover:underline">Evidence ↗</a>}
                   </div>
                 ))}
               </div>

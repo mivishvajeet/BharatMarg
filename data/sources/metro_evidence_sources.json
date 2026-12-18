@@ -10,7 +10,11 @@
       "source_type": "official_alignment_portal",
       "landing_page": "https://delhimetrorail.com/pages/en/phase-iv",
       "download_url": null,
-      "expected_formats": ["kml", "kmz", "pdf"],
+      "expected_formats": [
+        "kml",
+        "kmz",
+        "pdf"
+      ],
       "acquisition_mode": "manual_page",
       "evidence_grade": "A",
       "geometry_status": "not_acquired",
@@ -24,7 +28,12 @@
       "source_type": "official_alignment_portal",
       "landing_page": "https://www.mmrda.maharashtra.gov.in/en/division/metro-piu/overview",
       "download_url": null,
-      "expected_formats": ["kml", "kmz", "pdf", "xlsx"],
+      "expected_formats": [
+        "kml",
+        "kmz",
+        "pdf",
+        "xlsx"
+      ],
       "acquisition_mode": "manual_page",
       "evidence_grade": "A",
       "geometry_status": "not_acquired",
@@ -38,7 +47,9 @@
       "source_type": "official_dpr",
       "landing_page": "https://www.data.opencity.in/dataset/bengaluru-metro-phase-3-documents",
       "download_url": "https://phase3laq.bmrc.co.in/DPR%20for%20Phase-3%20-%20Executive%20Summary%20-%20Phase%203.pdf",
-      "expected_formats": ["pdf"],
+      "expected_formats": [
+        "pdf"
+      ],
       "acquisition_mode": "direct_download",
       "evidence_grade": "A",
       "geometry_status": "documented_not_digitised",
@@ -52,7 +63,9 @@
       "source_type": "official_dpr",
       "landing_page": "https://chennaimetrorail.org/",
       "download_url": "https://chennaimetrorail.org/wp-content/uploads/2025/07/Project-DPR-for-Chennai-Metro-Rail-Phase-II.pdf",
-      "expected_formats": ["pdf"],
+      "expected_formats": [
+        "pdf"
+      ],
       "acquisition_mode": "direct_download",
       "evidence_grade": "A",
       "geometry_status": "documented_not_digitised",
@@ -66,7 +79,10 @@
       "source_type": "official_document_portal",
       "landing_page": "https://www.gujaratmetrorail.com/reports/",
       "download_url": null,
-      "expected_formats": ["pdf", "xlsx"],
+      "expected_formats": [
+        "pdf",
+        "xlsx"
+      ],
       "acquisition_mode": "manual_page",
       "evidence_grade": "A",
       "geometry_status": "not_acquired",
@@ -80,7 +96,10 @@
       "source_type": "official_dpr_portal",
       "landing_page": "https://www.gmrl.org.in/Dpr.aspx",
       "download_url": null,
-      "expected_formats": ["pdf", "xlsx"],
+      "expected_formats": [
+        "pdf",
+        "xlsx"
+      ],
       "acquisition_mode": "manual_page",
       "evidence_grade": "A",
       "geometry_status": "not_acquired",
@@ -94,7 +113,9 @@
       "source_type": "official_dpr",
       "landing_page": "https://thanemetrorail.com/",
       "download_url": "https://thanemetrorail.com/File/StaticPdf/Thane%20Integral%20Ring%20Metro%20DPR%2012200.01.pdf",
-      "expected_formats": ["pdf"],
+      "expected_formats": [
+        "pdf"
+      ],
       "acquisition_mode": "direct_download",
       "evidence_grade": "A",
       "geometry_status": "documented_not_digitised",
@@ -108,11 +129,627 @@
       "source_type": "official_dpr_portal",
       "landing_page": "https://mmrda.maharashtra.gov.in/en/divisions/transport-communications/metro-dprs",
       "download_url": null,
-      "expected_formats": ["pdf", "xlsx", "kml", "kmz"],
+      "expected_formats": [
+        "pdf",
+        "xlsx",
+        "kml",
+        "kmz"
+      ],
       "acquisition_mode": "manual_page",
       "evidence_grade": "A",
       "geometry_status": "not_acquired",
       "notes": "Use line-specific DPRs and compare with the MMRDA alignment file revision."
+    },
+    {
+      "id": "mohua_rs_usq58_jul2026",
+      "publisher": "Ministry of Housing and Urban Affairs / Rajya Sabha",
+      "title": "Unstarred Question 58 — metro project progress and assistance, 20 July 2026",
+      "city": "National",
+      "source_type": "parliamentary_answer",
+      "landing_page": "https://sansad.in/",
+      "download_url": "https://www.sansad.in/getFile/annex/271/AU58_udcVs1.pdf?source=pqars",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Extract all annexures with page references. The headline operational km includes RRTS and must not be used as metro-only length."
+    },
+    {
+      "id": "mohua_rs_usq68_jul2026",
+      "publisher": "Ministry of Housing and Urban Affairs / Rajya Sabha",
+      "title": "Unstarred Question 68 — metro project progress and approvals, 20 July 2026",
+      "city": "National",
+      "source_type": "parliamentary_answer",
+      "landing_page": "https://sansad.in/",
+      "download_url": "https://www.sansad.in/getFile/annex/271/AU68_EWIkT1.pdf?source=pqars",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Extract project-wise progress, sanctioned projects and central assistance tables. Do not treat progress rows as operational lines."
+    },
+    {
+      "id": "mohua_ls_usq1054_feb2026",
+      "publisher": "Ministry of Housing and Urban Affairs / Lok Sabha",
+      "title": "Unstarred Question 1054 — city network, ridership, revenue and funding, 5 February 2026",
+      "city": "National",
+      "source_type": "parliamentary_answer",
+      "landing_page": "https://sansad.in/",
+      "download_url": "https://sansad.in/getFile/lsapps/loksabhaquestions/annex/187/AU1054_J10HGm.pdf?source=lsapps",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Normalize tables carefully; combined NCR values must not be assigned to individual cities."
+    },
+    {
+      "id": "pib_metro_backgrounder_jun2025",
+      "publisher": "Press Information Bureau",
+      "title": "Metro Rail in India backgrounder, June 2025",
+      "city": "National",
+      "source_type": "government_backgrounder",
+      "landing_page": "https://pib.gov.in/",
+      "download_url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/jun/doc2025620574001.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Historical national backgrounder. Preserve June 2025 snapshot date."
+    },
+    {
+      "id": "cmrl_annual_report_2024_25",
+      "publisher": "Chennai Metro Rail Limited",
+      "title": "18th Annual Report 2024–25",
+      "city": "Chennai",
+      "source_type": "operator_annual_report",
+      "landing_page": "https://chennaimetrorail.org/",
+      "download_url": "https://chennaimetrorail.org/wp-content/uploads/2026/01/CMRL-18th-Annual-Report-2024-25-English.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Map on page 281 is a topology/station-name cross-check, not precise GIS geometry. Extract annual operations and financial tables."
+    },
+    {
+      "id": "gmrc_surat_dpr_2020",
+      "publisher": "Gujarat Metro Rail Corporation",
+      "title": "Surat Metro Detailed Project Report 2020",
+      "city": "Surat",
+      "source_type": "official_dpr",
+      "landing_page": "https://www.gujaratmetrorail.com/reports/",
+      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/DPR/Surat-DPR-2020_opt.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Extract corridor station lists, chainage, alignment maps and interchange data; planned alignment, not as-built geometry."
+    },
+    {
+      "id": "mahametro_annual_report_2024_25",
+      "publisher": "Maha Metro",
+      "title": "Annual Report 2024–25",
+      "city": "Pune; Nagpur; Navi Mumbai",
+      "source_type": "operator_annual_report",
+      "landing_page": "https://www.punemetrorail.org/",
+      "download_url": "https://www.punemetrorail.org/download/MAHA%20METRO_ANNUAL%20REPORT%202024%2025_ENG.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Disaggregate combined operational and under-construction totals by project before use."
+    },
+    {
+      "id": "pune_esia_esmp",
+      "publisher": "Maha Metro",
+      "title": "Pune Metro Environmental and Social Impact Assessment / Management Plan",
+      "city": "Pune",
+      "source_type": "official_project_report",
+      "landing_page": "https://www.punemetrorail.org/",
+      "download_url": "https://punemetrorail.org/download/PuneMetro_ESIA_ESMP.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Extract corridor lengths, station counts, elevated/underground split and interchange; dated project snapshot."
+    },
+    {
+      "id": "gmrc_ahmedabad_phase2a_sanction_2026",
+      "publisher": "Government of India / MoHUA via GMRC",
+      "title": "Ahmedabad Metro Phase 2A sanction letter — Koteshwar Road to Airport, 7 July 2026",
+      "city": "Ahmedabad",
+      "source_type": "government_sanction_letter",
+      "landing_page": "https://www.gujaratmetrorail.com/reports/",
+      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/2026/07/Ahmedabad-Phase-2A-Koteshwar-Road-to-Airport-Sanction-letter-dated-07.07.2026.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Official MoHUA sanction letter linked from GMRC Reports page. Confirms 6.032 km, 5 stations and 5.11 km elevated plus 0.922 km underground."
+    },
+    {
+      "id": "gmrc_ahmedabad_phase2b_sanction_2026",
+      "publisher": "Government of India / MoHUA via GMRC",
+      "title": "Ahmedabad Metro Phase 2B GIFT City extension sanction letter, 17 March 2026",
+      "city": "Ahmedabad; Gandhinagar",
+      "source_type": "government_sanction_letter",
+      "landing_page": "https://www.gujaratmetrorail.com/reports/",
+      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/2026/07/Ahmedabad-Phase-2B-GIFT-City-excluding-to-ShahpurSanction-letter-dated-17.03.2026.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Official sanction letter listed on GMRC Reports page. Verify actual PDF content and route station table before mapping."
+    },
+    {
+      "id": "gmrc_surat_hsr_extension_sanction_2026",
+      "publisher": "Government of India / MoHUA via GMRC",
+      "title": "Surat Metro Phase I extension from Saroli to HSR station sanction letter, 14 September 2026",
+      "city": "Surat",
+      "source_type": "government_sanction_letter",
+      "landing_page": "https://www.gujaratmetrorail.com/reports/",
+      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surat-Metro-Rail-Project-Extension-of-Phase-I-to-HSR-station-letter-14.09.2026.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Official approval: 4.4 km elevated corridor, 3 stations, Saroli to HSR station, completion cost ₹1,094.96 crore."
+    },
+    {
+      "id": "gmrc_ahmedabad_phase2_route_map",
+      "publisher": "Gujarat Metro Rail Corporation",
+      "title": "Ahmedabad Metro Phase II alignment map PDF",
+      "city": "Ahmedabad; Gandhinagar",
+      "source_type": "official_alignment_map",
+      "landing_page": "https://www.gujaratmetrorail.com/reports/",
+      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Phase-II-Map-Final.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "One-page official map contains named stations, two corridor lengths and station counts; map image needs georeferencing before GIS use."
+    },
+    {
+      "id": "gmrc_surat_alignment_map",
+      "publisher": "Gujarat Metro Rail Corporation",
+      "title": "Surat Metro Phase I alignment map PDF",
+      "city": "Surat",
+      "source_type": "official_alignment_map",
+      "landing_page": "https://www.gujaratmetrorail.com/reports/",
+      "download_url": "https://www.gujaratmetrorail.com/wp-content/uploads/Reports/Surt-Map-New.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Official alignment map. Verify spelling/route revision and georeference before publishing geometry."
+    },
+    {
+      "id": "alstom_delhi_phase4_trainsets",
+      "publisher": "Alstom",
+      "title": "Delhi Metro Phase IV trainset handover and Sri City manufacturing",
+      "city": "Delhi",
+      "source_type": "rolling_stock_contract_and_delivery",
+      "landing_page": "https://www.alstom.com/press-releases-news/2024/9/alstom-successfully-hands-over-first-trainset-delhi-metro-rail-corporation",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "52 six-car trainsets; first handover from Sri City, Andhra Pradesh."
+    },
+    {
+      "id": "alstom_mumbai_line3_rolling_stock",
+      "publisher": "Alstom",
+      "title": "Mumbai Metro Line 3 rolling stock manufacturing",
+      "city": "Mumbai",
+      "source_type": "rolling_stock_contract",
+      "landing_page": "https://www.alstom.com/press-releases-news/2019/12/alstom-commences-manufacturing-rolling-stock-mumbai-metro-line-3-aqua",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "31 eight-car trainsets manufactured at Sri City."
+    },
+    {
+      "id": "alstom_lucknow_rolling_stock",
+      "publisher": "Alstom",
+      "title": "Lucknow Metro first trainset and manufacturing",
+      "city": "Lucknow",
+      "source_type": "rolling_stock_contract_and_delivery",
+      "landing_page": "https://www.alstom.com/press-releases-news/2016/12/alstom-delivers-ahead-of-schedule-the-first-lucknow-metro-trainset",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "20 four-car trainsets; cars produced at Sri City and Coimbatore."
+    },
+    {
+      "id": "alstom_chennai_phase2_corridor4_delivery_2026",
+      "publisher": "Alstom",
+      "title": "Chennai Metro Phase II Corridor 4 — 36 trainsets manufacturing completion",
+      "city": "Chennai",
+      "source_type": "rolling_stock_delivery",
+      "landing_page": "https://www.alstom.com/press-releases-news/2026/10/alstom-powers-chennai-metro-phase-ii-its-driverless-metropolis-trainsets",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "36 trainsets; designed in Bengaluru and manufactured at Sri City. Distinguish this contract from the separate 32-trainset 2025 contract."
+    },
+    {
+      "id": "dmrc_annual_report_2003_04_technology_transfer",
+      "publisher": "Delhi Metro Rail Corporation",
+      "title": "Annual Report 2003–04 — rolling stock technology transfer and BEML manufacture",
+      "city": "Delhi; Bengaluru",
+      "source_type": "operator_annual_report",
+      "landing_page": "https://delhimetrorail.com/",
+      "download_url": "https://delhimetrorail.com/OtherDocuments/annualReports/2003-4.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "DMRC states metro coaches were being manufactured at BEML Bengaluru through technology transfer from Mitsubishi Corporation, Rotem and Mitsubishi Electric; earlier coaches were manufactured offshore."
+    },
+    {
+      "id": "dmrc_major_contractors_rolling_stock",
+      "publisher": "Delhi Metro Rail Corporation",
+      "title": "DMRC major contractors — rolling stock Phase I",
+      "city": "Delhi",
+      "source_type": "official_operator_page",
+      "landing_page": "https://kiosk.delhimetrorail.com/pages/en/dmrcs-major-contractors",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Lists RS1 consortium: Mitsubishi Corporation (Japan), KOROS (Korea) and Mitsubishi Electric (Japan)."
+    },
+    {
+      "id": "delhi_metro_phase1_indigenisation_pti_2003",
+      "publisher": "The Economic Times / PTI",
+      "title": "Delhi Metro trains to be manufactured in India",
+      "city": "Delhi; Bengaluru",
+      "source_type": "press_reporting",
+      "landing_page": "https://economictimes.indiatimes.com/delhi-metro-trains-to-be-manufactured-in-india/articleshow/97809.cms",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Reports 60 of 240 Phase I coaches imported from Korea and 180 progressively manufactured by BEML in India under Japanese-Korean technology transfer."
+    },
+    {
+      "id": "mumbai_metro1_csr_nanjing_2008",
+      "publisher": "The Economic Times / PTI",
+      "title": "Chinese trains for first route of Mumbai Metro",
+      "city": "Mumbai",
+      "source_type": "press_reporting",
+      "landing_page": "https://economictimes.indiatimes.com/industry/transportation/railways/chinese-trains-for-first-route-of-mumbai-metro/articleshow/3119601.cms",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "B",
+      "geometry_status": "not_applicable",
+      "notes": "Reports CSR Nanjing Puzhen as supplier of 16 four-car trains for Versova–Andheri–Ghatkopar."
+    },
+    {
+      "id": "hyderabad_metro_rotem_factory_2014",
+      "publisher": "L&T Metro Rail Hyderabad",
+      "title": "Hyderabad Metro rolling stock — Hyundai Rotem Changwon factory",
+      "city": "Hyderabad; Changwon",
+      "source_type": "operator_press_release",
+      "landing_page": "https://ltmetro.com/",
+      "download_url": "https://ltmetro.in/media/27728/press_release_21st_may_2014_.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Operator release documents first train rollout at Hyundai Rotem's Changwon factory and shipment to India; operator fleet page confirms 57 trains / 171 cars."
+    },
+    {
+      "id": "mitsubishi_bidadi_factory_2015",
+      "publisher": "Mitsubishi Electric India",
+      "title": "Transportation systems factory opened at Bidadi",
+      "city": "Bengaluru",
+      "source_type": "manufacturer_press_release",
+      "landing_page": "https://www.mitsubishielectric.in/index.php/news/mitsubishi-electric-opens-transportation-systems-factory-for-rolling-stock-equipment-in-india",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Bidadi factory assembles propulsion equipment including traction inverters and motors; do not label it a complete train assembly factory."
+    },
+    {
+      "id": "mmrda_phase2_3_corridor_status_2023",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Status of Mumbai Metro Phase II and III Corridors",
+      "city": "Mumbai Metropolitan Region",
+      "source_type": "official_project_status_report",
+      "landing_page": "https://mmrda.maharashtra.gov.in/en/divisions/transport-communications/metro-dprs",
+      "download_url": "https://mmrda.maharashtra.gov.in/sites/default/files/2023-06/Status%20of%20Metro%20Phase%20II%20%26%20III%20Corridors_0.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Historical status report; use only with its 2023 date and reconcile against later project pages and government approvals."
+    },
+    {
+      "id": "mmrda_line2b_eia_2018",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Environmental Impact Assessment for Mumbai Metro Line 2B",
+      "city": "Mumbai",
+      "source_type": "official_eia",
+      "landing_page": "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-2b/overview",
+      "download_url": "https://mmrda.maharashtra.gov.in/sites/default/files/2022-07/1.1.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "EIA text records the alignment and 22 elevated stations in the 2018 design; compare against the later MMRDA project page and revised alignment."
+    },
+    {
+      "id": "mmrda_line4a_dpr_2017",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "DPR for Extension of Mumbai Metro Line 4 from Kasarvadavali to Gaimukh",
+      "city": "Mumbai Metropolitan Region",
+      "source_type": "official_dpr",
+      "landing_page": "https://mmrda.maharashtra.gov.in/en/divisions/transport-communications/metro-dprs",
+      "download_url": "https://mmrda.maharashtra.gov.in/sites/default/files/2021-10/Metro%20Line%204A.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "DPR document dated October 2017; corridor design may have changed. Not a current construction alignment."
+    },
+    {
+      "id": "mmrda_line2b_station_list",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Mumbai Metro Line 2B official project overview and station list",
+      "city": "Mumbai",
+      "source_type": "official_project_page",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/projects/transport/metro-line-2b/overview",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_geocoded",
+      "notes": "Official page lists 20 stations, while another feature field says 19; preserve the discrepancy and verify station naming/revision."
+    },
+    {
+      "id": "mmrda_line4_station_list",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Mumbai Metro Line 4 official project overview and station list",
+      "city": "Mumbai",
+      "source_type": "official_project_page",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_geocoded",
+      "notes": "Official project overview gives 32.32 km and 30 stations; use current page rather than older DPR values."
+    },
+    {
+      "id": "mmrda_metro_piu_alignment_portal",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Metro PIU Google Earth alignment files for 11 metro corridors",
+      "city": "Mumbai Metropolitan Region",
+      "source_type": "official_alignment_portal",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/division/metro-piu/overview",
+      "download_url": null,
+      "expected_formats": [
+        "kmz",
+        "kml"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "official_alignment_attachment_urls_pending",
+      "notes": "MMRDA states alignments are available in Google Earth and lists 11 corridor attachments (218.74 KB each). Capture exact attachment URLs from the official page; do not guess them."
+    },
+    {
+      "id": "mmrda_master_plan_corridors_2026",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Revised Mumbai Metro Master Plan corridor list",
+      "city": "Mumbai Metropolitan Region",
+      "source_type": "official_master_plan",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/division/metro-piu/other-information",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Lists Line 8, 10, 11, 12, 13 and 14 proposal lengths; master-plan proposal is not equivalent to project sanction or construction approval."
+    },
+    {
+      "id": "mmrda_line4a_overview_2026",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Metro Line 4A — Kasarvadavali to Gaimukh overview and progress",
+      "city": "Thane",
+      "source_type": "official_project_page",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4-A/metro-line-4",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "2.668 km, 2 stations; MMRDA reports listed construction activities 100% complete as of 31-Aug-2026 and a trial run/technical inspection milestone, but no passenger-operation confirmation."
+    },
+    {
+      "id": "mmrda_line5_overview_2026",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Metro Line 5 — Thane, Bhiwandi and Kalyan overview",
+      "city": "Thane; Bhiwandi; Kalyan",
+      "source_type": "official_project_page",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/projects/transport/metro-line-5/overview",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Current overview page states 24.90 km and 15 stations; phase-wise May 2026 press release gives 22.38 km for original phases plus 11.83 km extension. Revision conflict must be retained."
+    },
+    {
+      "id": "mmrda_line5a_extension_release_2026",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Extended Metro Line 5 to Ulhasnagar — phase-wise corridor and stations, 28 May 2026",
+      "city": "Thane; Bhiwandi; Kalyan; Ulhasnagar",
+      "source_type": "official_project_release",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/division/metro-piu/overview",
+      "download_url": "https://www.mmrda.maharashtra.gov.in/sites/default/files/2026-05/extended_metro_line_5_to_strengthen_connectivity_across_thane_bhiwandi_kalyan_and_ulhasnagar.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Phase 1 11.9 km/6 stations; Phase 2 10.48 km/6 stations; Phase 5A 11.83 km/7 stations. Release says expanded corridor 34.21 km, while live project page gives a different base length."
+    },
+    {
+      "id": "mmrda_line6_overview_2026",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Metro Line 6 — Swami Samarth Nagar to Vikhroli overview and progress",
+      "city": "Mumbai",
+      "source_type": "official_project_page",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/projects/transport/metro-line-6/overview",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "15.31 km, 13 stations; station works reported 87.35% complete and U-girder works 93.40% as of 31-Aug-2026."
+    },
+    {
+      "id": "mmrda_line6_alignment_minutes_2019",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Approved Metro Line 6 alignment and station chainages in public consultation minutes",
+      "city": "Mumbai",
+      "source_type": "official_alignment_minutes",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/division/metro-piu/overview",
+      "download_url": "https://www.mmrda.maharashtra.gov.in/sites/default/files/2021-09/Mom-for%20upload.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Includes Line 6 approved alignment map and station chainages; older design snapshot, compare with current operator page before GIS publication."
+    },
+    {
+      "id": "mmrda_line12_overview_2026",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Metro Line 12 — Kalyan to Taloja overview and progress",
+      "city": "Kalyan; Dombivli; Taloja",
+      "source_type": "official_project_page",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/projects/transport/metro-line-12/overview",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Live overview states 23.57 km and 19 stations; 31-Aug-2026 progress snapshot shows civil works in progress."
+    },
+    {
+      "id": "mmrda_line12_tender_2026",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Metro Line 12 Kalyan–Taloja and Metro Line 10 Gaimukh–Shivaji Chowk tender project details",
+      "city": "Mumbai Metropolitan Region",
+      "source_type": "official_tender_document",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/division/metro-piu/overview",
+      "download_url": "https://www.mmrda.maharashtra.gov.in/sites/default/files/2026-03/tender_document.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Line 12 tender describes 20.756 km plus 0.5 km depot connection and 17 stations, differing from live overview (23.57 km/19 stations). Line 10 tender details 9.718 km and five stations."
+    },
+    {
+      "id": "mmrda_line4a_alignment_drawing_2023",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Metro Line 4A EIA and approved alignment drawing",
+      "city": "Thane",
+      "source_type": "official_eia_alignment",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4-A/metro-line-4",
+      "download_url": "https://www.mmrda.maharashtra.gov.in/sites/default/files/2023-05/4a.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Contains Line 4A alignment figure and station/chainage labels; historical design revision."
     }
-  ]
+  ],
+  "last_reviewed_utc": "2026-12-18",
+  "acquisition_batch_requested": "priority"
 }

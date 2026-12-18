@@ -1,0 +1,117 @@
+name: Metro evidence acquisition
+
+on:
+  # Acquisition is intentionally manifest-triggered only. Code pushes should not
+  # cancel and restart large document downloads while the implementation is evolving.
+  push:
+    branches: [feat/metro-source-ingestion-phase2]
+    paths:
+      - "data/sources/metro_evidence_sources.json"
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: "Document acquisition batch"
+        required: false
+        default: priority
+        type: choice
+        options:
+          - priority
+          - city_dprs
+          - all
+
+permissions:
+  contents: write
+
+concurrency:
+  group: metro-evidence-acquisition-priority-v2
+  cancel-in-progress: true
+
+jobs:
+  acquire-and-index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF text and OCR dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr
+          python -m pip install --upgrade pip
+          python -m pip install pdfplumber pytesseract
+      - name: Download selected source batch and inspect staged files
+        env:
+          ACQUISITION_BATCH: ${{ github.event.inputs.batch || 'priority' }}
+        run: |
+          cd backend
+          case "$ACQUISITION_BATCH" in
+            priority)
+              SOURCE_ARGS=(
+                --only mohua_rs_usq58_jul2026
+                --only mohua_rs_usq68_jul2026
+                --only mohua_ls_usq1054_feb2026
+                --only pib_metro_backgrounder_jun2025
+                --only cmrl_annual_report_2024_25
+                --only gmrc_ahmedabad_phase2a_sanction_2026
+                --only gmrc_ahmedabad_phase2b_sanction_2026
+                --only gmrc_surat_hsr_extension_sanction_2026
+                --only gmrc_ahmedabad_phase2_route_map
+                --only gmrc_surat_alignment_map
+                --only mahametro_annual_report_2024_25
+                --only pune_esia_esmp
+              )
+              ;;
+            city_dprs)
+              SOURCE_ARGS=(
+                --only bmrc_phase3_dpr
+                --only cmrl_phase2_dpr
+                --only thane_integral_ring_dpr
+                --only gmrc_surat_dpr_2020
+                --only mmrda_phase2_3_corridor_status_2023
+                --only mmrda_line2b_eia_2018
+                --only mmrda_line4a_dpr_2017
+                --only mmrda_line5a_extension_release_2026
+                --only mmrda_line6_alignment_minutes_2019
+                --only mmrda_line12_tender_2026
+                --only mmrda_line4a_alignment_drawing_2023
+                --only mmrda_line4_alignment_drawing_2023
+              )
+              ;;
+            all)
+              SOURCE_ARGS=()
+              ;;
+            *)
+              echo "Unknown acquisition batch: $ACQUISITION_BATCH"
+              exit 2
+              ;;
+          esac
+          python -m app.etl.metro_evidence_acquisition --download "${SOURCE_ARGS[@]}"
+          python -m app.etl.metro_evidence_acquisition --inspect "${SOURCE_ARGS[@]}"
+          python -m app.etl.metro_document_findings --ocr "${SOURCE_ARGS[@]}"
+      - name: Upload source PDFs and full extraction outputs as review artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: metro-evidence-source-documents
+          path: |
+            data/staging/metro_evidence/
+            data/reports/metro_evidence_acquisition_report.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Commit concise page-level evidence index
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Rebase the generated evidence index onto the latest branch head.
+          # Other UI/docs commits may land while the PDFs are being downloaded.
+          git fetch origin "$GITHUB_REF_NAME"
+          git checkout -B "$GITHUB_REF_NAME" "origin/$GITHUB_REF_NAME"
+          git add data/reports/metro_document_findings.csv data/reports/metro_document_findings_status.json
+          if ! git diff --cached --quiet; then
+            git commit -m "data(metro): add page-indexed evidence from primary documents"
+            git push origin "$GITHUB_REF_NAME"
+          fi
