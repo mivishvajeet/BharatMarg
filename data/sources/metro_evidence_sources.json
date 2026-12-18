@@ -347,6 +347,70 @@
       "evidence_grade": "A",
       "geometry_status": "documented_not_digitised",
       "notes": "Official alignment map. Verify spelling/route revision and georeference before publishing geometry."
+    },
+    {
+      "id": "alstom_delhi_phase4_trainsets",
+      "publisher": "Alstom",
+      "title": "Delhi Metro Phase IV trainset handover and Sri City manufacturing",
+      "city": "Delhi",
+      "source_type": "rolling_stock_contract_and_delivery",
+      "landing_page": "https://www.alstom.com/press-releases-news/2024/9/alstom-successfully-hands-over-first-trainset-delhi-metro-rail-corporation",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "52 six-car trainsets; first handover from Sri City, Andhra Pradesh."
+    },
+    {
+      "id": "alstom_mumbai_line3_rolling_stock",
+      "publisher": "Alstom",
+      "title": "Mumbai Metro Line 3 rolling stock manufacturing",
+      "city": "Mumbai",
+      "source_type": "rolling_stock_contract",
+      "landing_page": "https://www.alstom.com/press-releases-news/2019/12/alstom-commences-manufacturing-rolling-stock-mumbai-metro-line-3-aqua",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "31 eight-car trainsets manufactured at Sri City."
+    },
+    {
+      "id": "alstom_lucknow_rolling_stock",
+      "publisher": "Alstom",
+      "title": "Lucknow Metro first trainset and manufacturing",
+      "city": "Lucknow",
+      "source_type": "rolling_stock_contract_and_delivery",
+      "landing_page": "https://www.alstom.com/press-releases-news/2016/12/alstom-delivers-ahead-of-schedule-the-first-lucknow-metro-trainset",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "20 four-car trainsets; cars produced at Sri City and Coimbatore."
+    },
+    {
+      "id": "alstom_chennai_phase2_corridor4_delivery_2026",
+      "publisher": "Alstom",
+      "title": "Chennai Metro Phase II Corridor 4 — 36 trainsets manufacturing completion",
+      "city": "Chennai",
+      "source_type": "rolling_stock_delivery",
+      "landing_page": "https://www.alstom.com/press-releases-news/2026/10/alstom-powers-chennai-metro-phase-ii-its-driverless-metropolis-trainsets",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "36 trainsets; designed in Bengaluru and manufactured at Sri City. Distinguish this contract from the separate 32-trainset 2025 contract."
     }
   ]
 }
