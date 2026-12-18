@@ -1,0 +1,19 @@
+feed_id,city_or_region,state,upstream_routes,upstream_stops,upstream_trips,upstream_shapes,feed_type,download_url,notes
+patna-india-metro,Patna,Bihar,1,4,6,2,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/bihar/patna/metro.zip,Very partial coverage; verify operator status and full alignment
+delhi-india-metro,Delhi NCR,Delhi NCR,17,348,2772,34,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/delhi/metro-india-metro.zip,Includes DMRC Noida Rapid Metro Gurugram and Namo Bharat; separate RRTS mode
+ahmedabad-india-metro,Ahmedabad-Gandhinagar,Gujarat,4,59,1316,8,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/gujarat/ahmedabad/metro.zip,Verify Gandhinagar coverage and branches against GMRC
+bengaluru-india-metro,Bengaluru,Karnataka,4,94,1966,8,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/karnataka/bengaluru/metro.zip,Check new operational sections against BMRCL notices
+kochi-india-metro,Kochi,Kerala,1,25,728,2,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/kerala/kochi/metro.zip,Compare with official KMRL open data
+bhopal-india-metro,Bhopal,Madhya Pradesh,1,8,124,2,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/madhya-pradesh/bhopal/metro.zip,Only initial corridor coverage; verify current opening status
+indore-india-metro,Indore,Madhya Pradesh,1,16,292,2,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/madhya-pradesh/indore/metro.zip,Verify current operational extent
+mumbai-india-metro,Mumbai-Navi Mumbai,Maharashtra,7,110,1367,14,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/maharashtra/mumbai/metro.zip,Includes Lines 1 2A 2B 3 7 and Navi Mumbai; verify all branches
+nagpur-india-metro,Nagpur,Maharashtra,2,39,1044,4,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/maharashtra/nagpur/metro.zip,Compare with Maha Metro Phase II project updates
+pune-india-metro,Pune,Maharashtra,3,47,1602,6,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/maharashtra/pune/metro.zip,Includes PMRDA Line 3; distinguish operational and construction
+jaipur-india-metro,Jaipur,Rajasthan,1,11,600,2,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/rajasthan/jaipur/metro.zip,Single corridor baseline
+chennai-india-metro,Chennai,Tamil Nadu,4,327,1267,39,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/tamil-nadu/chennai/metro-india-metro.zip,Feed explicitly includes MRTS; filter route modes before metro import
+hyderabad-india-metro,Hyderabad,Telangana,3,63,2758,6,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/telangana/hyderabad/metro.zip,Compare with official HMRL GTFS
+agra-india-metro,Agra,Uttar Pradesh,1,6,22,2,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/uttar-pradesh/agra/metro.zip,Very partial feed; compare against UPMRC
+kanpur-india-metro,Kanpur,Uttar Pradesh,1,14,26,2,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/uttar-pradesh/kanpur/metro.zip,Very partial feed; compare against UPMRC
+lucknow-india-metro,Lucknow,Uttar Pradesh,1,21,22,2,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/uttar-pradesh/lucknow/metro.zip,Very partial feed; compare against UPMRC
+meerut-india-metro,Meerut,Uttar Pradesh,1,12,30,2,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/uttar-pradesh/meerut/metro.zip,Separate Meerut Metro from Namo Bharat RRTS
+kolkata-india-metro,Kolkata,West Bengal,5,59,1669,10,community GTFS,https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/west-bengal/kolkata/metro-india-metro.zip,Verify current line and station coverage with Metro Railway/KMRCL
