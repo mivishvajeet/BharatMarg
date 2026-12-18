@@ -69,7 +69,7 @@ def test_official_station_evidence_preserves_map_count_discrepancy():
     response = client.get("/api/v1/metro/station-evidence")
     assert response.status_code == 200
     payload = response.json()
-    assert payload["count"] == 111
+    assert payload["count"] == 126
     red = [item for item in payload["items"] if item["corridor_id"] == "AHM-P2-MOTERA-MAHATMA"]
     green = [item for item in payload["items"] if item["corridor_id"] == "AHM-P2-GNLU-GIFT"]
     assert len(red) == 19
@@ -88,5 +88,8 @@ def test_official_station_evidence_preserves_map_count_discrepancy():
     line5a = [item for item in payload["items"] if item["corridor_id"] == "MMR-L5A-DURGADI-ULHASNAGAR"]
     line6 = [item for item in payload["items"] if item["corridor_id"] == "MMR-L6-SWAMI-VIKHROLI"]
     line10 = [item for item in payload["items"] if item["corridor_id"] == "MMR-L10-GAIMUKH-MIRA"]
-    assert [len(line4a), len(line5p1), len(line5p2), len(line5a), len(line6), len(line10)] == [2, 6, 6, 7, 13, 5]
+    line5_overview = [item for item in payload["items"] if item["corridor_id"] == "MMR-L5-OVERVIEW-2026"]
+    assert [len(line4a), len(line5p1), len(line5p2), len(line5a), len(line6), len(line10), len(line5_overview)] == [2, 6, 6, 7, 13, 5, 15]
+    assert line5_overview[0]["station_name"] == "Balkum Naka"
+    assert line5_overview[-1]["station_name"] == "Kalyan APMC"
     assert all(item["coordinate_status"] == "not_geocoded" for item in payload["items"])
