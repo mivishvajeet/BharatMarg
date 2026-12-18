@@ -33,7 +33,8 @@ def test_rolling_stock_tracks_verified_manufacturing_locations():
     assert payload["count"] >= 6
     hyderabad = next(item for item in payload["items"] if item["record_id"] == "HYD-P1-HR")
     assert hyderabad["manufacturer"] == "Hyundai Rotem"
-    assert hyderabad["manufacturing_location"] == "Changwon, Gyeongsangnam-do"\n    assert hyderabad["manufacturing_country"] == "South Korea"
+    assert hyderabad["manufacturing_location"] == "Changwon, Gyeongsangnam-do"
+    assert hyderabad["manufacturing_country"] == "South Korea"
     assert hyderabad["trainsets"] == 57
     assert hyderabad["coaches"] == 171
 
