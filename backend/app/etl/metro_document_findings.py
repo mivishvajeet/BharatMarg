@@ -36,8 +36,8 @@ def page_topic_score(text: str, terms: tuple[str, ...]) -> int:
 def relevant_snippet(text: str, topic: str, limit: int = 20) -> str:
     """Choose a short sentence containing a topic keyword; not a verified fact."""
     terms = TOPICS.get(topic, ())
-    normalized = re.sub(r"\\s+", " ", text).strip()
-    sentences = re.split(r"(?<=[.!?])\\s+|\\n+", normalized)
+    normalized = re.sub(r"\s+", " ", text).strip()
+    sentences = re.split(r"(?<=[.!?])\s+|\n+", normalized)
     candidates = [
         sentence.strip()
         for sentence in sentences
