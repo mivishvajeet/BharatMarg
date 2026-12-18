@@ -142,6 +142,16 @@ export const api = {
     ),
   getRailwayCorridors: () =>
     fetchJson<GeoJSON.FeatureCollection>('/api/v1/metro/railway-corridors'),
+  getMetroExpansion: () =>
+    fetchJson<{ count: number; geometry_ready_count: number; items: Array<Record<string, any>> }>('/api/v1/metro/expansion'),
+  getMetroExpansionGeometry: () =>
+    fetchJson<GeoJSON.FeatureCollection & { geometry_ready?: boolean; message?: string }>('/api/v1/metro/expansion/geometry'),
+  getMetroRollingStock: () =>
+    fetchJson<{ count: number; items: Array<Record<string, any>> }>('/api/v1/metro/rolling-stock'),
+  getMetroManufacturingFacilities: () =>
+    fetchJson<{ count: number; items: Array<Record<string, any>> }>('/api/v1/metro/manufacturing-facilities'),
+  getMetroTechnologyPartnerships: () =>
+    fetchJson<{ count: number; items: Array<Record<string, any>> }>('/api/v1/metro/technology-partnerships'),
   getMetroCoverage: () =>
     fetchJson<{
       official_national_benchmark: Record<string, unknown>;

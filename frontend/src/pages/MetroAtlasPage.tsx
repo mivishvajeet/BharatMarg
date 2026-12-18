@@ -7,7 +7,11 @@ import { formatIndianNumber } from '../lib/format';
 export function MetroAtlasPage() {
   const [networks, setNetworks] = useState<any[]>([]);
   const [coverage, setCoverage] = useState<any | null>(null);
-  const [tab, setTab] = useState<'explorer' | 'timeline' | 'route'>('explorer');
+  const [expansion, setExpansion] = useState<any[]>([]);
+  const [rollingStock, setRollingStock] = useState<any[]>([]);
+  const [manufacturingFacilities, setManufacturingFacilities] = useState<any[]>([]);
+  const [technologyPartnerships, setTechnologyPartnerships] = useState<any[]>([]);
+  const [tab, setTab] = useState<'explorer' | 'timeline' | 'route' | 'engineering'>('explorer');
 
   // Route explorer state
   const [fromQuery, setFromQuery] = useState('Rajiv Chowk');
@@ -22,6 +26,10 @@ export function MetroAtlasPage() {
   useEffect(() => {
     api.getMetroNetworks().then((r) => setNetworks(r.items)).catch(() => {});
     api.getMetroCoverage().then(setCoverage).catch(() => {});
+    api.getMetroExpansion().then((r) => setExpansion(r.items)).catch(() => {});
+    api.getMetroRollingStock().then((r) => setRollingStock(r.items)).catch(() => {});
+    api.getMetroManufacturingFacilities().then((r) => setManufacturingFacilities(r.items)).catch(() => {});
+    api.getMetroTechnologyPartnerships().then((r) => setTechnologyPartnerships(r.items)).catch(() => {});
   }, []);
 
   const searchStations = async (q: string, setter: (items: any[]) => void) => {
@@ -94,11 +102,12 @@ export function MetroAtlasPage() {
           { id: 'explorer', label: 'Network Explorer & Compare' },
           { id: 'route', label: 'Metro Route Explorer' },
           { id: 'timeline', label: 'Infrastructure Timeline' },
+          { id: 'engineering', label: 'Expansion & Engineering' },
         ].map((item) => (
           <button
             key={item.id}
             type="button"
-            onClick={() => setTab(item.id as 'explorer' | 'timeline' | 'route')}
+            onClick={() => setTab(item.id as 'explorer' | 'timeline' | 'route' | 'engineering')}
             className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
               tab === item.id ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
             }`}
@@ -276,6 +285,124 @@ export function MetroAtlasPage() {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+
+      {/* Tab 4: Evidence-backed expansion and rolling stock */}
+      {tab === 'engineering' && (
+        <div className="space-y-5">
+          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">Future corridors & project evidence</h2>
+                <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-600">
+                  Approved projects, DPR-stage proposals and reported studies are kept separate. These records are not drawn as tracks until their official alignment geometry is acquired and verified.
+                </p>
+              </div>
+              <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900">
+                {expansion.length} evidence records
+              </span>
+            </div>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-xs">
+                <thead className="border-b border-slate-200 text-slate-500">
+                  <tr>
+                    <th className="py-2 pr-3">City</th>
+                    <th className="py-2 pr-3">Corridor</th>
+                    <th className="py-2 pr-3">Length</th>
+                    <th className="py-2 pr-3">Status</th>
+                    <th className="py-2 pr-3">Geometry</th>
+                    <th className="py-2">Evidence</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {expansion.map((item) => (
+                    <tr key={item.project_id}>
+                      <td className="py-2.5 pr-3 font-semibold text-slate-900">{item.city}</td>
+                      <td className="py-2.5 pr-3">
+                        <div className="font-medium text-slate-900">{item.corridor_name}</div>
+                        <div className="mt-0.5 text-[10px] text-slate-500">{item.project_name}</div>
+                      </td>
+                      <td className="py-2.5 pr-3 font-mono">{item.length_km ? `${Number(item.length_km).toFixed(2)} km` : '—'}</td>
+                      <td className="py-2.5 pr-3">
+                        <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${item.status === 'approved' ? 'bg-emerald-50 text-emerald-800' : item.status === 'under_construction' ? 'bg-sky-50 text-sky-800' : 'bg-amber-50 text-amber-900'}`}>
+                          {String(item.status || 'unknown').replace(/_/g, ' ')}
+                        </span>
+                      </td>
+                      <td className="py-2.5 pr-3 text-slate-600">{String(item.geometry_status || 'not acquired').replace(/_/g, ' ')}</td>
+                      <td className="py-2.5">
+                        {item.source_url ? <a href={item.source_url} target="_blank" rel="noreferrer" className="text-amber-800 hover:underline">Open source ↗</a> : '—'}
+                        <div className="mt-0.5 text-[10px] text-slate-500">Grade {item.confidence || '—'} · {item.document_status || 'source pending'}</div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+            <h2 className="text-sm font-bold text-slate-900">Who builds India's metro trains?</h2>
+            <p className="mt-1 text-xs text-slate-600">Supplier, OEM country and physical assembly location are separate fields. Unknown locations are deliberately not inferred.</p>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[760px] text-left text-xs">
+                <thead className="border-b border-slate-200 text-slate-500">
+                  <tr>
+                    <th className="py-2 pr-3">City / line</th>
+                    <th className="py-2 pr-3">Manufacturer</th>
+                    <th className="py-2 pr-3">OEM country</th>
+                    <th className="py-2 pr-3">Trainsets / cars</th>
+                    <th className="py-2 pr-3">Manufacturing location</th>
+                    <th className="py-2">Evidence</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {rollingStock.map((item) => (
+                    <tr key={item.record_id}>
+                      <td className="py-2.5 pr-3"><div className="font-semibold text-slate-900">{item.city}</div><div className="text-[10px] text-slate-500">{item.metro_line_or_project}</div></td>
+                      <td className="py-2.5 pr-3 font-medium">{item.manufacturer}</td>
+                      <td className="py-2.5 pr-3">{item.manufacturer_country}</td>
+                      <td className="py-2.5 pr-3 font-mono">{item.trainsets || '—'} / {item.coaches || '—'}</td>
+                      <td className="py-2.5 pr-3">{item.manufacturing_location || 'Not verified'}{item.manufacturing_country ? `, ${item.manufacturing_country}` : ''}</td>
+                      <td className="py-2.5">{item.source_url ? <a href={item.source_url} target="_blank" rel="noreferrer" className="text-amber-800 hover:underline">Source ↗</a> : '—'}<div className="text-[10px] text-slate-500">Grade {item.confidence || '—'}</div></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <h2 className="text-sm font-bold text-slate-900">Manufacturing facilities</h2>
+              <div className="mt-3 space-y-3">
+                {manufacturingFacilities.map((item) => (
+                  <div key={item.facility_id} className="border-b border-slate-100 pb-3 last:border-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="text-xs font-semibold text-slate-900">{item.facility_name}</div>
+                      <span className="text-[10px] text-slate-500">{String(item.status).replace(/_/g, ' ')}</span>
+                    </div>
+                    <div className="mt-1 text-[11px] text-slate-600">{item.manufacturer} · {item.city}, {item.state}</div>
+                    <div className="mt-1 text-[10px] text-slate-500">{item.capability}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+              <h2 className="text-sm font-bold text-slate-900">Technology & component partnerships</h2>
+              <div className="mt-3 space-y-3">
+                {technologyPartnerships.map((item) => (
+                  <div key={item.partnership_id} className="border-b border-slate-100 pb-3 last:border-0">
+                    <div className="text-xs font-semibold text-slate-900">{item.indian_company} + {item.foreign_partner}</div>
+                    <div className="mt-1 text-[11px] text-slate-600">{item.metro_project} · {item.partner_country}</div>
+                    <div className="mt-1 text-[10px] text-slate-500">{item.technology_or_component}</div>
+                    {item.evidence_url && <a href={item.evidence_url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[10px] text-amber-800 hover:underline">Contract / announcement ↗</a>}
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
         </div>
       )}
 
