@@ -73,6 +73,9 @@ jobs:
                 --only cmrl_phase2_dpr
                 --only thane_integral_ring_dpr
                 --only gmrc_surat_dpr_2020
+                --only mmrda_phase2_3_corridor_status_2023
+                --only mmrda_line2b_eia_2018
+                --only mmrda_line4a_dpr_2017
               )
               ;;
             all)
