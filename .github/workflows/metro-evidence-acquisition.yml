@@ -9,6 +9,16 @@ on:
       - "backend/app/etl/metro_document_findings.py"
       - ".github/workflows/metro-evidence-acquisition.yml"
   workflow_dispatch:
+    inputs:
+      batch:
+        description: "Document acquisition batch"
+        required: false
+        default: priority
+        type: choice
+        options:
+          - priority
+          - city_dprs
+          - all
 
 permissions:
   contents: write
@@ -35,10 +45,42 @@ jobs:
           sudo apt-get install -y tesseract-ocr
           python -m pip install --upgrade pip
           python -m pip install pdfplumber pytesseract
-      - name: Download registered public PDFs and inspect staged files
+      - name: Download selected source batch and inspect staged files
+        env:
+          ACQUISITION_BATCH: ${{ github.event.inputs.batch || 'priority' }}
         run: |
           cd backend
-          python -m app.etl.metro_evidence_acquisition --download
+          case "$ACQUISITION_BATCH" in
+            priority)
+              python -m app.etl.metro_evidence_acquisition --download \
+                --only mohua_rs_usq58_jul2026 \
+                --only mohua_rs_usq68_jul2026 \
+                --only mohua_ls_usq1054_feb2026 \
+                --only pib_metro_backgrounder_jun2025 \
+                --only cmrl_annual_report_2024_25 \
+                --only gmrc_ahmedabad_phase2a_sanction_2026 \
+                --only gmrc_ahmedabad_phase2b_sanction_2026 \
+                --only gmrc_surat_hsr_extension_sanction_2026 \
+                --only gmrc_ahmedabad_phase2_route_map \
+                --only gmrc_surat_alignment_map \
+                --only mahametro_annual_report_2024_25 \
+                --only pune_esia_esmp
+              ;;
+            city_dprs)
+              python -m app.etl.metro_evidence_acquisition --download \
+                --only bmrc_phase3_dpr \
+                --only cmrl_phase2_dpr \
+                --only thane_integral_ring_dpr \
+                --only gmrc_surat_dpr_2020
+              ;;
+            all)
+              python -m app.etl.metro_evidence_acquisition --download
+              ;;
+            *)
+              echo "Unknown acquisition batch: $ACQUISITION_BATCH"
+              exit 2
+              ;;
+          esac
           python -m app.etl.metro_evidence_acquisition --inspect
           python -m app.etl.metro_document_findings --ocr
       - name: Upload source PDFs and full extraction outputs as review artifacts
