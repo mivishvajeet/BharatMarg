@@ -22,9 +22,15 @@ A record's project status and evidence grade are separate. An official DPR can d
 - `data/sources/metro_evidence_sources.json`: acquisition register. A landing page is never treated as a downloadable file. The register now includes parliamentary answers, operator reports/DPRs, GMRC sanction letters/alignment maps and manufacturer evidence pages.
 - `data/sources/metro_future_corridors.csv`: corridor-level project evidence, status and geometry readiness.
 - `data/sources/metro_rolling_stock.csv`: train supplier, technology origin and assembly evidence.
-- `data/sources/metro_manufacturing_facilities.csv`: physical manufacturing and component facilities with operational status.\n- `data/sources/metro_engineering_centres.csv`: design/engineering centres, explicitly separate from factories.\n- `data/sources/metro_station_source_evidence.csv`: station labels and order transcribed from GMRC's official Ahmedabad Phase II map and MMRDA's Mumbai Metro Line 2B project page. Coordinates remain un-geocoded. The Ahmedabad map's 20-station summary versus 19 legible red-corridor labels is flagged; the MMRDA Line 2B page's 20-versus-19 count discrepancy is also preserved.\n- `data/sources/metro_technology_partnerships.csv`: documented propulsion, TCMS and technology-transfer partnerships.
-- `backend/app/etl/metro_evidence_acquisition.py`: controlled download, hashing, archive inspection, PDF/XLSX inspection and KML/KMZ conversion.\n- `backend/app/etl/metro_document_findings.py`: page-indexed, short evidence snippets with OCR fallback for scanned pages.
-- `backend/tests/test_metro_evidence_acquisition.py`: offline parser and safety tests.\n- `backend/tests/test_metro_evidence_api.py`: API contract tests for evidence registers and the empty-until-verified geometry endpoint.\n- `GET /api/v1/metro/expansion`, `/rolling-stock`, `/manufacturing-facilities`, `/engineering-centres`, `/station-evidence`, `/technology-partnerships` and `/expansion/geometry`: read APIs consumed by the Metro Atlas Engineering tab.
+- `data/sources/metro_manufacturing_facilities.csv`: physical manufacturing and component facilities with operational status.
+- `data/sources/metro_engineering_centres.csv`: design/engineering centres, explicitly separate from factories.
+- `data/sources/metro_station_source_evidence.csv`: station labels and order transcribed from GMRC's official Ahmedabad Phase II map and MMRDA's Mumbai Metro Line 2B project page. Coordinates remain un-geocoded. The Ahmedabad map's 20-station summary versus 19 legible red-corridor labels is flagged; the MMRDA Line 2B page's 20-versus-19 count discrepancy is also preserved.
+- `data/sources/metro_technology_partnerships.csv`: documented propulsion, TCMS and technology-transfer partnerships.
+- `backend/app/etl/metro_evidence_acquisition.py`: controlled download, hashing, archive inspection, PDF/XLSX inspection and KML/KMZ conversion.
+- `backend/app/etl/metro_document_findings.py`: page-indexed, short evidence snippets with OCR fallback for scanned pages.
+- `backend/tests/test_metro_evidence_acquisition.py`: offline parser and safety tests.
+- `backend/tests/test_metro_evidence_api.py`: API contract tests for evidence registers and the empty-until-verified geometry endpoint.
+- `GET /api/v1/metro/expansion`, `/rolling-stock`, `/manufacturing-facilities`, `/engineering-centres`, `/station-evidence`, `/technology-partnerships` and `/expansion/geometry`: read APIs consumed by the Metro Atlas Engineering tab.
 
 ## Acquisition workflow
 
