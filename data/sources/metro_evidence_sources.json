@@ -507,6 +507,86 @@
       "evidence_grade": "A",
       "geometry_status": "not_applicable",
       "notes": "Bidadi factory assembles propulsion equipment including traction inverters and motors; do not label it a complete train assembly factory."
+    },
+    {
+      "id": "mmrda_phase2_3_corridor_status_2023",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Status of Mumbai Metro Phase II and III Corridors",
+      "city": "Mumbai Metropolitan Region",
+      "source_type": "official_project_status_report",
+      "landing_page": "https://mmrda.maharashtra.gov.in/en/divisions/transport-communications/metro-dprs",
+      "download_url": "https://mmrda.maharashtra.gov.in/sites/default/files/2023-06/Status%20of%20Metro%20Phase%20II%20%26%20III%20Corridors_0.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "Historical status report; use only with its 2023 date and reconcile against later project pages and government approvals."
+    },
+    {
+      "id": "mmrda_line2b_eia_2018",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Environmental Impact Assessment for Mumbai Metro Line 2B",
+      "city": "Mumbai",
+      "source_type": "official_eia",
+      "landing_page": "https://mmrda.maharashtra.gov.in/en/projects/transport/metro-line-2b/overview",
+      "download_url": "https://mmrda.maharashtra.gov.in/sites/default/files/2022-07/1.1.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "EIA text records the alignment and 22 elevated stations in the 2018 design; compare against the later MMRDA project page and revised alignment."
+    },
+    {
+      "id": "mmrda_line4a_dpr_2017",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "DPR for Extension of Mumbai Metro Line 4 from Kasarvadavali to Gaimukh",
+      "city": "Mumbai Metropolitan Region",
+      "source_type": "official_dpr",
+      "landing_page": "https://mmrda.maharashtra.gov.in/en/divisions/transport-communications/metro-dprs",
+      "download_url": "https://mmrda.maharashtra.gov.in/sites/default/files/2021-10/Metro%20Line%204A.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "documented_not_digitised",
+      "notes": "DPR document dated October 2017; corridor design may have changed. Not a current construction alignment."
+    },
+    {
+      "id": "mmrda_line2b_station_list",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Mumbai Metro Line 2B official project overview and station list",
+      "city": "Mumbai",
+      "source_type": "official_project_page",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/projects/transport/metro-line-2b/overview",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_geocoded",
+      "notes": "Official page lists 20 stations, while another feature field says 19; preserve the discrepancy and verify station naming/revision."
+    },
+    {
+      "id": "mmrda_line4_station_list",
+      "publisher": "Mumbai Metropolitan Region Development Authority",
+      "title": "Mumbai Metro Line 4 official project overview and station list",
+      "city": "Mumbai",
+      "source_type": "official_project_page",
+      "landing_page": "https://www.mmrda.maharashtra.gov.in/en/projects/transport/metro-line-4/overview",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_geocoded",
+      "notes": "Official project overview gives 32.32 km and 30 stations; use current page rather than older DPR values."
     }
   ]
 }
