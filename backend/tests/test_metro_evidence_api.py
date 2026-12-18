@@ -26,14 +26,14 @@ def test_future_metro_geometry_is_not_fabricated_when_not_promoted():
     assert payload["geometry_ready"] is False
 
 
-def test_rolling_stock_keeps_unknown_manufacturing_locations_unknown():
+def test_rolling_stock_tracks_verified_manufacturing_locations():
     response = client.get("/api/v1/metro/rolling-stock")
     assert response.status_code == 200
     payload = response.json()
     assert payload["count"] >= 6
     hyderabad = next(item for item in payload["items"] if item["record_id"] == "HYD-P1-HR")
     assert hyderabad["manufacturer"] == "Hyundai Rotem"
-    assert hyderabad["manufacturing_location"] == "unknown"
+    assert hyderabad["manufacturing_location"] == "Changwon, Gyeongsangnam-do"\n    assert hyderabad["manufacturing_country"] == "South Korea"
     assert hyderabad["trainsets"] == 57
     assert hyderabad["coaches"] == 171
 
