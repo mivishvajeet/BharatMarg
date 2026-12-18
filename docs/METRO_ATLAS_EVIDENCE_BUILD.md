@@ -1,0 +1,74 @@
+# Metro Atlas — Evidence-first build
+
+## Goal
+
+Build an India-wide metro atlas that can distinguish operating networks from construction, approved, DPR-stage and feasibility-stage corridors, and connect metro fleets to manufacturers, technology partners and manufacturing facilities.
+
+## Current implementation boundary
+
+This change introduces the evidence data layer and a reproducible acquisition/inspection utility. It does not fabricate corridor geometries, station coordinates, factory coordinates or unverified manufacturing origins. The supplied corridor CSV is a research register, not a ready-to-render line layer.
+
+## Evidence hierarchy
+
+1. Signed government sanction, operator DPR, official alignment KML/KMZ, official GTFS or contract award.
+2. Operator/manufacturer annual report, tender or official project release.
+3. Reputable media report that identifies an official filing, RTI response or named authority.
+4. Secondary/community source pending reconciliation.
+
+A record's project status and evidence grade are separate. An official DPR can describe a proposal; it does not make that proposal approved.
+
+## Files
+
+- `data/sources/metro_evidence_sources.json`: acquisition register. A landing page is never treated as a downloadable file.
+- `data/sources/metro_future_corridors.csv`: corridor-level project evidence, status and geometry readiness.
+- `data/sources/metro_rolling_stock.csv`: train supplier, technology origin and assembly evidence.
+- `data/sources/metro_manufacturing_facilities.csv`: manufacturing and component facilities with operational status.
+- `backend/app/etl/metro_evidence_acquisition.py`: controlled download, hashing, archive inspection, PDF/XLSX inspection and KML/KMZ conversion.
+- `backend/tests/test_metro_evidence_acquisition.py`: offline parser and safety tests.
+
+## Acquisition workflow
+
+From the repository root:
+
+```bash
+cd backend
+python -m app.etl.metro_evidence_acquisition --list
+python -m app.etl.metro_evidence_acquisition --inspect
+python -m app.etl.metro_evidence_acquisition --download --only bmrc_phase3_dpr
+python -m app.etl.metro_evidence_acquisition --convert-kml data/staging/metro_evidence/<source-id>/<file>.kmz
+```
+
+Downloads are opt-in. The utility enforces HTTPS, a source-domain allowlist, redirect-domain validation, a configurable maximum size, SHA-256, and archive checks. It writes only under `data/staging/metro_evidence`; staged source files are not automatically imported into PostGIS.
+
+## KML/KMZ geometry rules
+
+- KML Point and LineString placemarks are converted to GeoJSON.
+- MultiGeometry is retained as separate features.
+- Source name, source ID, original placemark name and description are retained in properties.
+- Coordinates are kept in WGS84 longitude/latitude order.
+- No route is inferred by joining stations or straight-line interpolation.
+- The resulting GeoJSON is staging output until checked against the DPR revision and known station/track control points.
+
+## PDF and spreadsheet rules
+
+- PDF inspection is page-aware and uses pdfplumber when installed. Text output is an extraction aid, not a substitute for checking scanned alignment drawings.
+- XLSX inspection preserves sheet names and cell coordinates. It does not silently coerce values or discard formula metadata.
+- No automated table is marked verified until its rows/columns are reconciled against the source page.
+
+## Map publication gate
+
+A future corridor can be published as geometry only when:
+- the project/corridor identity is resolved;
+- the document revision and status are known;
+- the line geometry is extracted from an official alignment/KML or digitised from a cited drawing;
+- station points are independently validated;
+- geometry passes validity and coordinate-range checks;
+- the map style reflects project status;
+- the source document and page/figure reference are available from the feature details.
+
+## Known limitations
+
+- The MMRDA and DMRC portal entries are landing pages because their attachment URLs must be captured from the portals; guessed URLs are intentionally not used.
+- Some rolling-stock rows verify supplier and contract quantity but not completed delivery or final assembly location. Unknown fields remain blank/unknown.
+- Media-only proposed corridors remain excluded from the default operational map.
+- Coordinates for factories and future stations have not been added because no facility/station coordinate source has yet been reconciled.
