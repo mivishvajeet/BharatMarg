@@ -117,9 +117,9 @@ The MMRDA Metro PIU page identifies Google Earth alignment attachments for 11 co
 
 New phase-level records separate:
 - Line 4A Kasarvadavali–Gaimukh (2.668 km, 2 stations): MMRDA lists 100% completion of the listed civil work activities as of 31-Aug-2026 and references a trial-run milestone. The atlas treats it as pre-commissioning pending operator/CMRS confirmation.
-- Line 5 Phase 1 (11.9 km / 6 stations), Phase 2 (10.48 km / 6 stations), and Phase 5A extension (11.83 km / 7 stations). The May 2026 phase-wise release conflicts with the live overview's 24.90 km / 15-station total; both snapshots are preserved rather than silently reconciled.
+- Line 5 Phase 1 (11.9 km / 6 stations), Phase 2 (10.48 km / 6 stations), and Phase 5A extension (11.83 km / 7 stations). The live overview's separate 24.90 km / 15-station list is also preserved as its own snapshot. The May 2026 phase-wise release conflicts with the live overview's 24.90 km / 15-station total; both snapshots are preserved rather than silently reconciled.
 - Line 6 (15.31 km / 13 stations): MMRDA's 31-Aug-2026 progress page records station and viaduct progress.
 - Line 10 (9.718 km / 5 stations): 2026 tender details differ from the 9.2 km master-plan summary.
-- Line 12 (23.57 km / 19 stations): live overview differs from the 2026 tender document's 20.756 km plus depot connection / 17 stations.
+- Line 12 (23.57 km / 19 stations): live overview differs from the 2026 tender document's 20.756 km plus 0.5 km depot connection / 17 stations; both snapshots are stored separately.
 
 Lines 8, 11 and 13 are recorded only as MMRDA master-plan proposals; they are not treated as sanctioned construction projects. Line 14's media-reported revised alignment is retained separately from the 45 km master-plan entry. All length/station discrepancies remain visible to prevent mixing revisions.
