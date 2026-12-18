@@ -142,6 +142,26 @@ export const api = {
     ),
   getRailwayCorridors: () =>
     fetchJson<GeoJSON.FeatureCollection>('/api/v1/metro/railway-corridors'),
+  getRailTracks: () =>
+    fetchJson<GeoJSON.FeatureCollection>('/api/v1/rail/tracks'),
+  getRailEvidence: () =>
+    fetchJson<{
+      metrics: Array<{ metric: string; value: string; notes: string; source: string }>;
+      zone_electrification: Array<{ zone: string; electrified_pct: string; source: string }>;
+      documents: Array<{
+        doc_id: string;
+        title: string;
+        publisher: string;
+        date: string;
+        format: string;
+        filename: string;
+        official_url: string;
+        exists: boolean;
+        size_bytes: number;
+        sha256: string | null;
+      }>;
+      documents_count: number;
+    }>('/api/v1/rail/evidence'),
   getMetroExpansion: () =>
     fetchJson<{ count: number; geometry_ready_count: number; items: Array<Record<string, any>> }>('/api/v1/metro/expansion'),
   getMetroExpansionGeometry: () =>

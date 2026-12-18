@@ -326,6 +326,11 @@ def get_railway_junction_corridors(db: Session = Depends(get_db)):
     if _RAIL_CORRIDORS_CACHE is not None:
         return _RAIL_CORRIDORS_CACHE
 
+    trunk_path = Path(settings.DATA_DIR) / "processed" / "rail" / "rail_tracks_trunk.geojson"
+    if trunk_path.exists():
+        _RAIL_CORRIDORS_CACHE = json.loads(trunk_path.read_text(encoding="utf-8"))
+        return _RAIL_CORRIDORS_CACHE
+
     from shapely.geometry import shape
     trains_path = Path(settings.DATA_DIR) / "sources" / "datameet_trains.json"
     if trains_path.exists():

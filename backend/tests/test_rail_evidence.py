@@ -32,3 +32,22 @@ def test_rail_evidence_bundle_and_checksums():
 
     parsed_manifest = json.loads(manifest_json.read_text(encoding="utf-8"))
     assert parsed_manifest["documents_count"] == 11
+
+
+def test_rail_api_endpoints():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    ev = client.get("/api/v1/rail/evidence")
+    assert ev.status_code == 200
+    body = ev.json()
+    assert body["documents_count"] == 11
+    assert len(body["zone_electrification"]) == 19
+    assert len(body["metrics"]) >= 10
+
+    tr = client.get("/api/v1/rail/tracks")
+    assert tr.status_code == 200
+    gj = tr.json()
+    assert gj["type"] == "FeatureCollection"
+    assert len(gj["features"]) == 660

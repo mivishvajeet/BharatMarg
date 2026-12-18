@@ -8,6 +8,7 @@ import { ExplorePage } from './pages/ExplorePage';
 import { FindConnectionPage } from './pages/FindConnectionPage';
 import { MetroAtlasPage } from './pages/MetroAtlasPage';
 import { OperatorsPage } from './pages/OperatorsPage';
+import { RailAtlasPage } from './pages/RailAtlasPage';
 import { SourcesPage } from './pages/SourcesPage';
 import { VillageProfilePage } from './pages/VillageProfilePage';
 
@@ -23,6 +24,7 @@ export function App() {
             <Route path="/" element={<ExplorePage lang={lang} />} />
             <Route path="/explore/:entityType/:entityId" element={<ExplorePage lang={lang} />} />
             <Route path="/metro" element={<MetroAtlasPage />} />
+            <Route path="/rail" element={<RailAtlasPage />} />
             <Route path="/village/:id" element={<VillageProfilePage />} />
             <Route path="/districts" element={<DistrictAccessPage />} />
             <Route path="/district/:id" element={<DistrictAccessPage />} />

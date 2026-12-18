@@ -17,6 +17,7 @@ export function Navbar({ lang, setLang }: NavbarProps) {
   const navItems: { to: string; label: string; icon: BharatGlyphName; match: (p: string) => boolean }[] = [
     { to: '/', label: t.navExplore, icon: 'chakra', match: (p) => p === '/' || p.startsWith('/explore') || p.startsWith('/village') || p.startsWith('/facility') || p.startsWith('/service') },
     { to: '/metro', label: 'Metro Atlas', icon: 'rail', match: (p) => p.startsWith('/metro') },
+    { to: '/rail', label: 'Rail Tracks', icon: 'rail', match: (p) => p.startsWith('/rail') },
     { to: '/connections', label: t.navConnections, icon: 'bridge', match: (p) => p.startsWith('/connections') },
     { to: '/districts', label: t.navDistricts, icon: 'district', match: (p) => p.startsWith('/district') },
     { to: '/operators', label: t.navOperators, icon: 'civic', match: (p) => p.startsWith('/operators') },

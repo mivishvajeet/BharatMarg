@@ -252,7 +252,7 @@ export function IndiaMap({
       paint: { 'line-color': isDark ? '#F59E0B' : '#92400E', 'line-width': 1.8, 'line-opacity': 0.85 },
     });
 
-    // 3. Optional Indian Railways trunk corridors
+    // 3. Indian Railways, Dedicated Freight Corridors (DFC), and HSR tracks
     map.addSource('railway-lines', {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] },
@@ -262,11 +262,23 @@ export function IndiaMap({
       type: 'line',
       source: 'railway-lines',
       paint: {
-        'line-color': isDark ? '#60A5FA' : '#1E3A8A',
-        'line-width': ['interpolate', ['linear'], ['zoom'], 4, 1.3, 9, 2.4],
-        'line-dasharray': [4, 2],
-        'line-opacity': 0.78,
+        'line-color': [
+          'match',
+          ['get', 'track_class'],
+          'dfc', isDark ? '#F59E0B' : '#B45309',
+          'hsr', isDark ? '#FB7185' : '#BE123C',
+          isDark ? '#60A5FA' : '#1E3A8A',
+        ],
+        'line-width': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          4, ['match', ['get', 'track_class'], 'dfc', 1.8, 'hsr', 1.8, 1.1],
+          9, ['match', ['get', 'track_class'], 'dfc', 3.0, 'hsr', 3.0, 2.2],
+        ],
+        'line-opacity': 0.82,
       },
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
     });
 
     // 4. Color-coded Metro lines (appear cleanly at city/metro zoom >= 7.0)
@@ -540,6 +552,7 @@ export function IndiaMap({
         'facilities-clusters',
         'metro-lines-layer',
         'metro-lines-casing',
+        'railway-lines-layer',
       ].filter((id) => Boolean(map.getLayer(id)));
 
       if (interactiveLayers.length === 0) return;
@@ -596,6 +609,21 @@ export function IndiaMap({
           .setLngLat(lastLngLat)
           .setHTML(
             `<div style="font-size:12px;line-height:1.35;"><div style="display:flex;align-items:center;gap:6px;font-weight:600;color:#0F172A;"><span style="background:${color};width:10px;height:10px;border-radius:9999px;display:inline-block;flex-shrink:0;"></span><span>${escapeHtml(p.line_name || 'Metro Line')}</span></div><div style="font-size:11px;color:#475569;">${escapeHtml(p.operator_name)} · ${escapeHtml(p.stop_count || 0)} stops${opDate}</div><div style="font-size:10px;color:#9A3412;margin-top:2px;">Click line for ordered stations</div></div>`
+          )
+          .addTo(map);
+      } else if (layerId === 'railway-lines-layer') {
+        const tclass = String(p.track_class || 'ir_trunk');
+        const label =
+          tclass === 'dfc'
+            ? 'Dedicated Freight Corridor (DFCCIL)'
+            : tclass === 'hsr'
+            ? 'High-Speed Rail (Under Construction)'
+            : 'Indian Railways Track Corridor';
+        const dotColor = tclass === 'dfc' ? '#B45309' : tclass === 'hsr' ? '#BE123C' : '#1E3A8A';
+        hoverPopup
+          .setLngLat(lastLngLat)
+          .setHTML(
+            `<div style="font-size:12px;line-height:1.35;"><div style="display:flex;align-items:center;gap:6px;font-weight:600;color:#0F172A;"><span style="background:${dotColor};width:10px;height:10px;border-radius:2px;display:inline-block;flex-shrink:0;"></span><span>${escapeHtml(p.name || 'Railway Line')}</span></div><div style="font-size:11px;color:#475569;">${label}</div><div style="font-size:10px;color:#64748B;margin-top:2px;">Source: ${escapeHtml(p.source || 'HDX / OSM India Railways')}</div></div>`
           )
           .addTo(map);
       }
