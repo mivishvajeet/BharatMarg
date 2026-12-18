@@ -63,7 +63,7 @@ def test_official_station_evidence_preserves_map_count_discrepancy():
     response = client.get("/api/v1/metro/station-evidence")
     assert response.status_code == 200
     payload = response.json()
-    assert payload["count"] == 42
+    assert payload["count"] == 72
     red = [item for item in payload["items"] if item["corridor_id"] == "AHM-P2-MOTERA-MAHATMA"]
     green = [item for item in payload["items"] if item["corridor_id"] == "AHM-P2-GNLU-GIFT"]
     assert len(red) == 19
@@ -72,4 +72,8 @@ def test_official_station_evidence_preserves_map_count_discrepancy():
     assert len(mumbai) == 20
     assert mumbai[0]["station_name"] == "ESIC Nagar"
     assert mumbai[-1]["station_name"] == "Mandale Metro"
+    line4 = [item for item in payload["items"] if item["corridor_id"] == "MMR-L4-WADALA-KASARVADAVALI"]
+    assert len(line4) == 30
+    assert line4[0]["station_name"] == "Bhakti Park Metro"
+    assert line4[-1]["station_name"] == "Kasarvadavali"
     assert all(item["coordinate_status"] == "not_geocoded" for item in payload["items"])
