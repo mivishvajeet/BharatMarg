@@ -22,9 +22,9 @@ A record's project status and evidence grade are separate. An official DPR can d
 - `data/sources/metro_evidence_sources.json`: acquisition register. A landing page is never treated as a downloadable file.
 - `data/sources/metro_future_corridors.csv`: corridor-level project evidence, status and geometry readiness.
 - `data/sources/metro_rolling_stock.csv`: train supplier, technology origin and assembly evidence.
-- `data/sources/metro_manufacturing_facilities.csv`: manufacturing and component facilities with operational status.
+- `data/sources/metro_manufacturing_facilities.csv`: manufacturing and component facilities with operational status.\n- `data/sources/metro_technology_partnerships.csv`: documented propulsion, TCMS and technology-transfer partnerships.
 - `backend/app/etl/metro_evidence_acquisition.py`: controlled download, hashing, archive inspection, PDF/XLSX inspection and KML/KMZ conversion.
-- `backend/tests/test_metro_evidence_acquisition.py`: offline parser and safety tests.
+- `backend/tests/test_metro_evidence_acquisition.py`: offline parser and safety tests.\n- `backend/tests/test_metro_evidence_api.py`: API contract tests for evidence registers and the empty-until-verified geometry endpoint.\n- `GET /api/v1/metro/expansion`, `/rolling-stock`, `/manufacturing-facilities`, `/technology-partnerships` and `/expansion/geometry`: read APIs consumed by the Metro Atlas Engineering tab.
 
 ## Acquisition workflow
 
