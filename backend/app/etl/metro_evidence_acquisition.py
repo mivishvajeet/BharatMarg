@@ -282,7 +282,7 @@ def inspect_pdf(path: Path) -> dict[str, Any]:
     try:
         import pdfplumber
     except ImportError:
-        return {"file": str(path.relative_to(ROOT)), "status": "pdfplumber_not_installed"}
+        return {"file": display_path(path), "status": "pdfplumber_not_installed"}
     pages: list[str] = []
     with pdfplumber.open(path) as pdf:
         for index, page in enumerate(pdf.pages, start=1):
@@ -290,13 +290,13 @@ def inspect_pdf(path: Path) -> dict[str, Any]:
         page_count = len(pdf.pages)
     output = path.with_suffix(".extracted.txt")
     output.write_text("\n".join(pages), encoding="utf-8")
-    return {"file": str(path.relative_to(ROOT)), "status": "inspected",
+    return {"file": display_path(path), "status": "inspected",
             "pages": page_count, "text_output": display_path(output)}
 
 
 def inspect_staged_file(path: Path) -> dict[str, Any]:
     suffix = path.suffix.lower()
-    result: dict[str, Any] = {"file": str(path.relative_to(ROOT)), "bytes": path.stat().st_size,
+    result: dict[str, Any] = {"file": display_path(path), "bytes": path.stat().st_size,
                               "sha256": sha256_file(path)}
     if suffix == ".pdf":
         result.update(inspect_pdf(path))
@@ -304,7 +304,7 @@ def inspect_staged_file(path: Path) -> dict[str, Any]:
         result.update(extract_xlsx(path))
     elif suffix in {".kml", ".kmz"}:
         geojson = convert_kml_file(path)
-        result.update({"status": "converted_to_geojson", "geojson": str(geojson.relative_to(ROOT))})
+        result.update({"status": "converted_to_geojson", "geojson": display_path(geojson)})
     elif suffix == ".csv":
         with path.open(encoding="utf-8-sig", newline="") as handle:
             reader = csv.reader(handle)
