@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import io
 import json
@@ -96,7 +97,7 @@ def _redirect_checked_url(original_url: str, allowed: set[str]) -> urllib.reques
     return urllib.request.Request(original_url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
 
 
-def download_source(source: dict[str, Any], max_bytes: int = MAX_DOWNLOAD_BYTES) -> dict[str, Any]:
+def download_source(source: dict[str, Any], max_bytes: int = MAX_DOWNLOAD_BYTES, timeout_seconds: int = 20) -> dict[str, Any]:
     """Download one explicitly registered direct file, enforcing host and size checks."""
     if source.get("acquisition_mode") != "direct_download" or not source.get("download_url"):
         return {"source_id": source["id"], "status": "manual_acquisition_required"}
@@ -115,7 +116,7 @@ def download_source(source: dict[str, Any], max_bytes: int = MAX_DOWNLOAD_BYTES)
 
     opener = urllib.request.build_opener()
     try:
-        with opener.open(request, timeout=45) as response:
+        with opener.open(request, timeout=timeout_seconds) as response:
             final_url = response.geturl()
             final = validate_https_url(final_url)
             if final.hostname.lower() not in allowed:
@@ -344,10 +345,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     results: list[dict[str, Any]] = []
     if args.download:
-        for source in sources:
-            result = download_source(source)
-            results.append(result)
-            print(json.dumps(result, ensure_ascii=False), flush=True)
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            futures = {executor.submit(download_source, source): source for source in sources}
+            for future in as_completed(futures):
+                source = futures[future]
+                try:
+                    result = future.result()
+                except Exception as exc:
+                    result = {"source_id": source["id"], "status": "unexpected_error", "error": str(exc)}
+                results.append(result)
+                print(json.dumps(result, ensure_ascii=False), flush=True)
+        manifest_order = {source["id"]: index for index, source in enumerate(sources)}
+        results.sort(key=lambda item: manifest_order.get(item.get("source_id", ""), len(manifest_order)))
     if args.inspect:
         for source in sources:
             folder = STAGING / source["id"]
