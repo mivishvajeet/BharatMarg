@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, FileText, Map as MapIcon, Search, ShieldCheck, Train, Zap } from 'lucide-react';
+import { RailInfographic } from '../components/RailInfographic';
 import { api } from '../lib/api';
 
 interface RailMetric {
@@ -100,6 +101,8 @@ export function RailAtlasPage() {
 
       {!loading && !error && (
         <>
+          <RailInfographic />
+
           {/* Key National Highlights */}
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {highlightCards.map((item, idx) => (
