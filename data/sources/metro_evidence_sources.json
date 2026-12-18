@@ -411,6 +411,102 @@
       "evidence_grade": "A",
       "geometry_status": "not_applicable",
       "notes": "36 trainsets; designed in Bengaluru and manufactured at Sri City. Distinguish this contract from the separate 32-trainset 2025 contract."
+    },
+    {
+      "id": "dmrc_annual_report_2003_04_technology_transfer",
+      "publisher": "Delhi Metro Rail Corporation",
+      "title": "Annual Report 2003–04 — rolling stock technology transfer and BEML manufacture",
+      "city": "Delhi; Bengaluru",
+      "source_type": "operator_annual_report",
+      "landing_page": "https://delhimetrorail.com/",
+      "download_url": "https://delhimetrorail.com/OtherDocuments/annualReports/annual_report_2003-4.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "DMRC states metro coaches were being manufactured at BEML Bengaluru through technology transfer from Mitsubishi Corporation, Rotem and Mitsubishi Electric; earlier coaches were manufactured offshore."
+    },
+    {
+      "id": "dmrc_major_contractors_rolling_stock",
+      "publisher": "Delhi Metro Rail Corporation",
+      "title": "DMRC major contractors — rolling stock Phase I",
+      "city": "Delhi",
+      "source_type": "official_operator_page",
+      "landing_page": "https://kiosk.delhimetrorail.com/pages/en/dmrcs-major-contractors",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Lists RS1 consortium: Mitsubishi Corporation (Japan), KOROS (Korea) and Mitsubishi Electric (Japan)."
+    },
+    {
+      "id": "delhi_metro_phase1_indigenisation_pti_2003",
+      "publisher": "The Economic Times / PTI",
+      "title": "Delhi Metro trains to be manufactured in India",
+      "city": "Delhi; Bengaluru",
+      "source_type": "press_reporting",
+      "landing_page": "https://economictimes.indiatimes.com/delhi-metro-trains-to-be-manufactured-in-india/articleshow/97809.cms",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Reports 60 of 240 Phase I coaches imported from Korea and 180 progressively manufactured by BEML in India under Japanese-Korean technology transfer."
+    },
+    {
+      "id": "mumbai_metro1_csr_nanjing_2008",
+      "publisher": "The Economic Times / PTI",
+      "title": "Chinese trains for first route of Mumbai Metro",
+      "city": "Mumbai",
+      "source_type": "press_reporting",
+      "landing_page": "https://economictimes.indiatimes.com/industry/transportation/railways/chinese-trains-for-first-route-of-mumbai-metro/articleshow/3119601.cms",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "B",
+      "geometry_status": "not_applicable",
+      "notes": "Reports CSR Nanjing Puzhen as supplier of 16 four-car trains for Versova–Andheri–Ghatkopar."
+    },
+    {
+      "id": "hyderabad_metro_rotem_factory_2014",
+      "publisher": "L&T Metro Rail Hyderabad",
+      "title": "Hyderabad Metro rolling stock — Hyundai Rotem Changwon factory",
+      "city": "Hyderabad; Changwon",
+      "source_type": "operator_press_release",
+      "landing_page": "https://ltmetro.com/",
+      "download_url": "https://ltmetro.in/media/27728/press_release_21st_may_2014_.pdf",
+      "expected_formats": [
+        "pdf"
+      ],
+      "acquisition_mode": "direct_download",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Operator release documents first train rollout at Hyundai Rotem's Changwon factory and shipment to India; operator fleet page confirms 57 trains / 171 cars."
+    },
+    {
+      "id": "mitsubishi_bidadi_factory_2015",
+      "publisher": "Mitsubishi Electric India",
+      "title": "Transportation systems factory opened at Bidadi",
+      "city": "Bengaluru",
+      "source_type": "manufacturer_press_release",
+      "landing_page": "https://www.mitsubishielectric.in/index.php/news/mitsubishi-electric-opens-transportation-systems-factory-for-rolling-stock-equipment-in-india",
+      "download_url": null,
+      "expected_formats": [
+        "html"
+      ],
+      "acquisition_mode": "manual_page",
+      "evidence_grade": "A",
+      "geometry_status": "not_applicable",
+      "notes": "Bidadi factory assembles propulsion equipment including traction inverters and motors; do not label it a complete train assembly factory."
     }
   ]
 }
