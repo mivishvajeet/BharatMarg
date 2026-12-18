@@ -1,0 +1,31 @@
+as_of,source_document,answer_date,state_or_region,city,operational_length_km,under_construction_length_km,notes
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Delhi & NCR,Delhi,395.81,157.75,Original merged cell spans Delhi NCR cities listed below; do not duplicate city-level lengths
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Delhi & NCR,Noida,,,Included in Delhi NCR merged-cell span
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Delhi & NCR,Ghaziabad,,,Included in Delhi NCR merged-cell span
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Delhi & NCR,Faridabad,,,Included in Delhi NCR merged-cell span
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Delhi & NCR,Ballabgarh,,,Included in Delhi NCR merged-cell span
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Delhi & NCR,Bahadurgarh,,,Included in Delhi NCR merged-cell span
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Delhi & NCR,Greater Noida,,,Included in Delhi NCR merged-cell span
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Delhi & NCR,Gurugram,,,Included in Delhi NCR merged-cell span
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Delhi & NCR,Sonipat,,,Included in Delhi NCR merged-cell span
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Delhi & NCR,Delhi-Ghaziabad-Meerut RRTS,55,27.15,Keep in separate RRTS layer not metro
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Karnataka,Bengaluru,96.1,121.13,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Telangana,Hyderabad,69,,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,West Bengal,Kolkata,72.98,60.26,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Tamil Nadu,Chennai,54.24,118.9,Distinguish CMRL metro and MRTS suburban rail
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Rajasthan,Jaipur,12.1,,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Kerala,Kochi,28.48,11.2,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Uttar Pradesh,Lucknow,22.87,11.16,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Uttar Pradesh,Kanpur,15.12,17.25,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Uttar Pradesh,Agra,6,24.1,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Maharashtra,Mumbai,110.6,141.4,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Maharashtra,Nagpur,40.02,43.8,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Maharashtra,Pune,33.23,77.51,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Maharashtra,Thane,,29,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Gujarat,Ahmedabad,68.25,,Merged cell covers Ahmedabad and Gandhinagar
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Gujarat,Gandhi Nagar,,,Included in Gujarat merged-cell span
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Gujarat,Surat,0,40.35,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Madhya Pradesh,Bhopal,6.94,20.92,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Madhya Pradesh,Indore,6.2,25.35,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,Bihar,Patna,2.7,29.8,
+2026-02-05,Lok Sabha Unstarred Question 1054,2026-02-05,TOTAL,,1095.66,957.06,Government-reported total includes RRTS
