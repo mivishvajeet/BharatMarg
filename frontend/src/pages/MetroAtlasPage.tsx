@@ -354,7 +354,7 @@ export function MetroAtlasPage() {
               </div>
               <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">{stationEvidence.length} station labels</span>
             </div>
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <div className="mt-4 grid gap-4 lg:grid-cols-3">
               {Array.from(new Map(stationEvidence.map((item) => [item.corridor_id, item])).values()).map((corridor) => {
                 const items = stationEvidence
                   .filter((item) => item.corridor_id === corridor.corridor_id)
