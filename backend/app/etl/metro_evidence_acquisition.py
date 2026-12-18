@@ -32,7 +32,14 @@ ALLOWED_EXTENSIONS = {".pdf", ".xlsx", ".xls", ".csv", ".kml", ".kmz", ".geojson
 KML_NS = "http://www.opengis.net/kml/2.2"
 
 
-def display_path(path: Path) -> str:\n    try:\n        return display_path(path)\n    except ValueError:\n        return str(path)\n\n\ndef load_manifest(path: Path = MANIFEST) -> dict[str, Any]:
+def display_path(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
+def load_manifest(path: Path = MANIFEST) -> dict[str, Any]:
     payload = json.loads(path.read_text(encoding="utf-8"))
     if payload.get("schema_version") != 1 or not isinstance(payload.get("sources"), list):
         raise ValueError("Unsupported metro evidence manifest schema")
@@ -243,8 +250,8 @@ def extract_xlsx(path: Path) -> dict[str, Any]:
             target = rel_map.get(rel_id or "")
             if not target:
                 continue
-            sheet_path = target.lstrip("/") if target.startswith("/") else f"xl/{target}"
-            sheet_path = str(Path("xl") / Path(sheet_path).relative_to("xl")) if sheet_path.startswith("xl/") else sheet_path
+            target = target.replace("\\", "/").lstrip("/")
+            sheet_path = target if target.startswith("xl/") else f"xl/{target}"
             if sheet_path not in names:
                 continue
             xml = ET.fromstring(archive.read(sheet_path))
