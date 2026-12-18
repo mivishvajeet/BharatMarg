@@ -75,6 +75,11 @@ jobs:
                 --only mmrda_phase2_3_corridor_status_2023
                 --only mmrda_line2b_eia_2018
                 --only mmrda_line4a_dpr_2017
+                --only mmrda_line5a_extension_release_2026
+                --only mmrda_line6_alignment_minutes_2019
+                --only mmrda_line12_tender_2026
+                --only mmrda_line4a_alignment_drawing_2023
+                --only mmrda_line4_alignment_drawing_2023
               )
               ;;
             all)
