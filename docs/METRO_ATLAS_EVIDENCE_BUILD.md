@@ -72,3 +72,25 @@ A future corridor can be published as geometry only when:
 - Some rolling-stock rows verify supplier and contract quantity but not completed delivery or final assembly location. Unknown fields remain blank/unknown.
 - Media-only proposed corridors remain excluded from the default operational map.
 - Coordinates for factories and future stations have not been added because no facility/station coordinate source has yet been reconciled.
+
+## Rolling-stock provenance examples
+
+- **Delhi Phase I:** contemporary reporting identifies 60 of 240 coaches as imported from Korea; the remaining 180 were progressively manufactured by BEML in Bengaluru through Japanese/Korean technology transfer. DMRC's annual report describes the technology absorption and local manufacture. Treat the consortium as a technology partner, not as the Indian final assembler.
+- **Mumbai Metro Line 1:** PTI reporting identifies 16 four-car trainsets supplied by CSR Nanjing Puzhen in China. The 64-car total is calculated from the reported four-car formation and should retain that derivation note.
+- **Nagpur Phase I:** CRRC Dalian's own release confirms an order for 69 metro cars. Keep the supplier country and overseas manufacturing location distinct from Indian depot/maintenance locations.
+- **Hyderabad Phase I:** the operator confirms 57 trains / 171 cars supplied by Hyundai Rotem; its press release documents the first trainset rollout at Changwon, South Korea.
+- **Alstom India:** project releases identify Sri City as the train manufacturing location for Delhi Phase IV, Chennai Phase II and Mumbai Metro Line 3/4 trainsets. Bengaluru is separately recorded as a rolling-stock design/engineering centre; Coimbatore propulsion and Savli bogies are component facilities, not complete-train assembly sites.
+- **Mitsubishi Electric:** the Bidadi factory produces traction inverters and motors for rolling-stock propulsion. This is a component-manufacturing pin, not a metro coach factory.
+
+## Intended map symbology
+
+- Operational track: solid line using the operator's official line colour.
+- Under construction: dashed line, only when an official alignment geometry is available.
+- Approved but not yet under construction: long-dash line.
+- DPR / feasibility proposal: faint dotted line, hidden by default and only when a sourced alignment is available.
+- Media-reported concepts without official alignment: project record in the evidence panel only; no map line.
+- Manufacturing locations: separate factory layer with distinct symbols for complete train assembly, component manufacture and overseas OEM facilities.
+- Engineering/design centres: separate symbol and layer; never style these as factories.
+- A click on a project/facility should expose status, supplier/partner roles, source date, document title, page/figure reference and verification grade.
+
+Factory coordinates and future corridor station coordinates are not yet in this change. Do not place pins at approximate city centres and present them as facility locations. Geocode exact factory addresses from official facility sources and validate them against a second source before publishing.
