@@ -52,37 +52,40 @@ jobs:
           cd backend
           case "$ACQUISITION_BATCH" in
             priority)
-              python -m app.etl.metro_evidence_acquisition --download \
-                --only mohua_rs_usq58_jul2026 \
-                --only mohua_rs_usq68_jul2026 \
-                --only mohua_ls_usq1054_feb2026 \
-                --only pib_metro_backgrounder_jun2025 \
-                --only cmrl_annual_report_2024_25 \
-                --only gmrc_ahmedabad_phase2a_sanction_2026 \
-                --only gmrc_ahmedabad_phase2b_sanction_2026 \
-                --only gmrc_surat_hsr_extension_sanction_2026 \
-                --only gmrc_ahmedabad_phase2_route_map \
-                --only gmrc_surat_alignment_map \
-                --only mahametro_annual_report_2024_25 \
+              SOURCE_ARGS=(
+                --only mohua_rs_usq58_jul2026
+                --only mohua_rs_usq68_jul2026
+                --only mohua_ls_usq1054_feb2026
+                --only pib_metro_backgrounder_jun2025
+                --only cmrl_annual_report_2024_25
+                --only gmrc_ahmedabad_phase2a_sanction_2026
+                --only gmrc_ahmedabad_phase2b_sanction_2026
+                --only gmrc_surat_hsr_extension_sanction_2026
+                --only gmrc_ahmedabad_phase2_route_map
+                --only gmrc_surat_alignment_map
+                --only mahametro_annual_report_2024_25
                 --only pune_esia_esmp
+              )
               ;;
             city_dprs)
-              python -m app.etl.metro_evidence_acquisition --download \
-                --only bmrc_phase3_dpr \
-                --only cmrl_phase2_dpr \
-                --only thane_integral_ring_dpr \
+              SOURCE_ARGS=(
+                --only bmrc_phase3_dpr
+                --only cmrl_phase2_dpr
+                --only thane_integral_ring_dpr
                 --only gmrc_surat_dpr_2020
+              )
               ;;
             all)
-              python -m app.etl.metro_evidence_acquisition --download
+              SOURCE_ARGS=()
               ;;
             *)
               echo "Unknown acquisition batch: $ACQUISITION_BATCH"
               exit 2
               ;;
           esac
-          python -m app.etl.metro_evidence_acquisition --inspect
-          python -m app.etl.metro_document_findings --ocr
+          python -m app.etl.metro_evidence_acquisition --download "${SOURCE_ARGS[@]}"
+          python -m app.etl.metro_evidence_acquisition --inspect "${SOURCE_ARGS[@]}"
+          python -m app.etl.metro_document_findings --ocr "${SOURCE_ARGS[@]}"
       - name: Upload source PDFs and full extraction outputs as review artifacts
         uses: actions/upload-artifact@v4
         with:
