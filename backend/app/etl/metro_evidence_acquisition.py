@@ -275,7 +275,7 @@ def extract_xlsx(path: Path) -> dict[str, Any]:
                     row_count += 1
             sheet_results.append({"sheet": sheet_name, "cells": row_count,
                                   "csv": display_path(csv_path)})
-    return {"file": str(path.relative_to(ROOT)), "sheets": sheet_results}
+    return {"file": display_path(path), "sheets": sheet_results}
 
 
 def inspect_pdf(path: Path) -> dict[str, Any]:
