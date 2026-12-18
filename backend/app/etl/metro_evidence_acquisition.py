@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = ROOT / "data" / "sources" / "metro_evidence_sources.json"
 STAGING = ROOT / "data" / "staging" / "metro_evidence"
 USER_AGENT = "BharatMarg-MetroEvidenceBot/1.0 (public research; contact via GitHub)"
-MAX_DOWNLOAD_BYTES = 80 * 1024 * 1024
+MAX_DOWNLOAD_BYTES = 250 * 1024 * 1024
 ALLOWED_EXTENSIONS = {".pdf", ".xlsx", ".xls", ".csv", ".kml", ".kmz", ".geojson", ".json", ".zip"}
 KML_NS = "http://www.opengis.net/kml/2.2"
 
@@ -344,7 +344,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     results: list[dict[str, Any]] = []
     if args.download:
-        results.extend(download_source(source) for source in sources)
+        for source in sources:
+            result = download_source(source)
+            results.append(result)
+            print(json.dumps(result, ensure_ascii=False), flush=True)
     if args.inspect:
         for source in sources:
             folder = STAGING / source["id"]
