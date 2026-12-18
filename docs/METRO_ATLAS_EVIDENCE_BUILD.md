@@ -100,7 +100,7 @@ A future corridor can be published as geometry only when:
 - Engineering/design centres: separate symbol and layer; never style these as factories.
 - A click on a project/facility should expose status, supplier/partner roles, source date, document title, page/figure reference and verification grade.
 
-Factory coordinates and future corridor station coordinates are not yet in this change. The station evidence table now includes 20 Line 2B stations and 30 Line 4 stations from MMRDA; these are text records only until coordinates are independently reconciled. Do not place pins at approximate city centres and present them as facility locations. Geocode exact factory addresses from official facility sources and validate them against a second source before publishing.
+Factory coordinates and future corridor station coordinates are not yet in this change. The station evidence table now includes MMRDA Line 2B (20), Line 4 (30), Line 4A (2), Line 5 phases 1/2/5A (6/6/7), Line 6 (13) and Line 10 (5) station records. These are text records only until coordinates are independently reconciled. Do not place pins at approximate city centres and present them as facility locations. Geocode exact factory addresses from official facility sources and validate them against a second source before publishing.
 
 
 ### Mumbai Metro source additions (18 December 2026)
@@ -109,3 +109,17 @@ Factory coordinates and future corridor station coordinates are not yet in this 
 - Direct primary PDFs now registered for the MMRDA Phase II/III status report (June 2023), Metro Line 2B EIA and Metro Line 4A DPR (October 2017). Historical DPR/EIA alignments are not current as-built geometry.
 - MMRDA's Line 2B page gives a 23.643 km corridor and lists 20 stations, while its project-feature field says 19. The station sequence is transcribed with this discrepancy retained. The same page reports the 5.5 km Phase I segment (5 stations) operational from 7 April 2026 and the 0.29 km Phase IA segment (1 station) operational from 13 August 2026; the entire corridor must not be styled as operational.
 - MMRDA's Line 4 project page is retained as the current station/count reference (32.32 km, 30 stations). Older Line 4/4A DPRs are revision evidence, not a substitute for the current project page.
+
+
+## Additional Mumbai-region planning evidence
+
+The MMRDA Metro PIU page identifies Google Earth alignment attachments for 11 corridors: Lines 1, 2A, 2B, 4, 5, 6, 7, 7A, 9 and 12, plus the Monorail. Each is listed as a 218.74 KB Google Earth file. The page is registered as a manual attachment source because the exact download URLs have not yet been captured; no KML/KMZ URL has been guessed.
+
+New phase-level records separate:
+- Line 4A Kasarvadavali–Gaimukh (2.668 km, 2 stations): MMRDA lists 100% completion of the listed civil work activities as of 31-Aug-2026 and references a trial-run milestone. The atlas treats it as pre-commissioning pending operator/CMRS confirmation.
+- Line 5 Phase 1 (11.9 km / 6 stations), Phase 2 (10.48 km / 6 stations), and Phase 5A extension (11.83 km / 7 stations). The May 2026 phase-wise release conflicts with the live overview's 24.90 km / 15-station total; both snapshots are preserved rather than silently reconciled.
+- Line 6 (15.31 km / 13 stations): MMRDA's 31-Aug-2026 progress page records station and viaduct progress.
+- Line 10 (9.718 km / 5 stations): 2026 tender details differ from the 9.2 km master-plan summary.
+- Line 12 (23.57 km / 19 stations): live overview differs from the 2026 tender document's 20.756 km plus depot connection / 17 stations.
+
+Lines 8, 11 and 13 are recorded only as MMRDA master-plan proposals; they are not treated as sanctioned construction projects. Line 14's media-reported revised alignment is retained separately from the 45 km master-plan entry. All length/station discrepancies remain visible to prevent mixing revisions.
