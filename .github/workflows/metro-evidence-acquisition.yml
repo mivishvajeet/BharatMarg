@@ -29,16 +29,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install document extraction dependency
+      - name: Install PDF text and OCR dependencies
         run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr
           python -m pip install --upgrade pip
-          python -m pip install pdfplumber
+          python -m pip install pdfplumber pytesseract
       - name: Download registered public PDFs and inspect staged files
         run: |
           cd backend
           python -m app.etl.metro_evidence_acquisition --download
           python -m app.etl.metro_evidence_acquisition --inspect
-          python -m app.etl.metro_document_findings
+          python -m app.etl.metro_document_findings --ocr
       - name: Upload source PDFs and full extraction outputs as review artifacts
         uses: actions/upload-artifact@v4
         with:
