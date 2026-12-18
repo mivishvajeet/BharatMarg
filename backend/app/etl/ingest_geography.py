@@ -178,9 +178,14 @@ def ingest_geography(db: Session) -> dict[str, int]:
             db.flush()
             districts_count += 1
         else:
+            # The district boundary import may create Palghar before this
+            # authoritative LGD reconciliation runs. Always enrich that row
+            # with the official LGD identity instead of only fixing new rows.
+            palghar.lgd_code = "675"
             palghar.name_local = "पालघर"
             palghar.effective_from = date(2014, 8, 1)
             palghar.parent_history_note = "Carved out of Thane district effective 2014-08-01"
+            palghar.source_id = lgd_source.id
 
         mh_local_names = {
             "Pune": "पुणे", "Satara": "सातारा", "Ratnagiri": "रत्नागिरी",
