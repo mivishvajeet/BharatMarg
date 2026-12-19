@@ -1,0 +1,49 @@
+{
+  "audit_date": "2026-12-19",
+  "repository_ref": "main@f83b5e13fc2c67f72e5c223bd09b664ea07e0326",
+  "map_layer": "data/processed/bus/bus_hubs_india.geojson",
+  "ingestion_report": "data/reports/gtfs_bus_ingestion_report.json",
+  "counts": {
+    "geojson_features": 3387,
+    "distinct_name_state_pairs": 2912,
+    "states_with_geojson_features": 26,
+    "states_and_union_territories_in_tracker": 36,
+    "tracker_units_without_geojson_features": [
+      "Arunachal Pradesh",
+      "Meghalaya",
+      "Mizoram",
+      "Nagaland",
+      "Tripura",
+      "Andaman and Nicobar Islands",
+      "Dadra and Nagar Haveli and Daman and Diu",
+      "Ladakh",
+      "Lakshadweep",
+      "Puducherry"
+    ],
+    "indexed_gtfs_feeds": 80,
+    "ingested_gtfs_feeds": 75,
+    "gtfs_stops_scanned": 222453,
+    "gtfs_depots_found_in_feed_archives": 820,
+    "gtfs_terminals_found_in_feed_archives": 3733,
+    "database_bus_facilities": 9621,
+    "database_bus_depots": 813,
+    "database_bus_terminals": 3725
+  },
+  "caveats": [
+    "A feed archive's stops_scanned count is not a count of unique physical bus facilities.",
+    "GeoJSON features are GTFS-derived depot/terminal candidates; feed coordinates have not been independently field-verified.",
+    "A feed may cover more than one state or contain inter-state stops; do not assign all feed records to the feed's nominal state.",
+    "Repeated name/state pairs are not automatically duplicates: similarly named facilities can exist in different towns.",
+    "The national map currently represents only 26 of 36 tracked State/UT units; absence of points is not evidence of no bus service.",
+    "Database facility totals include more than the static hub GeoJSON; counts should not be presented as interchangeable.",
+    "Operator fleet aggregates, city bus stops, depots, terminals and village-level boarding points are separate entities."
+  ],
+  "next_actions": [
+    "Extract district/depot/station/class rows from the APSRTC June-2024 official annexure.",
+    "Match official APSRTC depot names against GTFS/OSM candidate points; retain only unambiguous coordinate matches and record provenance.",
+    "Acquire equivalent official depot/station directories and dated fleet reports for every State/UT.",
+    "Add missing State/UT coverage deliberately; do not fill gaps with guessed centroids.",
+    "Add map filters for depots, terminals, stops and operator; show source and verification state in feature details.",
+    "Audit the national zoom map query and clustering so viewport results are not biased by record order."
+  ]
+}
