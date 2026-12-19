@@ -117,32 +117,51 @@ flowchart TD
 | Local environment | Docker Compose |
 | Tests and automation | Pytest, GitHub Actions |
 
+## Dedicated mode atlases & research pages
+
+| Route | Page | What is implemented |
+|---|---|---|
+| `/` | **Explore (Map-First)** | Full-viewport OpenFreeMap vector map (`light`/`dark`), custom retina transport mode icons, `3,387` clustered national bus hubs (`zoom < 8.5`), `660` OSM/DFC/HSR rail corridors, and a contextual slide-over **Atlas Inspector** drawer (no permanent right-side state sidebar) |
+| `/bus` | **National Government Bus Atlas** | 36-unit State/UT research tracker, **68** government bus organizations, **MoRTH FY 2019–22** 58-SRTU official fleet charts (`1,47,032` held / `1,06,293` operated in FY 2021–22), **75/75 ingested GTFS bus feeds** (`222,453` stops, `70,722` routes, `721,225` trips scanned), Top 10 States facility chart, and OSM cross-border `ZuPeshawar` contamination audit |
+| `/rail` | **Rail Tracks & Infrastructure Atlas** | Archival editorial infographic (`1853–2027+` chronology strip + interactive Golden Quad / EDFC / WDFC / Kavach 4.0 / MAHSR schematic), `99.6%` Broad Gauge electrification charts & UIC global comparison, CTR track renewals (`2022–25`), Kavach rollout pipeline, 19-zone electrification table, and 11-document SHA-256 vault |
+| `/metro` | **India Metro Atlas (with 3D Map)** | Interactive **3D MapLibre GL JS** view (`pitch: 56°`, tilt/orbit/rotate, toggleable 3D buildings, line isolation) for 18 GTFS metro systems, enriched with OSM `layer`/`tunnel`/`wheelchair` tags and explicit illustrative pillar disclaimer, plus route explorer, timeline, and engineering tabs |
+| `/sources` | **Research & Sources Transparency** | Live counts from disk registries, SHA-256 manifests, and DB rows (`537` unique URLs across `143` domains), separating *discovered*, *downloaded*, *processed/reviewed*, and *database verified* records — explicitly reporting `0` OCR PDFs and `0` historical images |
+| `/districts` · `/village/:id` | **District Access & Village Profiles** | Administrative access summaries, CSV exports, and honest same-day return / interchange checks |
+
 ## Current data snapshot
 
-The figures below are taken from the repository's committed [Coverage Report](docs/COVERAGE_REPORT.md), generated at **2026-12-16 16:40 UTC**. They are a snapshot of imported records, not a claim that every record is operationally verified or that every place has service.
+The figures below are queried directly from the live local database (`backend/yatramanch.db`) and committed ingestion reports. They reflect **source-imported records**, not operationally verified field coverage.
 
-| Dataset / measure | Snapshot |
+| Dataset / measure | Current count |
 |---|---:|
-| States and Union Territories | 36 |
-| Districts | 755 |
-| Villages imported | 14 |
-| Active facility records | 15,574 |
-| Facilities marked verified in that report | 0 |
-| Pending place reconciliation | 29 |
-| Import validation errors | 1,172 |
+| States and Union Territories | **36** |
+| Districts | **758** |
+| Subdistricts / Villages imported (pilot) | **14 / 14** |
+| Total facilities in DB | **22,480** |
+| Transport operators (**Bus operators**) | **119** (**68**) |
+| Operator statistics (`OperatorStatistic`) | **175** |
+| Services / Routes / Ordered stops | **314 / 439 / 4,057** |
+| Registered `DataSource` rows / `ImportJob` runs | **14 / 119** |
 
 ### Facility records by mode
 
-| Mode | Imported records |
-|---|---:|
-| Bus | 5,087 |
-| Rail | 8,697 |
-| Metro | 1,172 |
-| Air | 153 |
-| Water | 465 |
+| Mode | Imported records | Breakdown / notes |
+|---|---:|---|
+| **Bus** | **9,621** | **`3,725`** terminals · **`813`** depots · **`5,078`** stands · **`5`** village stops (`35/36` units; `Lakshadweep`: `0`) |
+| **Rail** | **9,770** | DataMeet Indian Railways stations + suburban/RRTS GTFS + `660` simplified OSM/DFC/HSR track corridors |
+| **Metro** | **2,435** | 18 GTFS metro systems + OSM station tags (`264` `layer` tags, `261` `wheelchair` tags) |
+| **Air** | **153** | OurAirports / AAI reference records |
+| **Water** | **501** | OSM India ferry terminals + Kolkata Hooghly ferry GTFS |
+
+### Key national reference datasets added
+
+- **MoRTH SRTU Performance Review PDF (2019–20 to 2021–22)**: 151-page official PDF parsed verbatim (`Annexure I`, p. 90) — **58 reporting SRTUs**, `1,51,802` (FY 19–20) → `1,48,793` (FY 20–21) → **`1,47,032`** held / **`1,06,293`** operated (`72.29%` util., FY 21–22).
+- **75 India GTFS Bus Feeds**: Downloaded (`298.8 MB`) and scanned into `gtfs_bus_ingestion_report.json` (`222,453` stops, `70,722` routes, `721,225` trips); `3,387` deduplicated depots & terminals exported to `data/processed/bus/bus_hubs_india.geojson` (`794.6 KB`).
+- **Indian Railways Parliamentary & GIS Evidence (11 sources)**: Standing Committee on Railways 8th Report (Mar 2026) & 3rd Report (Mar 2025), Lok Sabha Q. 563 (22.07.2026 — `99.6%` BG electrified), Rajya Sabha Kavach Qs (`738 RKm` Ver 4.0 live), PIB Year End Reviews 2024–25, Indian Railways Year Book 2020–21, and HDX/OSM `railways.geojson` (`99,142` track segments merged to `660` named corridors).
+- **Data quality audit**: `16` cross-border `ZuPeshawar` (Pakistan) elements caught in `osm_india_bus.json` and filtered in `ingest_osm_india.py`; `0` OCR scanned PDFs and `0` historical images explicitly reported on `/sources`.
 
 > [!WARNING]
-> These counts describe the committed report snapshot only. In particular, **15,574 source-imported facility records must not be read as 15,574 operationally verified facilities**. Check the live repository's latest [coverage report](docs/COVERAGE_REPORT.md), [source inventory](docs/DATA_SOURCES.md) and [known limitations](docs/KNOWN_LIMITATIONS.md) for current status.
+> Source-imported facility counts (**22,480**) must **not** be read as 22,480 operationally verified facilities. Check `/sources`, `docs/NATIONAL_BUS_ATLAS_REPORT.md`, `docs/RAIL_TRACKS_EVIDENCE_REPORT.md`, and [Known Limitations](docs/KNOWN_LIMITATIONS.md) for current provenance and gaps.
 
 ## Data sources and provenance
 
@@ -272,13 +291,18 @@ Open http://localhost:5173.
 
 ## API
 
-The FastAPI service exposes versioned endpoints for geography, facilities, services, villages, districts, operators, sources, coverage and administrative data workflows.
+The FastAPI service exposes versioned endpoints under `/api/v1`:
 
-- Interactive API docs: `/docs`
+- **Bus Atlas (`/api/v1/bus`)**: `/overview`, `/states`, `/organizations`, `/gtfs-feeds`, `/gtfs-report`, `/hubs`
+- **Rail Tracks Atlas (`/api/v1/rail`)**: `/tracks`, `/evidence`
+- **Metro & 3D Atlas (`/api/v1/metro`)**: `/networks`, `/lines`, `/3d-network`, `/route-explorer`, `/railway-corridors`, `/coverage`, `/expansion`
+- **Sources & Research Transparency (`/api/v1/sources`)**: `/`, `/{id}`, `/research-stats`
+- **Core Atlas**: `/geography/*`, `/facilities/*` (prioritizing bus depots/terminals at `zoom < 9.0`), `/services/*`, `/villages/*`, `/districts/*`, `/operators/*`, `/coverage/*`, `/admin/*`
+
+- Interactive API docs: http://127.0.0.1:8000/docs
 - OpenAPI schema: `/openapi.json`
-- API base path: `/api/v1`
 
-See [API Documentation](docs/API_DOCUMENTATION.md) for endpoint details.
+See [API Documentation](docs/API_DOCUMENTATION.md) for full details.
 
 ## Repository structure
 
@@ -310,19 +334,18 @@ BharatMarg/
 
 ## Tests and quality checks
 
-Run the backend tests:
+Run the backend tests (latest run: **65 passed, 0 failed**):
 
 ```bash
 cd backend
-pytest -v
+.venv/bin/python -m pytest -v
 ```
 
-Build and type-check the frontend:
+Build and type-check the frontend (latest run: **0 TypeScript errors**):
 
 ```bash
 cd frontend
-npm install
-npm run build
+npx tsc --noEmit && npm run build
 ```
 
 For spatial integration tests, use the PostgreSQL + PostGIS environment described in [Setup and Deployment](docs/SETUP_AND_DEPLOYMENT.md). A successful frontend build alone does not verify data correctness or route accuracy.
@@ -343,6 +366,9 @@ For spatial integration tests, use the PostgreSQL + PostGIS environment describe
 <summary><b>Data engineering and governance</b></summary>
 
 - [Data sources inventory](docs/DATA_SOURCES.md)
+- [National Government Bus Atlas report (36 States/UTs)](docs/NATIONAL_BUS_ATLAS_REPORT.md)
+- [Rail Tracks & Infrastructure Evidence report](docs/RAIL_TRACKS_EVIDENCE_REPORT.md)
+- [Metro Atlas Evidence Build](docs/METRO_ATLAS_EVIDENCE_BUILD.md)
 - [Ingestion pipelines](docs/INGESTION_PIPELINES.md)
 - [Data validation](docs/DATA_VALIDATION.md)
 - [Coverage report](docs/COVERAGE_REPORT.md)
@@ -361,19 +387,20 @@ For spatial integration tests, use the PostgreSQL + PostGIS environment describe
 ## Roadmap
 
 - [x] Core FastAPI, React and PostGIS-oriented project structure
-- [x] Initial transport and geography data models
-- [x] Source inventory and ingestion pipeline foundation
-- [x] Map-based exploration and core discovery pages
+- [x] Full-viewport map-first Explore UI with OpenFreeMap vector cartography, light/dark switching, custom retina mode icons & contextual slide-over inspector drawer
+- [x] National Government Bus Atlas (`/bus`): 36-unit tracker, 68 DB bus operators, MoRTH FY 2019–22 58-SRTU dataset (`1,47,032` held), 75/75 GTFS bus feeds scanned (`813` depots, `3,725` terminals ingested), and `ZuPeshawar` OSM contamination filter
+- [x] Indian Railways Tracks & Evidence Atlas (`/rail`): 11-document SHA-256 vault, archival editorial infographic, 19-zone electrification table, and 660 merged OSM/DFC/HSR track corridors on the map
+- [x] Interactive 3D Metro Atlas (`/metro`): 3D MapLibre GL JS scene with OSM `layer`/`tunnel`/`wheelchair` tags and honest illustrative elevation notice across 18 GTFS systems
+- [x] Live Research & Sources Transparency Dashboard (`/sources`)
 - [x] Zoom-aware PostGIS vector-tile endpoint and MapLibre layer configuration
-- [x] Nationwide SoI/NWIC boundary source catalog and state/UT package manifest
-- [x] Safe ZIP acquisition tooling with checksum, archive integrity and report generation
-- [ ] Download, inspect and validate SoI/NWIC packages state by state
-- [ ] Complete nationwide LGD village import and administrative reconciliation
-- [ ] Improve source verification and stale-data workflows
-- [ ] Expand operator-published route and timetable coverage
-- [ ] Complete evidence-backed village access assessment
-- [ ] Improve large-scale boundary and facility rendering
-- [ ] Expand automated PostGIS and end-to-end acceptance tests
+- [x] Nationwide SoI/NWIC boundary source catalog and safe ZIP acquisition tooling
+- [x] Automated backend test suite passing (`65/65` pytest tests, including pure-Python XML/KML/KMZ/XLSX fallback)
+- [ ] Ingest full bus route/timetable/stop sequences from the 75 downloaded GTFS ZIPs (currently depots, terminals & feed metrics are ingested)
+- [ ] Improve 3D Metro interchange & underground/elevated recall via spatial proximity matching against `osm_india_metro_routes.json`
+- [ ] Add Air & Water dedicated atlas pages
+- [ ] Implement OCR pipeline for scanned regional-language PDFs & historical infrastructure image cataloguing
+- [ ] Download, inspect and validate SoI/NWIC village boundary packages & complete nationwide LGD village import
+- [ ] Expand automated PostGIS & end-to-end browser acceptance tests
 
 The roadmap reflects the intended direction; it is not a declaration that unchecked items are complete.
 
