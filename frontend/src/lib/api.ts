@@ -2,6 +2,8 @@ import {
   DataSourceItem,
   DistrictItem,
   FacilityItem,
+  Metro3DNetworkResponse,
+  ResearchStatsResponse,
   SearchResultItem,
   ServiceSummaryItem,
   StateItem,
@@ -116,6 +118,9 @@ export const api = {
     }>('/api/v1/operators'),
   getOperatorStats: (id: number) => fetchJson<Record<string, unknown>>(`/api/v1/operators/${id}/statistics`),
   getSources: () => fetchJson<{ count: number; items: DataSourceItem[] }>('/api/v1/sources'),
+  getResearchStats: () => fetchJson<ResearchStatsResponse>('/api/v1/sources/research-stats'),
+  getMetro3DNetwork: (operatorCode: string) =>
+    fetchJson<Metro3DNetworkResponse>(`/api/v1/metro/3d-network?operator_code=${encodeURIComponent(operatorCode)}`),
   getSourceDetail: (id: number) => fetchJson<Record<string, unknown>>(`/api/v1/sources/${id}`),
   getNationalCoverage: () => fetchJson<Record<string, unknown>>('/api/v1/coverage/national'),
   getStateCoverage: (id: number) => fetchJson<Record<string, unknown>>(`/api/v1/coverage/states/${id}`),

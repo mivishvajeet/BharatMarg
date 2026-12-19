@@ -404,3 +404,291 @@ def get_metro_coverage_report():
         },
         "gtfs_coverage": gtfs_report,
     }
+
+
+_OSM_METRO_STATIONS_CACHE: list[dict] | None = None
+
+
+def _load_osm_metro_stations() -> list[dict]:
+    global _OSM_METRO_STATIONS_CACHE
+    if _OSM_METRO_STATIONS_CACHE is not None:
+        return _OSM_METRO_STATIONS_CACHE
+    osm_path = Path(settings.DATA_DIR) / "sources" / "osm_india_metro.json"
+    if not osm_path.exists():
+        _OSM_METRO_STATIONS_CACHE = []
+        return _OSM_METRO_STATIONS_CACHE
+    data = json.loads(osm_path.read_text(encoding="utf-8"))
+    out = []
+    for el in data.get("elements", []):
+        lat = el.get("lat")
+        lon = el.get("lon")
+        if lat is None or lon is None:
+            continue
+        tags = el.get("tags") or {}
+        out.append({
+            "lat": float(lat),
+            "lon": float(lon),
+            "name": tags.get("name"),
+            "layer": tags.get("layer"),
+            "level": tags.get("level"),
+            "tunnel": tags.get("tunnel"),
+            "wheelchair": tags.get("wheelchair"),
+            "ele": tags.get("ele"),
+        })
+    _OSM_METRO_STATIONS_CACHE = out
+    return _OSM_METRO_STATIONS_CACHE
+
+
+def _haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    import math
+    r = 6371000.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+
+@router.get("/3d-network")
+def get_metro_3d_network(
+    operator_code: str = Query(..., description="Operator code e.g. GTFS-DELHI, GTFS-MUMBAI, GTFS-BENGALURU"),
+    db: Session = Depends(get_db),
+):
+    """Returns a 3D-ready Metro GeoJSON bundle enriched with real OSM layer/wheelchair tags and haversine distances."""
+    metro = db.query(TransportMode).filter(TransportMode.code == "metro").first()
+    gtfs_src = db.query(DataSource).filter(DataSource.source_code == "INDIA_GTFS_METRO").first()
+    op = db.query(Operator).filter(Operator.code == operator_code).first()
+    if not metro or not gtfs_src or not op:
+        raise HTTPException(status_code=404, detail=f"Metro operator '{operator_code}' not found")
+
+    services = (
+        db.query(Service)
+        .filter(Service.mode_id == metro.id, Service.source_id == gtfs_src.id, Service.operator_id == op.id)
+        .all()
+    )
+
+    osm_stations = _load_osm_metro_stations()
+    city_info = METRO_CITY_CENTERS.get(op.code, (22.5937, 78.9629, 10.5, op.name_en, 2020))
+    c_lat, c_lon = city_info[0], city_info[1]
+    # Pre-filter OSM stations within ~80km of city center for fast matching
+    nearby_osm = [s for s in osm_stations if abs(s["lat"] - c_lat) < 0.8 and abs(s["lon"] - c_lon) < 0.8]
+
+    def _match_osm(lat: float, lon: float) -> dict | None:
+        best = None
+        best_d = 260.0  # meters
+        for s in nearby_osm:
+            if abs(s["lat"] - lat) > 0.003 or abs(s["lon"] - lon) > 0.003:
+                continue
+            d = _haversine_m(lat, lon, s["lat"], s["lon"])
+            if d < best_d:
+                best_d = d
+                best = s
+        return best
+
+    station_map: dict[int, dict] = {}
+    line_features: list[dict] = []
+    line_summaries: list[dict] = []
+    segments: list[dict] = []
+
+    for svc in services:
+        sdir = db.query(ServiceDirection).filter(ServiceDirection.service_id == svc.id).first()
+        if not sdir:
+            continue
+        route = db.query(Route).filter(Route.service_direction_id == sdir.id).first()
+        if not route:
+            continue
+        shape = db.query(RouteShape).filter(RouteShape.route_id == route.id).first()
+        geom = wkt_linestring_to_geojson(shape.geom) if shape else None
+        stops_rows = (
+            db.query(OrderedStop, Facility)
+            .join(Facility, Facility.id == OrderedStop.facility_id)
+            .filter(OrderedStop.route_id == route.id)
+            .order_by(OrderedStop.stop_sequence.asc())
+            .all()
+        )
+        # Calculate approximate corridor length from ordered stops or shape
+        length_km = 0.0
+        prev_st = None
+        ordered_list = []
+        for os_row, fac in stops_rows:
+            if prev_st is not None:
+                seg_km = round(_haversine_m(prev_st.lat, prev_st.lon, fac.lat, fac.lon) / 1000.0, 2)
+                length_km += seg_km
+                segments.append({
+                    "service_id": svc.id,
+                    "from": prev_st.name_en,
+                    "to": fac.name_en,
+                    "distance_km": seg_km,
+                })
+            prev_st = fac
+            ordered_list.append({"id": fac.id, "seq": os_row.stop_sequence, "name_en": fac.name_en, "lat": fac.lat, "lon": fac.lon})
+
+            if fac.id not in station_map:
+                osm = _match_osm(fac.lat, fac.lon)
+                layer_val = osm.get("layer") if osm else None
+                tunnel_val = osm.get("tunnel") if osm else None
+                ev_type = "unverified_elevation"
+                # Illustrative heights (meters) for 3D column visual encoding ONLY — not measured tunnel depths
+                col_height = 65
+                col_color_role = "unverified"
+                if tunnel_val == "yes" or (layer_val is not None and str(layer_val).startswith("-")):
+                    ev_type = "osm_verified_underground"
+                    col_height = 28
+                    col_color_role = "underground"
+                elif layer_val is not None and str(layer_val) not in {"0", ""}:
+                    try:
+                        if float(layer_val) > 0:
+                            ev_type = "osm_verified_elevated"
+                            col_height = 120
+                            col_color_role = "elevated"
+                    except ValueError:
+                        pass
+                elif layer_val == "0":
+                    ev_type = "osm_verified_at_grade"
+                    col_height = 48
+                    col_color_role = "at_grade"
+
+                station_map[fac.id] = {
+                    "facility_id": fac.id,
+                    "name_en": fac.name_en,
+                    "lat": fac.lat,
+                    "lon": fac.lon,
+                    "osm_layer": layer_val,
+                    "osm_level": osm.get("level") if osm else None,
+                    "osm_tunnel": tunnel_val,
+                    "wheelchair": osm.get("wheelchair") if osm else None,
+                    "elevation_evidence": ev_type,
+                    "height_m_illustrative": col_height,
+                    "elevation_role": col_color_role,
+                    "lines": [],
+                }
+            station_map[fac.id]["lines"].append({
+                "service_id": svc.id,
+                "line_name": svc.name_en,
+                "color": svc.line_color or "#0F766E",
+            })
+
+        color = svc.line_color or "#0F766E"
+        line_summaries.append({
+            "service_id": svc.id,
+            "line_name": svc.name_en,
+            "color": color,
+            "stop_count": len(ordered_list),
+            "approx_length_km": round(length_km, 2),
+            "opening_date": svc.opening_date.isoformat() if svc.opening_date else str(city_info[4]),
+            "stops": ordered_list,
+        })
+        if geom:
+            line_features.append({
+                "type": "Feature",
+                "geometry": geom,
+                "properties": {
+                    "service_id": svc.id,
+                    "line_name": svc.name_en,
+                    "color": color,
+                    "stop_count": len(ordered_list),
+                    "approx_length_km": round(length_km, 2),
+                    "status": "operational",
+                },
+            })
+
+    # Build 3D extruded station pillars (small ~40m square footprint polygon centered on each station)
+    pillar_features: list[dict] = []
+    point_features: list[dict] = []
+    stats = {
+        "total_stations": len(station_map),
+        "interchange_count": 0,
+        "osm_underground_count": 0,
+        "osm_elevated_count": 0,
+        "osm_at_grade_count": 0,
+        "unverified_elevation_count": 0,
+        "wheelchair_tagged_count": 0,
+    }
+
+    for st in station_map.values():
+        is_ic = len(st["lines"]) >= 2
+        if is_ic:
+            stats["interchange_count"] += 1
+        ev = st["elevation_evidence"]
+        if ev == "osm_verified_underground":
+            stats["osm_underground_count"] += 1
+        elif ev == "osm_verified_elevated":
+            stats["osm_elevated_count"] += 1
+        elif ev == "osm_verified_at_grade":
+            stats["osm_at_grade_count"] += 1
+        else:
+            stats["unverified_elevation_count"] += 1
+        if st["wheelchair"]:
+            stats["wheelchair_tagged_count"] += 1
+
+        primary_color = st["lines"][0]["color"] if st["lines"] else "#0F766E"
+        line_names = ", ".join(l["line_name"] for l in st["lines"])
+        # Interchanges rise slightly taller for clear visual hierarchy (illustrative encoding)
+        display_height = st["height_m_illustrative"] + (55 if is_ic else 0)
+        props = {
+            "facility_id": st["facility_id"],
+            "name_en": st["name_en"],
+            "lat": st["lat"],
+            "lon": st["lon"],
+            "is_interchange": is_ic,
+            "line_count": len(st["lines"]),
+            "line_names": line_names,
+            "primary_color": primary_color,
+            "elevation_evidence": ev,
+            "elevation_role": st["elevation_role"],
+            "osm_layer": st["osm_layer"],
+            "osm_tunnel": st["osm_tunnel"],
+            "wheelchair": st["wheelchair"],
+            "height_m": display_height,
+        }
+        point_features.append({
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [st["lon"], st["lat"]]},
+            "properties": props,
+        })
+        d_lat = 0.00048 if is_ic else 0.00034
+        d_lon = 0.00052 if is_ic else 0.00037
+        pillar_features.append({
+            "type": "Feature",
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [[
+                    [st["lon"] - d_lon, st["lat"] - d_lat],
+                    [st["lon"] + d_lon, st["lat"] - d_lat],
+                    [st["lon"] + d_lon, st["lat"] + d_lat],
+                    [st["lon"] - d_lon, st["lat"] + d_lat],
+                    [st["lon"] - d_lon, st["lat"] - d_lat],
+                ]],
+            },
+            "properties": props,
+        })
+
+    # Pull matching future/under-construction corridors from CSV (never mixed with operational lines)
+    future_corridors = []
+    fc_path = Path(settings.DATA_DIR) / "sources" / "metro_future_corridors.csv"
+    city_key = city_info[3].lower().split()[0]
+    if fc_path.exists():
+        import csv as _csv
+        with fc_path.open(encoding="utf-8") as f:
+            for row in _csv.DictReader(f):
+                row_city = (row.get("city") or row.get("system") or "").lower()
+                if city_key in row_city:
+                    future_corridors.append(row)
+
+    return {
+        "operator_code": op.code,
+        "operator_name": op.name_en,
+        "city_name": city_info[3],
+        "center": {"lat": c_lat, "lon": c_lon, "zoom": max(city_info[2], 11.2)},
+        "elevation_disclaimer": (
+            "3D pillar heights are illustrative visual encodings distinguishing OSM-tagged elevated, "
+            "at-grade, underground, and unverified stations. Exact tunnel depth or viaduct height is NOT fabricated."
+        ),
+        "stats": stats,
+        "lines": line_summaries,
+        "lines_geojson": {"type": "FeatureCollection", "features": line_features},
+        "stations_geojson": {"type": "FeatureCollection", "features": point_features},
+        "pillars_geojson": {"type": "FeatureCollection", "features": pillar_features},
+        "segments_count": len(segments),
+        "future_corridors": future_corridors,
+    }

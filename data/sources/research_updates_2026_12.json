@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "recorded_date": "2026-12-19",
+  "description": "Verified metro and high-speed rail engineering updates gathered via official portals and PIB releases.",
+  "items": [
+    {
+      "id": "mmrcl_line3_aqua_2025",
+      "category": "metro",
+      "system": "Mumbai Metro Line 3 (Aqua Line)",
+      "operator": "MMRCL",
+      "status": "operational",
+      "route_length_km": 33.5,
+      "stations_total": 27,
+      "stations_underground": 26,
+      "stations_at_grade": 1,
+      "stations_elevated": 0,
+      "termini": "Aarey JVLR – Cuffe Parade",
+      "milestone_date": "2025-10",
+      "notes": "26 underground stations and 1 at-grade station (Aarey JVLR); final phase to Cuffe Parade opened October 2025.",
+      "source_url": "https://www.mmrcl.com/",
+      "verification_status": "web_verified_official_and_press"
+    },
+    {
+      "id": "bmrcl_yellow_line_2025",
+      "category": "metro",
+      "system": "Namma Metro Yellow Line (Bengaluru)",
+      "operator": "BMRCL",
+      "status": "operational",
+      "route_length_km": 19.15,
+      "stations_total": 16,
+      "stations_underground": 0,
+      "stations_at_grade": 0,
+      "stations_elevated": 16,
+      "termini": "RV Road – Delta Electronics Bommasandra",
+      "milestone_date": "2025-08-10",
+      "notes": "Fully elevated corridor with interchanges at RV Road (Green), Jayadeva Hospital (Pink), and Central Silk Board (Blue).",
+      "source_url": "https://www.pib.gov.in/",
+      "verification_status": "web_verified_official_and_press"
+    },
+    {
+      "id": "nhsrcl_mahsr_progress_2026",
+      "category": "hsr",
+      "system": "Mumbai–Ahmedabad High Speed Rail (MAHSR)",
+      "operator": "NHSRCL",
+      "status": "under_construction",
+      "route_length_km": 508,
+      "viaduct_completed_km": 376,
+      "piers_completed_km": 460,
+      "track_linking_km": 116,
+      "noise_barriers_km": 303,
+      "river_bridges_completed": 18,
+      "steel_bridges_completed": 16,
+      "ohe_energised_section": "Surat–Bilimora (50 km, 2026-11-20)",
+      "milestone_date": "2026-11-20",
+      "notes": "4 of 8 mountain tunnels excavated; 21 km underground/undersea BKC–Shilphata tunnel underway. Discrepancy noted: SCR 8th Report (Mar 2026) cites Surat–Vapi 97 km Aug 2027 target; late-2026 press reports cite Surat–Bilimora priority run Aug–Sep 2027.",
+      "source_url": "https://www.pib.gov.in/",
+      "verification_status": "web_verified_with_discrepancy_documented"
+    },
+    {
+      "id": "dmrc_annual_reports_2023_25",
+      "category": "metro",
+      "system": "Delhi Metro Rail Corporation",
+      "operator": "DMRC",
+      "status": "published_reference",
+      "notes": "Annual Reports 2023-24 and 2024-25 indexed on official portal (Directors' Report, Audited Accounts, CAG comments).",
+      "source_url": "https://delhimetrorail.com/",
+      "verification_status": "portal_verified_manual_download"
+    }
+  ]
+}

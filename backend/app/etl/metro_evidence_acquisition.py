@@ -179,9 +179,55 @@ def _coordinates(text: str) -> list[list[float]]:
     return points
 
 
+def _parse_xml_bytes(data: bytes) -> ET.Element:
+    """Parse XML via ElementTree, falling back to a minimal pure-Python parser if pyexpat is unavailable."""
+    try:
+        return ET.fromstring(data)
+    except ImportError:
+        text = data.decode("utf-8", errors="replace")
+        # Strip XML declarations and comments
+        text = re.sub(r"<\?.*?\?>", "", text, flags=re.S)
+        text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+        token_re = re.compile(r"<(/?)([^\s/>]+)([^>]*?)(/?)>|([^<]+)", re.S)
+        attr_re = re.compile(r'([^\s=]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\')')
+        stack: list[ET.Element] = []
+        root: ET.Element | None = None
+        for m in token_re.finditer(text):
+            closing, tag, raw_attrs, self_close, char_data = m.groups()
+            if char_data is not None:
+                if stack:
+                    last = stack[-1]
+                    if len(last):
+                        last[-1].tail = (last[-1].tail or "") + char_data
+                    else:
+                        last.text = (last.text or "") + char_data
+                continue
+            local = tag.split(":", 1)[1] if ":" in tag else tag
+            qtag = f"{{fallback}}{local}"
+            if closing:
+                if stack:
+                    stack.pop()
+                continue
+            attrib = {}
+            for am in attr_re.finditer(raw_attrs or ""):
+                k, v1, v2 = am.groups()
+                k_clean = k.split(":", 1)[1] if ":" in k else k
+                attrib[f"{{fallback}}{k_clean}" if ":" in k else k_clean] = v1 if v1 is not None else v2
+            el = ET.Element(qtag, attrib)
+            if stack:
+                stack[-1].append(el)
+            else:
+                root = el
+            if not self_close:
+                stack.append(el)
+        if root is None:
+            raise ValueError("Empty or invalid XML document")
+        return root
+
+
 def kml_to_geojson_bytes(kml_bytes: bytes, source_id: str = "unknown") -> bytes:
     """Convert KML Point/LineString/Polygon placemarks to a GeoJSON FeatureCollection."""
-    root = ET.fromstring(kml_bytes)
+    root = _parse_xml_bytes(kml_bytes)
     features: list[dict[str, Any]] = []
     for placemark in root.findall(".//{*}Placemark"):
         name_el = placemark.find("./{*}name")
@@ -241,10 +287,10 @@ def extract_xlsx(path: Path) -> dict[str, Any]:
         names = set(archive.namelist())
         shared: list[str] = []
         if "xl/sharedStrings.xml" in names:
-            root = ET.fromstring(archive.read("xl/sharedStrings.xml"))
+            root = _parse_xml_bytes(archive.read("xl/sharedStrings.xml"))
             shared = ["".join(t.text or "" for t in item.findall(".//{*}t")) for item in root.findall("./{*}si")]
-        workbook = ET.fromstring(archive.read("xl/workbook.xml"))
-        rels = ET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+        workbook = _parse_xml_bytes(archive.read("xl/workbook.xml"))
+        rels = _parse_xml_bytes(archive.read("xl/_rels/workbook.xml.rels"))
         rel_map = {rel.attrib["Id"]: rel.attrib["Target"] for rel in rels}
         sheet_results = []
         for sheet in workbook.findall(".//{*}sheet"):
@@ -257,7 +303,7 @@ def extract_xlsx(path: Path) -> dict[str, Any]:
             sheet_path = target if target.startswith("xl/") else f"xl/{target}"
             if sheet_path not in names:
                 continue
-            xml = ET.fromstring(archive.read(sheet_path))
+            xml = _parse_xml_bytes(archive.read(sheet_path))
             csv_path = output_dir / (re.sub(r"[^A-Za-z0-9._-]+", "_", sheet_name) + ".csv")
             row_count = 0
             with csv_path.open("w", newline="", encoding="utf-8") as handle:

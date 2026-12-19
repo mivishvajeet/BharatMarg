@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ExternalLink, GitCommitHorizontal, MapPin, Train } from 'lucide-react';
+import { Box, ExternalLink, GitCommitHorizontal, MapPin, Train, ArrowRight } from 'lucide-react';
+import { Metro3DMap } from '../components/Metro3DMap';
 import { api } from '../lib/api';
 import { formatIndianNumber } from '../lib/format';
+import { Metro3DNetworkResponse } from '../types';
 
 export function MetroAtlasPage() {
   const [networks, setNetworks] = useState<any[]>([]);
@@ -13,7 +15,13 @@ export function MetroAtlasPage() {
   const [manufacturingFacilities, setManufacturingFacilities] = useState<any[]>([]);
   const [engineeringCentres, setEngineeringCentres] = useState<any[]>([]);
   const [technologyPartnerships, setTechnologyPartnerships] = useState<any[]>([]);
-  const [tab, setTab] = useState<'explorer' | 'timeline' | 'route' | 'engineering'>('explorer');
+  const [tab, setTab] = useState<'3d' | 'explorer' | 'timeline' | 'route' | 'engineering'>('3d');
+  const [selected3DCity, setSelected3DCity] = useState<string>('GTFS-DELHI');
+  const [metro3D, setMetro3D] = useState<Metro3DNetworkResponse | null>(null);
+  const [loading3D, setLoading3D] = useState(false);
+  const [selected3DLineId, setSelected3DLineId] = useState<number | null>(null);
+  const [selected3DStation, setSelected3DStation] = useState<Record<string, string | number | boolean | null> | null>(null);
+  const [theme3D, setTheme3D] = useState<'light' | 'dark'>('light');
 
   // Route explorer state
   const [fromQuery, setFromQuery] = useState('Rajiv Chowk');
@@ -35,6 +43,18 @@ export function MetroAtlasPage() {
     api.getMetroEngineeringCentres().then((r) => setEngineeringCentres(r.items)).catch(() => {});
     api.getMetroTechnologyPartnerships().then((r) => setTechnologyPartnerships(r.items)).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!selected3DCity) return;
+    setLoading3D(true);
+    setSelected3DLineId(null);
+    setSelected3DStation(null);
+    api
+      .getMetro3DNetwork(selected3DCity)
+      .then(setMetro3D)
+      .catch(() => setMetro3D(null))
+      .finally(() => setLoading3D(false));
+  }, [selected3DCity]);
 
   const searchStations = async (q: string, setter: (items: any[]) => void) => {
     if (q.trim().length < 2) return;
@@ -101,8 +121,9 @@ export function MetroAtlasPage() {
       )}
 
       {/* Sub-navigation tabs */}
-      <div className="flex gap-2 border-b border-slate-200 pb-2">
+      <div className="flex flex-wrap gap-2 border-b border-stone-300 pb-2">
         {[
+          { id: '3d', label: '3D Interactive Map' },
           { id: 'explorer', label: 'Network Explorer & Compare' },
           { id: 'route', label: 'Metro Route Explorer' },
           { id: 'timeline', label: 'Infrastructure Timeline' },
@@ -111,15 +132,176 @@ export function MetroAtlasPage() {
           <button
             key={item.id}
             type="button"
-            onClick={() => setTab(item.id as 'explorer' | 'timeline' | 'route' | 'engineering')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-              tab === item.id ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
+            onClick={() => setTab(item.id as '3d' | 'explorer' | 'timeline' | 'route' | 'engineering')}
+            className={`border px-3 py-1.5 text-xs font-semibold ${
+              tab === item.id ? 'border-stone-900 bg-stone-900 text-white' : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-50'
             }`}
           >
             {item.label}
           </button>
         ))}
       </div>
+
+      {/* Tab 0: Interactive 3D Metro Map */}
+      {tab === '3d' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border border-stone-300 bg-[#FAF7F0] p-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-stone-600">
+                <Box className="h-3.5 w-3.5 text-teal-800" />
+                Select City (3D):
+              </span>
+              {networks.map((n) => (
+                <button
+                  key={n.code}
+                  type="button"
+                  onClick={() => setSelected3DCity(n.code)}
+                  className={`border px-2 py-1 text-[11px] font-medium ${
+                    selected3DCity === n.code
+                      ? 'border-teal-800 bg-teal-800 text-white'
+                      : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-100'
+                  }`}
+                >
+                  {n.city_name} ({n.line_count})
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setTheme3D(theme3D === 'light' ? 'dark' : 'light')}
+              className="border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-800 hover:bg-stone-100"
+            >
+              {theme3D === 'light' ? 'Dark 3D' : 'Light 3D'}
+            </button>
+          </div>
+
+          {loading3D && (
+            <div className="border border-stone-300 bg-white p-10 text-center text-sm text-stone-500">
+              Loading 3D Metro alignment and OSM structural tags...
+            </div>
+          )}
+
+          {!loading3D && metro3D && (
+            <div className="grid gap-4 lg:grid-cols-12">
+              <div className="space-y-3 lg:col-span-8">
+                <Metro3DMap
+                  data={metro3D}
+                  theme={theme3D}
+                  selectedServiceId={selected3DLineId}
+                  onSelectStation={setSelected3DStation}
+                />
+                <div className="border border-amber-200 bg-[#FAF7F0] px-3 py-2 text-[11px] text-stone-600">
+                  <strong>Methodology &amp; Honesty Note:</strong> {metro3D.elevation_disclaimer}
+                </div>
+              </div>
+
+              <div className="space-y-3 lg:col-span-4">
+                {/* Elevation Evidence Breakdown */}
+                <div className="border border-stone-300 bg-white p-3.5">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-stone-500">
+                    {metro3D.city_name} · OSM Evidence Breakdown
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                    <div className="border border-stone-200 bg-stone-50 p-2">
+                      <div className="text-[10px] text-stone-500">Stations</div>
+                      <div className="font-mono text-base font-bold text-stone-900">{metro3D.stats.total_stations}</div>
+                    </div>
+                    <div className="border border-stone-200 bg-stone-50 p-2">
+                      <div className="text-[10px] text-stone-500">Interchanges</div>
+                      <div className="font-mono text-base font-bold text-amber-800">{metro3D.stats.interchange_count}</div>
+                    </div>
+                    <div className="border border-stone-200 bg-stone-50 p-2">
+                      <div className="text-[10px] text-stone-500">OSM Elevated</div>
+                      <div className="font-mono text-sm font-bold text-teal-800">{metro3D.stats.osm_elevated_count}</div>
+                    </div>
+                    <div className="border border-stone-200 bg-stone-50 p-2">
+                      <div className="text-[10px] text-stone-500">OSM Underground</div>
+                      <div className="font-mono text-sm font-bold text-blue-900">{metro3D.stats.osm_underground_count}</div>
+                    </div>
+                    <div className="border border-stone-200 bg-stone-50 p-2">
+                      <div className="text-[10px] text-stone-500">Wheelchair Tagged</div>
+                      <div className="font-mono text-sm font-bold text-emerald-700">{metro3D.stats.wheelchair_tagged_count}</div>
+                    </div>
+                    <div className="border border-stone-200 bg-stone-50 p-2">
+                      <div className="text-[10px] text-stone-500">Elevation Unverified</div>
+                      <div className="font-mono text-sm font-bold text-stone-600">{metro3D.stats.unverified_elevation_count}</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Clicked 3D Station Details */}
+                {selected3DStation && (
+                  <div className="border border-teal-700 bg-teal-50/40 p-3.5 text-xs">
+                    <div className="font-mono text-[10px] font-bold uppercase text-teal-900">Selected 3D Station</div>
+                    <div className="mt-1 font-serif text-base font-bold text-stone-900">{String(selected3DStation.name_en)}</div>
+                    <div className="text-stone-700">{String(selected3DStation.line_names)}</div>
+                    <div className="mt-1 text-[11px] text-stone-600">
+                      Evidence: {String(selected3DStation.elevation_evidence)}
+                      {selected3DStation.osm_layer ? ` (layer ${String(selected3DStation.osm_layer)})` : ''}
+                      {selected3DStation.wheelchair ? ` · Wheelchair: ${String(selected3DStation.wheelchair)}` : ''}
+                    </div>
+                  </div>
+                )}
+
+                {/* Lines Filter List */}
+                <div className="border border-stone-300 bg-white p-3.5">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-stone-500">
+                      Operational Lines ({metro3D.lines.length})
+                    </span>
+                    {selected3DLineId && (
+                      <button
+                        type="button"
+                        onClick={() => setSelected3DLineId(null)}
+                        className="text-[11px] font-semibold text-teal-800 hover:underline"
+                      >
+                        Show all
+                      </button>
+                    )}
+                  </div>
+                  <div className="max-h-60 space-y-1.5 overflow-y-auto pr-1">
+                    {metro3D.lines.map((ln) => (
+                      <button
+                        key={ln.service_id}
+                        type="button"
+                        onClick={() => setSelected3DLineId(selected3DLineId === ln.service_id ? null : ln.service_id)}
+                        className={`flex w-full items-center justify-between border px-2.5 py-2 text-left text-xs ${
+                          selected3DLineId === ln.service_id ? 'border-stone-900 bg-stone-100' : 'border-stone-200 bg-white hover:border-stone-400'
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="h-3 w-3 shrink-0" style={{ backgroundColor: ln.color }} />
+                          <span className="truncate font-semibold text-stone-900">{ln.line_name}</span>
+                        </div>
+                        <span className="ml-2 shrink-0 font-mono text-[10px] text-stone-500">
+                          {ln.stop_count} stns · ~{ln.approx_length_km} km
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Under Construction / Planned Corridors (strictly separated) */}
+                {metro3D.future_corridors.length > 0 && (
+                  <div className="border border-rose-200 bg-rose-50/40 p-3.5 text-xs">
+                    <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-rose-900">
+                      Under Construction / Planned ({metro3D.future_corridors.length})
+                    </div>
+                    <div className="mt-1.5 max-h-36 space-y-1 overflow-y-auto">
+                      {metro3D.future_corridors.slice(0, 6).map((fc, idx) => (
+                        <div key={idx} className="border-b border-rose-100 pb-1 last:border-b-0">
+                          <div className="font-medium text-stone-900">{fc.corridor_name || fc.line_name || fc.name}</div>
+                          <div className="text-[10px] text-stone-600">{fc.status || fc.project_status || 'Planned / DPR'}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Tab 1: Network Explorer & City Comparison */}
       {tab === 'explorer' && (
