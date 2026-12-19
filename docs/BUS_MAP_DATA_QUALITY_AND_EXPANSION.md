@@ -53,6 +53,14 @@ GSRTC's About page states 16 divisions, 127 depots, 226 bus stations, 1,554 pick
 - [GSRTC Achievements](https://gsrtc.in/site/downloads/innerPages/achievements.html)
 - [GSRTC division/depot directory](https://www.gsrtc.in/site/downloads/innerPages/divisions.html)
 
+## Gujarat: GSRTC official directory and map candidates
+
+GSRTC publishes two useful official directories:
+- [Division-wise depot manager directory](https://www.gsrtc.in/site/downloads/innerPages/divisions.html), last updated 10-Apr-2026. The extracted register contains 128 Depot Manager entries across 16 divisions and 125 distinct name strings. Three entries are labelled Volvo. The corporation's About page separately states 127 depots. These are source-specific counts and are not treated as a reconciled depot census. The depot inventory is in `data/sources/gsrtc_official_depot_inventory.csv`; no depot coordinates are inferred from the division's location field.
+- [Bus and booking enquiry directory](https://gsrtc.in/site/downloads/innerPages/busEnquiry.html), last updated 08-Aug-2026. The extraction contains 267 entries across 16 divisions: 140 bus stations/stands/ports, 124 control points and 3 service points. The normalized list is in `data/sources/gsrtc_bus_station_enquiry_inventory.csv`.
+
+Seven GSRTC bus-station records have been matched to uniquely named OSM candidates and added to the map with explicit `osm_candidate_unverified` status. The candidates are Dhandhuka, Bharuch, Dwarka, Dhrol, Mahesana Old, Patan and Anand New. OSM is community-mapped coordinate evidence, not a GSRTC survey. Similar-looking but weaker matches (for example a town-only label or a different operator's city-bus stop) were not promoted to map points. The other 133 station entries and all 124 control points remain unmapped pending stronger location evidence.
+
 ## National source hierarchy
 
 - MoRTH SRTU performance review: baseline for reporting SRTU fleet held/operated, not all bus operators.
