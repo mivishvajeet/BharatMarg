@@ -172,6 +172,8 @@ export function ExplorePage({ lang }: ExplorePageProps) {
             lat: coords[1],
             lon: coords[0],
             state_id: null,
+            state_name: p.state || null,
+            source_name: 'India GTFS feed',
             district_id: null,
             village_id: null,
             is_interchange: ftype === 'bus_terminal',
@@ -494,6 +496,13 @@ export function ExplorePage({ lang }: ExplorePageProps) {
 
       {/* Full-Viewport Map Area (NO permanent right-side state sidebar!) */}
       <div className="relative flex-1 overflow-hidden">
+        {mode === 'bus' && !selectedDistrict && !selectedState && viewport.zoom < 8.5 && busHubsCache && busHubsCache.length > 0 && (
+          <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[min(92vw,390px)] border border-amber-300 bg-[#FFFCF4]/95 px-3 py-2 text-[11px] text-stone-800 shadow-sm backdrop-blur-sm">
+            <div className="font-semibold">Bus facilities · GTFS-derived map layer</div>
+            <div className="mt-0.5">{formatIndianNumber(busHubsCache.length)} depot / terminal candidates · {new Set(busHubsCache.map((f) => f.state_name).filter(Boolean)).size}/36 State/UT units represented</div>
+            <div className="mt-0.5 text-stone-600">Feed coordinates are not independently verified. Missing map coverage does not mean no bus service.</div>
+          </div>
+        )}
         <IndiaMap
           facilities={mode === 'metro' && viewport.zoom < 7.5 ? [] : facilities}
           boundaryGeojson={boundaryGeojson}
