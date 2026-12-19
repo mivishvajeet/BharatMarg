@@ -91,6 +91,8 @@ export interface FacilityItem {
   is_interchange: boolean;
   verification_status: string;
   last_verified_at: string | null;
+  state_name?: string | null;
+  source_name?: string | null;
 }
 
 export interface ServiceSummaryItem {

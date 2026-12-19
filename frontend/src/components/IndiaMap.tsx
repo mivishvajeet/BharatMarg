@@ -580,10 +580,12 @@ export function IndiaMap({
           ? '<span style="margin-left:5px;background:#FEF3C7;color:#78350F;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:600;">Interchange</span>'
           : '';
         const codeStr = p.code ? ` (${escapeHtml(p.code)})` : '';
+        const sourceNote = p.source_name ? `<div style="font-size:10px;color:#64748B;margin-top:3px;">${escapeHtml(p.source_name)} · coordinate not independently verified</div>` : '';
+        const stateNote = p.state_name ? `<div style="font-size:10px;color:#64748B;">${escapeHtml(p.state_name)}</div>` : '';
         hoverPopup
           .setLngLat([coords[0], coords[1]])
           .setHTML(
-            `<div style="font-size:12px;line-height:1.35;"><div style="font-weight:600;color:#0F172A;">${escapeHtml(p.name_en)}${codeStr}${badge}</div><div style="font-size:11px;color:#475569;text-transform:capitalize;">${escapeHtml(p.mode)} · ${escapeHtml(p.facility_type_name)}</div></div>`
+            `<div style="font-size:12px;line-height:1.35;"><div style="font-weight:600;color:#0F172A;">${escapeHtml(p.name_en)}${codeStr}${badge}</div><div style="font-size:11px;color:#475569;text-transform:capitalize;">${escapeHtml(p.mode)} · ${escapeHtml(p.facility_type_name)}</div>${stateNote}${sourceNote}</div>`
           )
           .addTo(map);
       } else if (layerId === 'metro-city-hubs-symbols') {
