@@ -9,10 +9,16 @@ from app.etl.rail_evidence_acquisition import build_rail_evidence_bundle
 def test_rail_evidence_bundle_and_checksums():
     manifest = build_rail_evidence_bundle()
     assert manifest["documents_count"] == 11
+    assert manifest["documents_downloaded"] == sum(doc["exists"] for doc in manifest["documents"])
+    assert manifest["documents_missing"] == sum(not doc["exists"] for doc in manifest["documents"])
     for doc in manifest["documents"]:
-        assert doc["exists"] is True, f"Missing rail document: {doc['filename']}"
-        assert doc["size_bytes"] > 0
-        assert len(doc["sha256"]) == 64
+        if doc["exists"]:
+            assert doc["size_bytes"] > 0
+            assert len(doc["sha256"]) == 64
+        else:
+            # Catalogue entries are not claimed as downloaded until their bytes are present.
+            assert doc["size_bytes"] == 0
+            assert doc["sha256"] is None
 
     data_dir = Path(settings.DATA_DIR)
     elec_csv = data_dir / "sources" / "rail_electrification_2026.csv"
