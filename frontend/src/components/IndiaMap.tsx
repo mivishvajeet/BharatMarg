@@ -580,7 +580,7 @@ export function IndiaMap({
           ? '<span style="margin-left:5px;background:#FEF3C7;color:#78350F;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:600;">Interchange</span>'
           : '';
         const codeStr = p.code ? ` (${escapeHtml(p.code)})` : '';
-        const sourceNote = p.mode === 'bus' ? `<div style="font-size:10px;color:#64748B;margin-top:3px;">${escapeHtml(p.source_name || 'GTFS feed')} · coordinate not independently verified</div>` : '';
+        const sourceNote = p.source_name ? `<div style="font-size:10px;color:#64748B;margin-top:3px;">${escapeHtml(p.source_name)} · coordinate not independently verified</div>` : '';
         const stateNote = p.state_name ? `<div style="font-size:10px;color:#64748B;">${escapeHtml(p.state_name)}</div>` : '';
         hoverPopup
           .setLngLat([coords[0], coords[1]])
