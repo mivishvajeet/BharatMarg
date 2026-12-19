@@ -39,7 +39,8 @@
     "Operator fleet aggregates, city bus stops, depots, terminals and village-level boarding points are separate entities.",
     "APSRTC station candidate pins use OpenStreetMap coordinates matched by name to a Jan-2026 APSRTC tender inventory; they are explicitly unverified and must not be described as official survey coordinates.",
     "GSRTC division directory counts Depot Manager roles, not a confirmed count of distinct physical depots; it differs from the corporation About page's 127-depot statement.",
-    "GSRTC bus enquiry directory mixes bus stations, control points and service points. Only named bus-station/stand/port entries are considered for mapping; control points are not automatically terminals."
+    "GSRTC bus enquiry directory mixes bus stations, control points and service points. Only named bus-station/stand/port entries are considered for mapping; control points are not automatically terminals.",
+    "MSRTC's official bus stands/depots page has mixed station, depot and traffic-control entries and visibly corrupted extracted names; it is not safe to bulk-map without manual source validation."
   ],
   "next_actions": [
     "Extract district/depot/station/class rows from the APSRTC June-2024 official annexure.",
@@ -87,6 +88,40 @@
       "unmatched_bus_station_entries": 133,
       "control_points_mapped": 0,
       "coordinate_status": "Seven OSM candidate points, all unverified; other stations and control points remain unmapped."
+    }
+  },
+  "msrtc": {
+    "division_units": {
+      "source_id": "MSRTC_DIVISIONAL_UNIT_DIRECTORY",
+      "source_last_reviewed": "2023-12-05",
+      "unit_rows": 31,
+      "unit_types": {
+        "division": 26,
+        "department": 3,
+        "section": 2
+      },
+      "note": "Administrative unit list extracted from MSRTC official divisional-office page; labels preserved as published and should not be treated as a count of operational depots."
+    },
+    "gis": {
+      "source_id": "MSRTC_GIS_PUBLIC_PORTAL",
+      "portal": "https://www.msrtc.indiagis.org/msrtc/pages/home.jsp",
+      "documented_establishment_types": [
+        "bus_depot",
+        "bus_terminus",
+        "division_office",
+        "division_workshop",
+        "region_office",
+        "central_workshop",
+        "central_training_institute",
+        "tyre_retreading_plant",
+        "central_office"
+      ],
+      "coordinate_status": "primary source identified; no coordinates imported pending public directory/export investigation"
+    },
+    "directory_page": {
+      "source_id": "MSRTC_BUS_STANDS_DEPOTS_PAGE",
+      "last_reviewed": "2023-12-05",
+      "status": "manual review required; text extraction has OCR/encoding corruption; do not import names or map points from garbled text"
     }
   }
 }
