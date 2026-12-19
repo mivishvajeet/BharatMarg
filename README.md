@@ -72,6 +72,7 @@ The bus research layer includes:
 - An indexed register of **80 India GTFS bus feeds**.
 - An APSRTC January 2026 official tender annexure with **64 bus-station records across 16 district codes**. Of these, 38 have unique OSM candidate matches (17 cross-reference existing hubs; 21 add candidate map points); five ambiguous and 21 unmatched records remain explicitly unmapped.
 - APSRTC candidate points are labelled **OSM candidate / unverified** in the map. They are not official surveyed coordinates or proof of current service. See `docs/BUS_MAP_DATA_QUALITY_AND_EXPANSION.md` and `data/sources/apsrtc_bus_station_inventory_comm3_2026.csv`.
+- GSRTC official directories add 128 depot-manager entries and 267 bus enquiry records across 16 divisions. Seven bus-station names have unique OSM candidate matches and are mapped as unverified candidates; the remaining stations/control points are not assigned guessed coordinates. See `data/sources/gsrtc_official_depot_inventory.csv` and `data/sources/gsrtc_bus_station_enquiry_inventory.csv`.
 - Source notes and state/UT-specific research gaps.
 
 The MoRTH figures are historical reporting-period statistics, not a live fleet count. Organisation-level updates collected from different years are not necessarily comparable. Indexed GTFS feeds are not proof that every state operator publishes a current, official timetable. The bus map and database should not be interpreted as a complete village-level schedule.
