@@ -4,7 +4,7 @@
   "map_layer": "data/processed/bus/bus_hubs_india.geojson",
   "ingestion_report": "data/reports/gtfs_bus_ingestion_report.json",
   "counts": {
-    "geojson_features": 3387,
+    "geojson_features": 3408,
     "distinct_name_state_pairs": 2912,
     "states_with_geojson_features": 26,
     "states_and_union_territories_in_tracker": 36,
@@ -36,7 +36,8 @@
     "Repeated name/state pairs are not automatically duplicates: similarly named facilities can exist in different towns.",
     "The national map currently represents only 26 of 36 tracked State/UT units; absence of points is not evidence of no bus service.",
     "Database facility totals include more than the static hub GeoJSON; counts should not be presented as interchangeable.",
-    "Operator fleet aggregates, city bus stops, depots, terminals and village-level boarding points are separate entities."
+    "Operator fleet aggregates, city bus stops, depots, terminals and village-level boarding points are separate entities.",
+    "APSRTC station candidate pins use OpenStreetMap coordinates matched by name to a Jan-2026 APSRTC tender inventory; they are explicitly unverified and must not be described as official survey coordinates."
   ],
   "next_actions": [
     "Extract district/depot/station/class rows from the APSRTC June-2024 official annexure.",
@@ -51,10 +52,14 @@
     "source_as_of": "Jan-2026",
     "district_codes": 16,
     "station_rows": 64,
-    "exact_name_matches_against_existing_bus_hub_geojson": 1,
-    "accepted_coordinate_matches": 0,
-    "reason_for_zero": "The only exact name collision is 'CBS' and resolves to an existing Hyderabad/Telangana terminal, not Tirupati; it is rejected as a false match.",
-    "coordinate_status": "all 64 rows remain unmapped until independently matched to an Andhra Pradesh location",
-    "scope_note": "Tender annexure is a named station inventory for digital-screen advertising eligibility; it is not a complete APSRTC service inventory and does not by itself prove current operations."
+    "unique_name_matches_to_osm_apsrtc_candidates": 38,
+    "ambiguous_name_matches": 5,
+    "unmatched_station_rows": 21,
+    "osm_coordinate_candidates": 38,
+    "existing_hubs_within_100m": 38,
+    "new_map_candidate_features": 0,
+    "coordinate_status": "all candidate coordinates remain unverified; map labels explicitly identify OSM candidate provenance",
+    "match_rule": "Unique normalized station-name suffix match to an OSM amenity=bus_station feature with APSRTC in name or operator, within Andhra Pradesh bounding box; ambiguous matches excluded.",
+    "scope_note": "Tender annexure is an advertising-eligibility list, not a complete APSRTC service inventory or proof of current operations."
   }
 }
