@@ -186,6 +186,8 @@ def build_rail_evidence_bundle() -> dict:
     manifest = {
         "generated_for": "BharatMarg Rail Tracks & Infrastructure Evidence",
         "documents_count": len(manifest_items),
+        "documents_downloaded": sum(1 for item in manifest_items if item["exists"]),
+        "documents_missing": sum(1 for item in manifest_items if not item["exists"]),
         "documents": manifest_items,
     }
     (sources_dir / "rail_evidence_sources.json").write_text(
@@ -207,7 +209,7 @@ def build_rail_evidence_bundle() -> dict:
     md_lines = [
         "# BharatMarg — Rail Tracks & Infrastructure Evidence Report",
         "",
-        "Every figure below is extracted directly from downloaded official Ministry of Railways / Sansad / PIB documents and HDX OSM datasets stored in `data/sources/rail_docs/`.",
+        "This report separates the 11 catalogued sources from files physically present in `data/sources/rail_docs/`. A document is counted as downloaded only when its local bytes and SHA-256 checksum are available. Missing files are explicitly marked MISSING; the metrics below are transcribed from the cited official source records and should be revalidated against local copies before treating this bundle as a fully archived evidence set.",",
         "",
         "## 1. Downloaded Source Documents & Checksums",
         "",
