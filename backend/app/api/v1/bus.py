@@ -23,8 +23,11 @@ def _load_csv(path: Path) -> list[dict]:
 @router.get("/overview")
 def get_bus_overview(db: Session = Depends(get_db)):
     sources_dir = Path(settings.DATA_DIR) / "sources"
+    reports_dir = Path(settings.DATA_DIR) / "reports"
     manifest_path = sources_dir / "bus_evidence_sources.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    gtfs_rep_path = reports_dir / "gtfs_bus_ingestion_report.json"
+    gtfs_rep = json.loads(gtfs_rep_path.read_text(encoding="utf-8")) if gtfs_rep_path.exists() else {}
 
     orgs = _load_csv(sources_dir / "bus_organizations_india.csv")
     states = _load_csv(sources_dir / "bus_36_states_ut_tracker.csv")
@@ -68,14 +71,36 @@ def get_bus_overview(db: Session = Depends(get_db)):
         "organizations_by_category": by_category,
         "db_bus_operators": db_ops_total,
         "db_bus_facilities": db_fac_total,
+        "db_bus_depots": gtfs_rep.get("total_bus_depots_in_db", 0),
+        "db_bus_terminals": gtfs_rep.get("total_bus_terminals_in_db", 0),
         "db_states_with_bus_facilities": sum(1 for s in states if int(s["db_bus_facilities"] or 0) > 0),
         "db_states_missing_bus_facilities": [s["state_ut"] for s in states if int(s["db_bus_facilities"] or 0) == 0],
         "gtfs_bus_feeds_indexed": manifest.get("gtfs_bus_feeds_indexed", 0),
+        "gtfs_feeds_ingested": gtfs_rep.get("feeds_ingested", 0),
+        "gtfs_total_stops_scanned": gtfs_rep.get("total_stops_scanned_in_zips", 0),
+        "gtfs_total_routes": gtfs_rep.get("total_routes_in_zips", 0),
+        "gtfs_total_trips": gtfs_rep.get("total_trips_in_zips", 0),
         "osm_bus_audit": manifest.get("osm_bus_audit", {}),
         "morth_3yr_totals": morth_3yr,
         "top_states_by_morth_fleet_2022": top_states,
         "source_manifest": manifest.get("files", []),
     }
+
+
+@router.get("/gtfs-report")
+def get_bus_gtfs_report():
+    rep_path = Path(settings.DATA_DIR) / "reports" / "gtfs_bus_ingestion_report.json"
+    if not rep_path.exists():
+        return {"feeds_processed": 0, "feeds_ingested": 0, "feeds": []}
+    return json.loads(rep_path.read_text(encoding="utf-8"))
+
+
+@router.get("/hubs")
+def get_bus_hubs_geojson():
+    hubs_path = Path(settings.DATA_DIR) / "processed" / "bus" / "bus_hubs_india.geojson"
+    if not hubs_path.exists():
+        return {"type": "FeatureCollection", "features": []}
+    return json.loads(hubs_path.read_text(encoding="utf-8"))
 
 
 @router.get("/states")

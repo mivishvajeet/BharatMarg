@@ -278,9 +278,15 @@ export interface BusOverviewResponse {
   organizations_by_category: Record<string, number>;
   db_bus_operators: number;
   db_bus_facilities: number;
+  db_bus_depots?: number;
+  db_bus_terminals?: number;
   db_states_with_bus_facilities: number;
   db_states_missing_bus_facilities: string[];
   gtfs_bus_feeds_indexed: number;
+  gtfs_feeds_ingested?: number;
+  gtfs_total_stops_scanned?: number;
+  gtfs_total_routes?: number;
+  gtfs_total_trips?: number;
   osm_bus_audit: {
     total_elements?: number;
     cross_border_contaminated_zupeshawar?: number;
@@ -314,4 +320,32 @@ export interface BusGtfsFeedItem {
   stops?: number;
   trips?: number;
   agencies?: string[];
+}
+
+export interface BusGtfsReportFeed {
+  feed_id: string;
+  name?: string;
+  state: string;
+  status: string;
+  stops_in_zip?: number;
+  depots_found?: number;
+  terminals_found?: number;
+  stands_in_zip?: number;
+  new_hubs_inserted?: number;
+  routes_count?: number;
+  trips_count?: number;
+  size_bytes?: number;
+  sha256?: string;
+}
+
+export interface BusGtfsReportResponse {
+  feeds_processed: number;
+  feeds_ingested: number;
+  total_stops_scanned_in_zips?: number;
+  total_depots_found?: number;
+  total_terminals_found?: number;
+  total_routes_in_zips?: number;
+  total_trips_in_zips?: number;
+  unique_hubs_in_geojson?: number;
+  feeds: BusGtfsReportFeed[];
 }

@@ -82,7 +82,20 @@ def list_facilities(
             q = q.filter(Facility.facility_type_id.in_(major_ft_ids))
 
     total = q.count()
-    rows = q.order_by(Facility.is_interchange.desc(), Facility.id.asc()).offset(offset).limit(limit).all()
+    # Prioritize terminals/depots/hubs before smaller stands when viewport is truncated
+    if mode and mode.lower() == "bus" and zoom < 9.0:
+        hub_ft_ids = [
+            ft.id for ft in ft_by_id.values()
+            if ft.code in {"bus_terminal", "bus_depot"}
+        ]
+        if hub_ft_ids:
+            from sqlalchemy import case
+            priority = case((Facility.facility_type_id.in_(hub_ft_ids), 0), else_=1)
+            rows = q.order_by(priority.asc(), Facility.is_interchange.desc(), Facility.id.asc()).offset(offset).limit(limit).all()
+        else:
+            rows = q.order_by(Facility.is_interchange.desc(), Facility.id.asc()).offset(offset).limit(limit).all()
+    else:
+        rows = q.order_by(Facility.is_interchange.desc(), Facility.id.asc()).offset(offset).limit(limit).all()
 
     return {
         "total": total,

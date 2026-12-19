@@ -5,6 +5,7 @@ import { api } from '../lib/api';
 import { formatIndianNumber } from '../lib/format';
 import {
   BusGtfsFeedItem,
+  BusGtfsReportResponse,
   BusOrganizationItem,
   BusOverviewResponse,
   BusStateTrackerItem,
@@ -15,6 +16,7 @@ export function BusAtlasPage() {
   const [states, setStates] = useState<BusStateTrackerItem[]>([]);
   const [orgs, setOrgs] = useState<BusOrganizationItem[]>([]);
   const [feeds, setFeeds] = useState<BusGtfsFeedItem[]>([]);
+  const [gtfsReport, setGtfsReport] = useState<BusGtfsReportResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,6 +31,7 @@ export function BusAtlasPage() {
       api.getBusStates().then((r) => setStates(r.items)),
       api.getBusOrganizations().then((r) => setOrgs(r.items)),
       api.getBusGtfsFeeds().then((r) => setFeeds(r.items)),
+      api.getBusGtfsReport().then(setGtfsReport),
     ])
       .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load bus atlas'))
       .finally(() => setLoading(false));
@@ -62,14 +65,22 @@ export function BusAtlasPage() {
 
   const filteredFeeds = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return feeds;
-    return feeds.filter(
+    const rows = gtfsReport?.feeds || [];
+    if (!q) return rows;
+    return rows.filter(
       (f) =>
-        f.id.toLowerCase().includes(q) ||
+        f.feed_id.toLowerCase().includes(q) ||
         (f.name || '').toLowerCase().includes(q) ||
         (f.state || '').toLowerCase().includes(q)
     );
-  }, [feeds, search]);
+  }, [gtfsReport, search]);
+
+  const topStatesByDbFacilities = useMemo(() => {
+    return [...states]
+      .sort((a, b) => (Number(b.db_bus_facilities) || 0) - (Number(a.db_bus_facilities) || 0))
+      .slice(0, 10);
+  }, [states]);
+  const maxDbFac = Math.max(1, ...topStatesByDbFacilities.map((s) => Number(s.db_bus_facilities) || 0));
 
   const maxTopFleet = useMemo(() => {
     const arr = overview?.top_states_by_morth_fleet_2022 || [];
@@ -153,31 +164,32 @@ export function BusAtlasPage() {
 
             <div className="border border-stone-300 bg-[#FAF7F0] p-4">
               <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-stone-600">
-                Geographic Coverage
+                Bus Depots &amp; Stations in DB
               </div>
               <div className="mt-2 font-serif text-3xl font-bold text-stone-900">
-                {overview.states_uts_tracked}/36
+                {formatIndianNumber(overview.db_bus_facilities)}
               </div>
-              <div className="mt-1 text-xs text-stone-600">
-                {formatIndianNumber(overview.db_bus_facilities)} bus facilities ({overview.db_states_with_bus_facilities}/36 units)
+              <div className="mt-1 text-xs text-stone-700">
+                <strong>{formatIndianNumber(overview.db_bus_depots || 0)}</strong> depots ·{' '}
+                <strong>{formatIndianNumber(overview.db_bus_terminals || 0)}</strong> terminals
               </div>
               <div className="mt-2 border-t border-stone-300 pt-1.5 font-mono text-[10px] text-stone-500">
-                0 DB bus facilities: {overview.db_states_missing_bus_facilities.join(', ') || 'None'}
+                {overview.db_states_with_bus_facilities}/36 units · 0 in {overview.db_states_missing_bus_facilities.join(', ') || 'None'}
               </div>
             </div>
 
             <div className="border border-stone-300 bg-[#FAF7F0] p-4">
               <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-stone-600">
-                GTFS Bus Feeds Indexed
+                GTFS Bus Feeds Ingested
               </div>
               <div className="mt-2 font-serif text-3xl font-bold text-teal-900">
-                {overview.gtfs_bus_feeds_indexed}
+                {overview.gtfs_feeds_ingested || 0}/{overview.gtfs_bus_feeds_indexed}
               </div>
-              <div className="mt-1 text-xs text-stone-600">
-                Statewide &amp; city bus feeds discovered
+              <div className="mt-1 text-xs text-stone-700">
+                {formatIndianNumber(overview.gtfs_total_stops_scanned || 0)} stops · {formatIndianNumber(overview.gtfs_total_routes || 0)} routes
               </div>
               <div className="mt-2 border-t border-stone-300 pt-1.5 font-mono text-[10px] text-stone-500">
-                PM-eBus Sewa: 10,000 e-buses / 115 cities target
+                {formatIndianNumber(overview.gtfs_total_trips || 0)} scheduled trips scanned
               </div>
             </div>
           </section>
@@ -251,6 +263,33 @@ export function BusAtlasPage() {
                   );
                 })}
               </div>
+            </div>
+          </section>
+
+          {/* Top 10 States by DB Geocoded Bus Depots, Terminals & Stands */}
+          <section className="border border-stone-300 bg-white p-5">
+            <h2 className="font-serif text-base font-bold text-stone-900">
+              Top 10 States by Geocoded Bus Stations, Depots &amp; Terminals in BharatMarg DB
+            </h2>
+            <p className="text-[11px] text-stone-500">
+              Combined deduplicated GTFS Bus Depots/Terminals ({formatIndianNumber((overview.db_bus_depots || 0) + (overview.db_bus_terminals || 0))}) + OSM Bus Stands (excluding 16 flagged ZuPeshawar records)
+            </p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {topStatesByDbFacilities.map((s) => {
+                const val = Number(s.db_bus_facilities) || 0;
+                const pct = (val / maxDbFac) * 100;
+                return (
+                  <div key={s.state_ut} className="flex items-center gap-2 text-xs">
+                    <span className="w-32 shrink-0 truncate font-medium text-stone-800">{s.state_ut}</span>
+                    <div className="h-2.5 flex-1 bg-stone-100">
+                      <div className="h-full bg-teal-700" style={{ width: `${pct}%` }} />
+                    </div>
+                    <span className="w-14 text-right font-mono font-semibold text-stone-900">
+                      {formatIndianNumber(val)}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </section>
 
@@ -439,7 +478,7 @@ export function BusAtlasPage() {
             </div>
           )}
 
-          {/* Tab 3: 80 GTFS Bus Feeds */}
+          {/* Tab 3: Ingested GTFS Bus Feeds Matrix */}
           {tab === 'gtfs' && (
             <div className="overflow-x-auto border border-stone-300 bg-white">
               <table className="w-full text-left text-xs">
@@ -448,34 +487,38 @@ export function BusAtlasPage() {
                     <th className="px-3 py-2.5">Feed ID</th>
                     <th className="px-3 py-2.5">Name</th>
                     <th className="px-3 py-2.5">State</th>
+                    <th className="px-3 py-2.5 text-right">Stops Scanned</th>
+                    <th className="px-3 py-2.5 text-right">Depots</th>
+                    <th className="px-3 py-2.5 text-right">Terminals</th>
                     <th className="px-3 py-2.5 text-right">Routes</th>
-                    <th className="px-3 py-2.5 text-right">Stops</th>
                     <th className="px-3 py-2.5 text-right">Trips</th>
-                    <th className="px-3 py-2.5">Download</th>
+                    <th className="px-3 py-2.5">SHA-256 / Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-200">
                   {filteredFeeds.map((f) => (
-                    <tr key={f.id} className="hover:bg-stone-50">
-                      <td className="px-3 py-2 font-mono text-[11px] font-semibold text-stone-800">{f.id}</td>
-                      <td className="px-3 py-2 font-medium text-stone-900">{f.name}</td>
+                    <tr key={f.feed_id} className="hover:bg-stone-50">
+                      <td className="px-3 py-2 font-mono text-[11px] font-semibold text-stone-800">{f.feed_id}</td>
+                      <td className="px-3 py-2 font-medium text-stone-900">{f.name || f.feed_id}</td>
                       <td className="px-3 py-2 text-stone-600">{f.state}</td>
-                      <td className="px-3 py-2 text-right font-mono">{f.routes ?? '—'}</td>
-                      <td className="px-3 py-2 text-right font-mono">{f.stops ?? '—'}</td>
-                      <td className="px-3 py-2 text-right font-mono">{f.trips ? formatIndianNumber(f.trips) : '—'}</td>
-                      <td className="px-3 py-2">
-                        {f.download ? (
-                          <a href={f.download} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-teal-800 hover:underline">
-                            ZIP <ExternalLink className="h-3 w-3" />
-                          </a>
-                        ) : (
-                          '—'
-                        )}
+                      <td className="px-3 py-2 text-right font-mono">{formatIndianNumber(f.stops_in_zip || 0)}</td>
+                      <td className="px-3 py-2 text-right font-mono font-semibold text-amber-800">{f.depots_found ?? 0}</td>
+                      <td className="px-3 py-2 text-right font-mono font-semibold text-teal-800">{f.terminals_found ?? 0}</td>
+                      <td className="px-3 py-2 text-right font-mono">{formatIndianNumber(f.routes_count || 0)}</td>
+                      <td className="px-3 py-2 text-right font-mono">{formatIndianNumber(f.trips_count || 0)}</td>
+                      <td className="px-3 py-2 font-mono text-[10px]">
+                        <span className="border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-emerald-800">{f.status}</span>{' '}
+                        <span className="text-stone-400">{f.sha256 ? f.sha256.slice(0, 8) : ''}</span>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              {feeds.length > (gtfsReport?.feeds_ingested || 0) && (
+                <div className="border-t border-stone-200 bg-stone-50 px-3 py-2 text-[11px] text-stone-600">
+                  Note: {gtfsReport?.feeds_ingested || 0} of {feeds.length} indexed GTFS bus feeds have downloadable ZIP archives currently ingested.
+                </div>
+              )}
             </div>
           )}
 

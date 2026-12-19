@@ -22,3 +22,4 @@ frontend/dist/
 data/staging/soi-village-boundaries/
 data/sources/rail_docs/
 data/sources/bus_docs/
+data/sources/gtfs_bus/

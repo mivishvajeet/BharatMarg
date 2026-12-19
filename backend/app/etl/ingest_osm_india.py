@@ -81,6 +81,9 @@ def _ingest_osm_file(
 
         for idx, el in enumerate(data.get("elements", []), start=1):
             tags = el.get("tags") or {}
+            op_tag = str(tags.get("operator") or "").lower()
+            if "zupeshawar" in op_tag or "peshawar" in op_tag:
+                continue
             name = (tags.get("name:en") or tags.get("name") or "").strip()
             if not name:
                 continue

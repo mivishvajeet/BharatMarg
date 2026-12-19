@@ -74,6 +74,7 @@ export function ExplorePage({ lang }: ExplorePageProps) {
   const [villages, setVillages] = useState<VillageItem[]>([]);
 
   const [facilities, setFacilities] = useState<FacilityItem[]>([]);
+  const [busHubsCache, setBusHubsCache] = useState<FacilityItem[] | null>(null);
   const [facilityTotal, setFacilityTotal] = useState(0);
   const [facilityTruncated, setFacilityTruncated] = useState(false);
   const [selectedFacility, setSelectedFacility] = useState<FacilityDetail | null>(null);
@@ -149,11 +150,51 @@ export function ExplorePage({ lang }: ExplorePageProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entityType, entityId, states]);
 
+  // Load nationwide deduplicated GTFS bus depots & terminals (3,387 hubs) once when Bus mode is active
+  useEffect(() => {
+    if (mode !== 'bus' || busHubsCache !== null) return;
+    api
+      .getBusHubs()
+      .then((gj) => {
+        const items: FacilityItem[] = (gj.features || []).map((f, idx) => {
+          const coords = (f.geometry as GeoJSON.Point).coordinates;
+          const p = (f.properties || {}) as Record<string, string>;
+          const ftype = p.facility_type === 'bus_depot' ? 'bus_depot' : 'bus_terminal';
+          return {
+            id: -(idx + 1),
+            mode: 'bus',
+            facility_type: ftype,
+            facility_type_name: ftype === 'bus_depot' ? 'Bus Depot (GTFS)' : 'Bus Terminal / Station (GTFS)',
+            category: ftype === 'bus_depot' ? 'hub' : 'terminal',
+            name_en: p.name_en || 'Bus Hub',
+            name_local: null,
+            code: p.feed_id || null,
+            lat: coords[1],
+            lon: coords[0],
+            state_id: null,
+            district_id: null,
+            village_id: null,
+            is_interchange: ftype === 'bus_terminal',
+            verification_status: 'unverified',
+            last_verified_at: null,
+          };
+        });
+        setBusHubsCache(items);
+      })
+      .catch(() => setBusHubsCache([]));
+  }, [mode, busHubsCache]);
+
   // Fetch viewport facilities with debouncing + AbortController cancellation
   useEffect(() => {
     if (mode === 'metro' && viewport.zoom < 7.2) {
       setFacilities([]);
       setFacilityTotal(0);
+      setFacilityTruncated(false);
+      return;
+    }
+    if (mode === 'bus' && viewport.zoom < 8.5 && !selectedDistrict && !selectedState && busHubsCache && busHubsCache.length > 0) {
+      setFacilities(busHubsCache);
+      setFacilityTotal(busHubsCache.length);
       setFacilityTruncated(false);
       return;
     }
@@ -167,7 +208,7 @@ export function ExplorePage({ lang }: ExplorePageProps) {
             districtId: selectedDistrict?.id,
             bbox: viewport.bbox,
             zoom: viewport.zoom,
-            limit: 400,
+            limit: mode === 'bus' ? 1000 : 500,
           },
           controller.signal
         )
@@ -186,7 +227,7 @@ export function ExplorePage({ lang }: ExplorePageProps) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [mode, selectedState?.id, selectedDistrict?.id, viewport.bbox, viewport.zoom]);
+  }, [mode, selectedState?.id, selectedDistrict?.id, viewport.bbox, viewport.zoom, busHubsCache]);
 
   useEffect(() => {
     if (mode === 'bus' || selectedState) {
@@ -268,6 +309,10 @@ export function ExplorePage({ lang }: ExplorePageProps) {
   };
 
   const handleFacilityClick = async (fac: FacilityItem) => {
+    if (fac.id < 0) {
+      setCenterTarget({ lat: fac.lat, lon: fac.lon, zoom: 12.2 });
+      return;
+    }
     const detail = (await api.getFacility(fac.id)) as unknown as FacilityDetail;
     setSelectedFacility(detail);
     setDrawerOpen(true);

@@ -55,3 +55,20 @@ def test_bus_atlas_api_endpoints():
     feeds = client.get("/api/v1/bus/gtfs-feeds")
     assert feeds.status_code == 200
     assert feeds.json()["count"] >= 70
+
+
+def test_gtfs_bus_ingestion_report_and_hubs_endpoint():
+    client = TestClient(app)
+    rep = client.get("/api/v1/bus/gtfs-report")
+    assert rep.status_code == 200
+    body = rep.json()
+    assert body["feeds_ingested"] == 75
+    assert body["total_stops_scanned_in_zips"] > 200000
+    assert body["total_bus_depots_in_db"] >= 800
+    assert body["total_bus_terminals_in_db"] >= 3700
+
+    hubs = client.get("/api/v1/bus/hubs")
+    assert hubs.status_code == 200
+    gj = hubs.json()
+    assert gj["type"] == "FeatureCollection"
+    assert len(gj["features"]) >= 3000

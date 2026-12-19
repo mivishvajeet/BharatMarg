@@ -1,5 +1,6 @@
 import {
   BusGtfsFeedItem,
+  BusGtfsReportResponse,
   BusOrganizationItem,
   BusOverviewResponse,
   BusStateTrackerItem,
@@ -132,6 +133,8 @@ export const api = {
     ),
   getBusOrganizations: () => fetchJson<{ count: number; items: BusOrganizationItem[] }>('/api/v1/bus/organizations'),
   getBusGtfsFeeds: () => fetchJson<{ count: number; items: BusGtfsFeedItem[] }>('/api/v1/bus/gtfs-feeds'),
+  getBusGtfsReport: () => fetchJson<BusGtfsReportResponse>('/api/v1/bus/gtfs-report'),
+  getBusHubs: () => fetchJson<GeoJSON.FeatureCollection>('/api/v1/bus/hubs'),
   getSourceDetail: (id: number) => fetchJson<Record<string, unknown>>(`/api/v1/sources/${id}`),
   getNationalCoverage: () => fetchJson<Record<string, unknown>>('/api/v1/coverage/national'),
   getStateCoverage: (id: number) => fetchJson<Record<string, unknown>>(`/api/v1/coverage/states/${id}`),
