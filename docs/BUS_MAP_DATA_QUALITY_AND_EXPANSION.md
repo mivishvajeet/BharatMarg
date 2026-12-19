@@ -39,7 +39,9 @@ Other official references:
 - [APSRTC bus-station enquiry directory](https://www.apsrtc.ap.gov.in/Bus_Stations.php)
 - [APSRTC profile and at-a-glance data](https://www.apsrtc.ap.gov.in/profile.php)
 
-The initial depot-name extraction is in `data/sources/apsrtc_official_depot_inventory.csv`. Coordinates are intentionally blank until each facility can be matched to a defensible coordinate source. The directory page does not state a clear as-of date.
+The initial depot-name extraction is in `data/sources/apsrtc_official_depot_inventory.csv` (129 names). Coordinates are intentionally blank until each facility can be matched to a defensible coordinate source. The directory page does not state a clear as-of date.
+
+A newer APSRTC Tender Notification **Comm 3/2026** (Jan 2026) includes an Annexure-I with **64 bus-station rows across 16 published district codes**, stored in `data/sources/apsrtc_bus_station_inventory_comm3_2026.csv`. The annexure names the depot, bus station and class (A/B/C/Major). It is an advertising-eligibility list, not a complete bus network inventory or proof that every listed station is currently operating. An exact-name comparison against the existing national hub GeoJSON found one name collision (`CBS`), but that point belongs to Hyderabad, Telangana—not Tirupati—so it was rejected. **No station coordinates were accepted from this match.** All 64 rows remain unmapped pending independent Andhra Pradesh location evidence.
 
 APSRTC profile text contains multiple depot figures (129 in profile/history text and 126 computerized depots). These are retained as a source discrepancy, not reconciled by guesswork.
 
@@ -64,8 +66,8 @@ See `data/sources/bus_operator_official_source_register.csv` and `data/sources/b
 
 ## Next implementation sequence
 
-1. Parse APSRTC's official district/depot/station/class annexure into a normalized facility inventory.
-2. Match those records to GTFS/OSM coordinates; queue ambiguous and unmatched names rather than guessing.
+1. Compare APSRTC's 64-row January 2026 station inventory with the older June 2024 / September 2025 annexures and reconcile changes by district/depot/station/class.
+2. Match the 64 station records to GTFS/OSM coordinates only where district + station identity are unambiguous; queue ambiguous and unmatched names rather than guessing.
 3. Repeat for all 36 State/UT units, including municipal operators and city SPVs where no SRTC exists.
 4. Add map filters/legend/popup provenance for depot, terminal, station, stop and confidence state.
 5. Fix national map sampling/clustering and expose represented vs unrepresented State/UT units.
