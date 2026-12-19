@@ -26,6 +26,9 @@ def test_bus_atlas_morth_exact_totals_and_36_units():
 def test_bus_atlas_etl_is_idempotent():
     db = SessionLocal()
     try:
+        # The first run may create missing reference rows in a clean CI database.
+        # The second run must be idempotent regardless of the initial DB state.
+        ingest_bus_atlas(db)
         res = ingest_bus_atlas(db)
         assert res["operators_new"] == 0
         assert res["stats_new"] == 0
