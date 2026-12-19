@@ -209,7 +209,7 @@ def build_rail_evidence_bundle() -> dict:
     md_lines = [
         "# BharatMarg — Rail Tracks & Infrastructure Evidence Report",
         "",
-        "This report separates the 11 catalogued sources from files physically present in `data/sources/rail_docs/`. A document is counted as downloaded only when its local bytes and SHA-256 checksum are available. Missing files are explicitly marked MISSING; the metrics below are transcribed from the cited official source records and should be revalidated against local copies before treating this bundle as a fully archived evidence set.",",
+        "This report separates the 11 catalogued sources from files physically present in `data/sources/rail_docs/`. A document is counted as downloaded only when its local bytes and SHA-256 checksum are available. Missing files are explicitly marked MISSING; the metrics below are transcribed from the cited official source records and should be revalidated against local copies before treating this bundle as a fully archived evidence set.",
         "",
         "## 1. Downloaded Source Documents & Checksums",
         "",
