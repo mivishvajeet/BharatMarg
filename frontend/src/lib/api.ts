@@ -1,4 +1,8 @@
 import {
+  BusGtfsFeedItem,
+  BusOrganizationItem,
+  BusOverviewResponse,
+  BusStateTrackerItem,
   DataSourceItem,
   DistrictItem,
   FacilityItem,
@@ -121,6 +125,13 @@ export const api = {
   getResearchStats: () => fetchJson<ResearchStatsResponse>('/api/v1/sources/research-stats'),
   getMetro3DNetwork: (operatorCode: string) =>
     fetchJson<Metro3DNetworkResponse>(`/api/v1/metro/3d-network?operator_code=${encodeURIComponent(operatorCode)}`),
+  getBusOverview: () => fetchJson<BusOverviewResponse>('/api/v1/bus/overview'),
+  getBusStates: (unitType?: string) =>
+    fetchJson<{ count: number; items: BusStateTrackerItem[] }>(
+      `/api/v1/bus/states${unitType ? `?unit_type=${encodeURIComponent(unitType)}` : ''}`
+    ),
+  getBusOrganizations: () => fetchJson<{ count: number; items: BusOrganizationItem[] }>('/api/v1/bus/organizations'),
+  getBusGtfsFeeds: () => fetchJson<{ count: number; items: BusGtfsFeedItem[] }>('/api/v1/bus/gtfs-feeds'),
   getSourceDetail: (id: number) => fetchJson<Record<string, unknown>>(`/api/v1/sources/${id}`),
   getNationalCoverage: () => fetchJson<Record<string, unknown>>('/api/v1/coverage/national'),
   getStateCoverage: (id: number) => fetchJson<Record<string, unknown>>(`/api/v1/coverage/states/${id}`),

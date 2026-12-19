@@ -40,6 +40,7 @@ def get_research_stats(db: Session = Depends(get_db)):
         "source_inventory.json",
         "metro_evidence_sources.json",
         "rail_evidence_sources.json",
+        "bus_evidence_sources.json",
         "highways_source_inventory.json",
         "soi_village_boundary_packages.json",
         "research_updates_2026_12.json",

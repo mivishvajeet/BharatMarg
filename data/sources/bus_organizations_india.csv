@@ -1,0 +1,69 @@
+code,name,state_ut,ownership_category,official_url,morth_2021_22_reported,morth_fleet_held_2021_22,morth_fleet_operated_2021_22,morth_utilization_pct_2021_22,depot_infrastructure_note,verification_status
+APSRTC,Andhra Pradesh SRTC,Andhra Pradesh,Corporation,https://www.apsrtc.ap.gov.in/,yes,11282,9927,87.99,129 depots (2024-26 portal/wiki),verified_official_morth_2022
+ASTC,Assam STC,Assam,Corporation,https://astc.assam.gov.in/,yes,866,458,52.89,"10 divisions, 135 bus stations/depots",verified_official_morth_2022
+BMTC,Bangalore Metropolitan TC,Karnataka,Corporation,https://mybmtc.karnataka.gov.in/,yes,6594,3965,60.14,50 depots (2025-26),verified_official_morth_2022
+BSRTC,Bihar SRTC,Bihar,Corporation,https://state.bihar.gov.in/transport/,yes,516,417,80.81,"6 divisions, 31 major stands",verified_official_morth_2022
+DTC,Delhi TC,Delhi,Corporation,https://dtc.delhi.gov.in/,yes,3762,3206,85.22,37+ operational depots,verified_official_morth_2022
+GSRTC,Gujarat SRTC,Gujarat,Corporation,https://gsrtc.in/,yes,8340,5954,71.39,"16 divisions, 126-127 depots",verified_official_morth_2022
+HRTC,Himachal RTC,Himachal Pradesh,Corporation,https://www.hrtchp.com/,yes,3108,2876,92.54,"4 divisions, 31 depots",verified_official_morth_2022
+JKRTC,J&K SRTC,Jammu and Kashmir,Corporation,https://www.jksrtc.co.in/,yes,698,319,45.7,10 primary depots,verified_official_morth_2022
+KSRTC,Karnataka SRTC,Karnataka,Corporation,https://ksrtc.karnataka.gov.in/,yes,8204,5255,64.05,85+ depots,verified_official_morth_2022
+KERALA-KSRTC,Kerala SRTC,Kerala,Corporation,https://www.keralartc.com/,yes,5481,2510,45.79,93-94 depots/sub-depots,verified_official_morth_2022
+MSRTC,Maharashtra SRTC,Maharashtra,Corporation,https://msrtc.maharashtra.gov.in/,yes,17120,6688,39.07,250+ depots,verified_official_morth_2022
+MTC-ML,Meghalaya STC,Meghalaya,Corporation,https://megtransport.gov.in/,yes,67,46,68.66,Statewide hill depots,verified_official_morth_2022
+NBSTC,North Bengal STC,West Bengal,Corporation,https://nbstc.in/,yes,954,755,79.14,"Cooch Behar HQ, North Bengal depots",verified_official_morth_2022
+KKRTC,North Eastern Karnataka RTC,Karnataka,Corporation,https://kkrtc.karnataka.gov.in/,yes,4537,3053,67.29,53 depots (renamed KKRTC),verified_official_morth_2022
+NWKRTC,North Western Karnataka RTC,Karnataka,Corporation,https://nwkrtc.karnataka.gov.in/,yes,4797,3288,68.54,48-56 depots,verified_official_morth_2022
+OSRTC,Odisha SRTC,Odisha,Corporation,https://osrtc.org/,yes,596,433,72.65,"3 divisions, 23 depots",verified_official_morth_2022
+PRTC,Pepsu RTC,Punjab,Corporation,https://www.pepsurtc.com/,yes,1128,1028,91.13,"Patiala HQ, regional depots",verified_official_morth_2022
+RSRTC,Rajasthan SRTC,Rajasthan,Corporation,https://rsrtconline.rajasthan.gov.in/,yes,4326,2782,64.31,52 core depots,verified_official_morth_2022
+SBSTC,South Bengal STC,West Bengal,Corporation,https://sbstc.co.in/,yes,929,494,53.18,"Durgapur HQ, South Bengal depots",verified_official_morth_2022
+TGSRTC,Telangana SRTC,Telangana,Corporation,https://tgsrtc.telangana.gov.in/,yes,9702,9634,99.3,"98 depots, 11 regions, 3 zones",verified_official_morth_2022
+TRTC,Tripura RTC,Tripura,Corporation,https://transport.tripura.gov.in/,yes,11,11,100.0,Agartala HQ & sub-divisional,verified_official_morth_2022
+UPSRTC,Uttar Pradesh SRTC (P),Uttar Pradesh,Corporation,https://upsrtc.up.gov.in/,yes,11485,10700,93.16,115 depots,verified_official_morth_2022
+UTC,Uttarakhand TC,Uttarakhand,Corporation,https://utc.uk.gov.in/,yes,1347,1251,92.87,"3 divisions, 18-19 depots",verified_official_morth_2022
+PRTC-PY,Puducherry Road Transport corp,Puducherry,Corporation,https://transport.py.gov.in/,yes,140,64,45.71,"Puducherry, Karaikal, Mahe, Yanam",verified_official_morth_2022
+WBTC,West Bengal Transport Corp.,West Bengal,Corporation,https://wbtc.co.in/,yes,475,168,35.37,Merged CSTC/CTC/WBSTC depots,verified_official_morth_2022
+KTCL,Kadamba TC Ltd.,Goa,Government Company,https://ktclgoa.com/,yes,533,269,50.47,"Panaji, Margao, Mapusa, Vasco",verified_official_morth_2022
+MTC-CH,Metro TC (Chennai) Limited,Tamil Nadu,Government Company,https://mtcbus.tn.gov.in/,yes,3462,2257,65.19,35 depots,verified_official_morth_2022
+PUNBUS,PUNBUS,Punjab,Government Company,https://punjabroadways.punjab.gov.in/,yes,1146,1031,89.97,Punjab Roadways management wing,verified_official_morth_2022
+SETC,State Exp.TC TN Ltd.,Tamil Nadu,Government Company,https://www.tnstc.in/,yes,1121,736,65.66,Long-distance express depots,verified_official_morth_2022
+TNSTC-CBE,TN STC (Coimbatore) Ltd.,Tamil Nadu,Government Company,https://www.tnstc.in/,yes,2863,2747,95.95,Coimbatore regional division,verified_official_morth_2022
+TNSTC-KUM,TN STC (Kumbakonam) Ltd.,Tamil Nadu,Government Company,https://www.tnstc.in/,yes,3257,2568,78.85,Kumbakonam regional division,verified_official_morth_2022
+TNSTC-MDU,TN STC (Madurai) Ltd.,Tamil Nadu,Government Company,https://www.tnstc.in/,yes,2262,2166,95.76,Madurai regional division,verified_official_morth_2022
+TNSTC-SLM,TN STC (Salem) Ltd.,Tamil Nadu,Government Company,https://www.tnstc.in/,yes,2059,1489,72.32,Salem regional division,verified_official_morth_2022
+TNSTC-VPM,TN STC (Villupuram) Ltd.,Tamil Nadu,Government Company,https://www.tnstc.in/,yes,3299,2465,74.72,Villupuram regional division,verified_official_morth_2022
+TNSTC-TVL,TN STC ( Tirunelvell) Ltd.,Tamil Nadu,Government Company,https://www.tnstc.in/,yes,1773,1321,74.51,Tirunelveli regional division,verified_official_morth_2022
+AN-STS,Andaman & Nicobar ST,Andaman and Nicobar Islands,Government Department,https://transport.andaman.gov.in/,yes,300,257,85.67,"Island depots (South Andaman, Diglipur)",verified_official_morth_2022
+APSTS,Arunachal Pradesh ST,Arunachal Pradesh,Government Department,https://apsts.arunachal.gov.in/,yes,390,365,93.59,Frontier circle depots,verified_official_morth_2022
+CTU,Chandigarh TU,Chandigarh,Government Department,https://chdctu.gov.in/,yes,622,390,62.7,4 main depots/workshops,verified_official_morth_2022
+HARYANA-ROADWAYS,Haryana ST,Haryana,Government Department,https://hartrans.gov.in/,yes,3461,2816,81.36,"24 main depots, 13 sub-depots",verified_official_morth_2022
+MIZORAM-MST,Mizoram ST,Mizoram,Government Department,https://transport.mizoram.gov.in/,yes,29,3,10.34,Aizawl & district hubs,verified_official_morth_2022
+NST,Nagaland ST,Nagaland,Government Department,https://nst.nagaland.gov.in/,yes,241,107,44.4,"Kohima, Dimapur & district units",verified_official_morth_2022
+ST-PUNJAB,State Transport Punjab,Punjab,Government Department,https://punjabroadways.punjab.gov.in/,yes,419,377,89.98,Direct state dept depots,verified_official_morth_2022
+SNT,Sikkim NT,Sikkim,Government Department,https://sntonline.sikkim.gov.in/,yes,111,101,90.99,"Gangtok, Siliguri & hill hubs",verified_official_morth_2022
+AJL-BRTS,Ahemdabad Janmarg Ltd,Gujarat,Municipal Undertaking,https://www.ahmedabadbrts.org/,yes,560,331,59.11,Ahmedabad Janmarg BRTS,verified_official_morth_2022
+AMTS,Ahmedabad MTC,Gujarat,Municipal Undertaking,https://www.amts.co.in/,yes,652,463,71.01,Ahmedabad city bus depots,verified_official_morth_2022
+BEST,BEST Undertaking,Maharashtra,Municipal Undertaking,https://www.bestundertaking.com/,yes,3851,3142,81.59,27-29 Mumbai depots,verified_official_morth_2022
+KMT,Kolhapur MTU,Maharashtra,Municipal Undertaking,https://www.kolhapurcorporation.gov.in/,yes,129,62,48.06,Kolhapur municipal depots,verified_official_morth_2022
+NMMT,Navi Mumbai MT,Maharashtra,Municipal Undertaking,https://www.nmmconline.com/,yes,354,283,79.94,Navi Mumbai depots,verified_official_morth_2022
+PMPML,Pune M. P. Mahamandal Ltd.,Maharashtra,Municipal Undertaking,https://www.pmpml.org/,yes,2255,1049,46.52,13-17 Pune/PCMC depots,verified_official_morth_2022
+SMT,Sholapur MT,Maharashtra,Municipal Undertaking,https://www.solapurcorporation.gov.in/,yes,32,17,53.13,Solapur municipal,verified_official_morth_2022
+TMT,Thane MT,Maharashtra,Municipal Undertaking,https://www.tmtonline.in/,yes,466,227,48.71,Thane municipal depots,verified_official_morth_2022
+KDMT,Kalyan Dombivali MT,Maharashtra,Municipal Undertaking,https://www.kdmc.gov.in/,yes,141,39,27.66,Kalyan-Dombivli municipal,verified_official_morth_2022
+DIMTS,DELHI INTEGRATED MTS,Delhi,Associate / Cluster Operator,https://www.dimts.in/,yes,3239,2809,86.72,Delhi cluster buses,verified_official_morth_2022
+AMCTSL,Agra - Mathura City TSL,Uttar Pradesh,SPV (City Bus),https://uputd.gov.in/,yes,188,78,41.49,Agra–Mathura city bus,verified_official_morth_2022
+JCTSL,Jaipur City TS Ltd.,Rajasthan,SPV (City Bus),https://transport.rajasthan.gov.in/,yes,273,225,82.42,Jaipur city bus,verified_official_morth_2022
+KCTSL,KANPUR CITY TSL,Uttar Pradesh,SPV (City Bus),https://uputd.gov.in/,yes,239,146,61.09,Kanpur city bus,verified_official_morth_2022
+MCTSL,Meerut City TSL,Uttar Pradesh,SPV (City Bus),https://uputd.gov.in/,yes,696,675,96.98,Meerut city bus,verified_official_morth_2022
+PCTSL,Prayagraj City TS Ltd,Uttar Pradesh,SPV (City Bus),https://uputd.gov.in/,yes,144,0,0.0,Prayagraj city bus,verified_official_morth_2022
+MANIPUR-MST,Manipur State Transport,Manipur,Government Department,https://transport.manipur.gov.in/,no,,,,Operational (revived; not in MoRTH 2021-22 58-SRTU table),web_verified_non_morth_or_recent
+MP-MSPS,Mukhyamantri Sugam Parivahan Sewa (MP Passenger Bus Transport & Infra Ltd),Madhya Pradesh,State PPP Holding,https://transport.mp.gov.in/,no,,,,"Revived 2026 after 21 yrs post-MPSRTC (initial 351 buses, target 1,500 yr-1)",web_verified_non_morth_or_recent
+AICTSL,Atal Indore City Transport Service Ltd,Madhya Pradesh,SPV (City Bus / BRTS),https://www.citybusindore.com/,no,,,,Operational (Indore city bus & iBus BRTS),web_verified_non_morth_or_recent
+BCLL,Bhopal City Link Limited,Madhya Pradesh,SPV (City Bus),https://www.bcllbhopal.com/,no,,,,Operational (Bhopal city bus),web_verified_non_morth_or_recent
+CG-RAIPUR-BUS,Chhattisgarh Transport Dept / Urban City Bus SPVs,Chhattisgarh,State Dept / Municipal SPV,https://cgtransport.gov.in/,no,,,,No dedicated SRTC; municipal/PPP city bus & private intercity,web_verified_non_morth_or_recent
+JH-RANCHI-BUS,Jharkhand Transport Dept / JNRDA / Ranchi Urban Transit,Jharkhand,State Dept / Municipal SPV,https://transport.jharkhand.gov.in/,no,,,,No dedicated SRTC; urban bus & private intercity,web_verified_non_morth_or_recent
+LADAKH-TD,"Transport Department, UT of Ladakh",Ladakh,UT Transport Department,https://ladakh.gov.in/,no,,,,Direct UT regulation; coordinates seasonal/JKRTC links,web_verified_non_morth_or_recent
+LAKSHADWEEP-RT,"Department of Road Transport, Lakshadweep",Lakshadweep,UT Transport Department,https://lakshadweep.gov.in/,no,,,,No heavy bus corporation; island maritime & e-rickshaw focus,web_verified_non_morth_or_recent
+DNHDD-TD,"Transport Department, DNH and Daman & Diu",Dadra and Nagar Haveli and Daman and Diu,UT Transport Department,https://dnh.gov.in/,no,,,,No dedicated SRTC; regional municipal/PPP transit,web_verified_non_morth_or_recent
+KERALA-SWIFT,K-SWIFT (Kerala State Road Transport Corp Long-Distance Wing),Kerala,State Govt Company,https://www.keralartc.com/,no,,,,Long-distance wing reported alongside Kerala KSRTC,web_verified_non_morth_or_recent

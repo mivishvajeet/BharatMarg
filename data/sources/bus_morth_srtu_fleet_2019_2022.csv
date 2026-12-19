@@ -1,0 +1,59 @@
+sl_no,morth_name,category,fleet_held_2021_22,fleet_held_2020_21,fleet_held_2019_20,fleet_operated_2021_22,fleet_operated_2020_21,fleet_operated_2019_20,utilization_pct_2021_22,utilization_pct_2020_21,utilization_pct_2019_20,reporting_source,code,state_ut,official_url
+1,Andhra Pradesh SRTC,Corporation,11282,11439,11834,9927,5571,11776,87.99,48.7,99.51,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",APSRTC,Andhra Pradesh,https://www.apsrtc.ap.gov.in/
+2,Assam STC,Corporation,866,903,960,458,538,647,52.89,59.58,67.4,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",ASTC,Assam,https://astc.assam.gov.in/
+3,Bangalore Metropolitan TC,Corporation,6594,6608,6515,3965,3634,5542,60.14,54.99,85.07,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",BMTC,Karnataka,https://mybmtc.karnataka.gov.in/
+4,Bihar SRTC,Corporation,516,628,589,417,324,310,80.81,51.59,52.63,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",BSRTC,Bihar,https://state.bihar.gov.in/transport/
+5,Delhi TC,Corporation,3762,3761,3789,3206,2894,3222,85.22,76.95,85.04,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",DTC,Delhi,https://dtc.delhi.gov.in/
+6,Gujarat SRTC,Corporation,8340,8113,8711,5954,5754,7038,71.39,70.92,80.79,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",GSRTC,Gujarat,https://gsrtc.in/
+7,Himachal RTC,Corporation,3108,3161,3161,2876,3068,3087,92.54,97.06,97.66,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",HRTC,Himachal Pradesh,https://www.hrtchp.com/
+8,J&K SRTC,Corporation,698,610,574,319,298,301,45.7,48.85,52.44,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",JKRTC,Jammu and Kashmir,https://www.jksrtc.co.in/
+9,Karnataka SRTC,Corporation,8204,8565,8612,5255,4431,7772,64.05,51.73,90.25,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",KSRTC,Karnataka,https://ksrtc.karnataka.gov.in/
+10,Kerala SRTC,Corporation,5481,5448,5669,2510,1842,4234,45.79,33.81,74.69,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",KERALA-KSRTC,Kerala,https://www.keralartc.com/
+11,Maharashtra SRTC,Corporation,17120,17716,18292,6688,7960,15764,39.07,44.93,86.18,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",MSRTC,Maharashtra,https://msrtc.maharashtra.gov.in/
+12,Meghalaya STC,Corporation,67,59,65,46,41,43,68.66,69.49,66.15,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",MTC-ML,Meghalaya,https://megtransport.gov.in/
+13,North Bengal STC,Corporation,954,969,935,755,826,820,79.14,85.24,87.7,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",NBSTC,West Bengal,https://nbstc.in/
+14,North Eastern Karnataka RTC,Corporation,4537,4654,4723,3053,2664,4032,67.29,57.24,85.37,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",KKRTC,Karnataka,https://kkrtc.karnataka.gov.in/
+15,North Western Karnataka RTC,Corporation,4797,4935,4937,3288,2958,4458,68.54,59.94,90.29,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",NWKRTC,Karnataka,https://nwkrtc.karnataka.gov.in/
+16,Odisha SRTC,Corporation,596,440,447,433,410,404,72.65,93.18,90.38,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",OSRTC,Odisha,https://osrtc.org/
+17,Pepsu RTC,Corporation,1128,1112,1121,1028,1000,1020,91.13,89.93,90.99,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",PRTC,Punjab,https://www.pepsurtc.com/
+18,Rajasthan SRTC,Corporation,4326,5087,4710,2782,1996,3663,64.31,39.24,77.77,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",RSRTC,Rajasthan,https://rsrtconline.rajasthan.gov.in/
+19,South Bengal STC,Corporation,929,937,927,494,455,622,53.18,48.56,67.1,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",SBSTC,West Bengal,https://sbstc.co.in/
+20,Telangana SRTC,Corporation,9702,8762,10235,9634,6792,10168,99.3,77.52,99.35,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",TGSRTC,Telangana,https://tgsrtc.telangana.gov.in/
+21,Tripura RTC,Corporation,11,9,7,11,9,7,100.0,100.0,100.0,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",TRTC,Tripura,https://transport.tripura.gov.in/
+22,Uttar Pradesh SRTC (P),Corporation,11485,12020,11939,10700,11343,11688,93.16,94.37,97.9,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",UPSRTC,Uttar Pradesh,https://upsrtc.up.gov.in/
+23,Uttarakhand TC,Corporation,1347,1355,1290,1251,1276,1209,92.87,94.17,93.72,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",UTC,Uttarakhand,https://utc.uk.gov.in/
+24,Puducherry Road Transport corp,Corporation,140,140,140,64,57,99,45.71,40.71,70.71,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",PRTC-PY,Puducherry,https://transport.py.gov.in/
+25,West Bengal Transport Corp.,Corporation,475,513,549,168,191,292,35.37,37.23,53.19,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",WBTC,West Bengal,https://wbtc.co.in/
+26,Kadamba TC Ltd.,Government Company,533,522,535,269,222,388,50.47,42.53,72.52,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",KTCL,Goa,https://ktclgoa.com/
+27,Metro TC (Chennai) Limited,Government Company,3462,3536,3632,2257,2287,2878,65.19,64.68,79.24,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",MTC-CH,Tamil Nadu,https://mtcbus.tn.gov.in/
+28,PUNBUS,Government Company,1146,1008,1304,1031,900,1174,89.97,89.29,90.03,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",PUNBUS,Punjab,https://punjabroadways.punjab.gov.in/
+29,State Exp.TC TN Ltd.,Government Company,1121,1158,1173,736,704,937,65.66,60.79,79.88,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",SETC,Tamil Nadu,https://www.tnstc.in/
+30,TN STC (Coimbatore) Ltd.,Government Company,2863,2866,2881,2747,2747,2747,95.95,95.85,95.35,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",TNSTC-CBE,Tamil Nadu,https://www.tnstc.in/
+31,TN STC (Kumbakonam) Ltd.,Government Company,3257,3345,3443,2568,1636,3256,78.85,48.91,94.57,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",TNSTC-KUM,Tamil Nadu,https://www.tnstc.in/
+32,TN STC (Madurai) Ltd.,Government Company,2262,2262,2262,2166,2166,2166,95.76,95.76,95.76,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",TNSTC-MDU,Tamil Nadu,https://www.tnstc.in/
+33,TN STC (Salem) Ltd.,Government Company,2059,2148,2307,1489,939,1916,72.32,43.72,83.05,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",TNSTC-SLM,Tamil Nadu,https://www.tnstc.in/
+34,TN STC (Villupuram) Ltd.,Government Company,3299,3365,3473,2465,1600,3057,74.72,47.55,88.02,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",TNSTC-VPM,Tamil Nadu,https://www.tnstc.in/
+35,TN STC ( Tirunelvell) Ltd.,Government Company,1773,1773,1893,1321,847,1618,74.51,47.77,85.47,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",TNSTC-TVL,Tamil Nadu,https://www.tnstc.in/
+36,Andaman & Nicobar ST,Government Department,300,280,284,257,257,257,85.67,91.79,90.49,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",AN-STS,Andaman and Nicobar Islands,https://transport.andaman.gov.in/
+37,Arunachal Pradesh ST,Government Department,390,301,298,365,270,255,93.59,89.7,85.57,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",APSTS,Arunachal Pradesh,https://apsts.arunachal.gov.in/
+38,Chandigarh TU,Government Department,622,573,602,390,283,450,62.7,49.39,74.75,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",CTU,Chandigarh,https://chdctu.gov.in/
+39,Haryana ST,Government Department,3461,3578,3847,2816,2085,3549,81.36,58.27,92.25,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",HARYANA-ROADWAYS,Haryana,https://hartrans.gov.in/
+40,Mizoram ST,Government Department,29,36,36,3,0,17,10.34,0.0,47.22,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",MIZORAM-MST,Mizoram,https://transport.mizoram.gov.in/
+41,Nagaland ST,Government Department,241,236,228,107,101,121,44.4,42.8,53.07,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",NST,Nagaland,https://nst.nagaland.gov.in/
+42,State Transport Punjab,Government Department,419,527,531,377,474,478,89.98,89.94,90.02,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",ST-PUNJAB,Punjab,https://punjabroadways.punjab.gov.in/
+43,Sikkim NT,Government Department,111,110,110,101,98,100,90.99,89.09,90.91,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",SNT,Sikkim,https://sntonline.sikkim.gov.in/
+44,Ahemdabad Janmarg Ltd,Municipal Undertaking,560,329,329,331,250,226,59.11,75.99,68.69,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",AJL-BRTS,Gujarat,https://www.ahmedabadbrts.org/
+45,Ahmedabad MTC,Municipal Undertaking,652,801,741,463,450,641,71.01,56.18,86.5,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",AMTS,Gujarat,https://www.amts.co.in/
+46,BEST Undertaking,Municipal Undertaking,3851,4196,3339,3142,3159,2839,81.59,75.29,85.03,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",BEST,Maharashtra,https://www.bestundertaking.com/
+47,Kolhapur MTU,Municipal Undertaking,129,129,129,62,33,94,48.06,25.58,72.87,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",KMT,Maharashtra,https://www.kolhapurcorporation.gov.in/
+48,Navi Mumbai MT,Municipal Undertaking,354,224,375,283,213,328,79.94,95.09,87.47,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",NMMT,Maharashtra,https://www.nmmconline.com/
+49,Pune M. P. Mahamandal Ltd.,Municipal Undertaking,2255,2273,2126,1049,715,1383,46.52,31.46,65.05,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",PMPML,Maharashtra,https://www.pmpml.org/
+50,Sholapur MT,Municipal Undertaking,32,28,28,17,17,17,53.13,60.71,60.71,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",SMT,Maharashtra,https://www.solapurcorporation.gov.in/
+51,Thane MT,Municipal Undertaking,466,517,517,227,156,274,48.71,30.17,53.0,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",TMT,Maharashtra,https://www.tmtonline.in/
+52,Kalyan Dombivali MT,Municipal Undertaking,141,141,141,39,33,65,27.66,23.4,46.1,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",KDMT,Maharashtra,https://www.kdmc.gov.in/
+53,DELHI INTEGRATED MTS,Associate / Cluster Operator,3239,2990,2741,2809,2763,2107,86.72,92.41,76.87,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",DIMTS,Delhi,https://www.dimts.in/
+54,Agra - Mathura City TSL,SPV (City Bus),188,170,170,78,131,120,41.49,77.06,70.59,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",AMCTSL,Uttar Pradesh,https://uputd.gov.in/
+55,Jaipur City TS Ltd.,SPV (City Bus),273,273,405,225,213,232,82.42,78.02,57.28,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",JCTSL,Rajasthan,https://transport.rajasthan.gov.in/
+56,KANPUR CITY TSL,SPV (City Bus),239,264,269,146,223,230,61.09,84.47,85.5,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",KCTSL,Uttar Pradesh,https://uputd.gov.in/
+57,Meerut City TSL,SPV (City Bus),696,771,796,675,756,780,96.98,98.05,97.99,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",MCTSL,Uttar Pradesh,https://uputd.gov.in/
+58,Prayagraj City TS Ltd,SPV (City Bus),144,119,126,0,0,0,0.0,0.0,0.0,"MoRTH SRTU Review 2019-20 to 2021-22, Annexure I (p.90)",PCTSL,Uttar Pradesh,https://uputd.gov.in/

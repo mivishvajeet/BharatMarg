@@ -235,3 +235,83 @@ export interface Metro3DNetworkResponse {
   segments_count: number;
   future_corridors: Array<Record<string, string>>;
 }
+
+export interface BusStateTrackerItem {
+  state_ut: string;
+  unit_type: string;
+  organizations_discovered: string;
+  organization_codes: string;
+  morth_reporting_srtus_2022: string;
+  morth_fleet_held_2021_22: string;
+  morth_buses_per_10lakh_2022: string;
+  db_bus_facilities: string;
+  gtfs_bus_feeds_indexed: string;
+  gtfs_feed_ids: string;
+  fleet_data_status: string;
+  village_connectivity_status: string;
+  recent_update_2024_26: string;
+  remaining_research_gaps: string;
+}
+
+export interface BusOrganizationItem {
+  code: string;
+  name: string;
+  state_ut: string;
+  ownership_category: string;
+  official_url: string;
+  morth_2021_22_reported: string;
+  depot_infrastructure_note: string;
+  verification_status: string;
+  fleet_held_2019_20: number | null;
+  fleet_held_2020_21: number | null;
+  fleet_held_2021_22: number | null;
+  fleet_operated_2019_20: number | null;
+  fleet_operated_2020_21: number | null;
+  fleet_operated_2021_22: number | null;
+  utilization_pct_2019_20: number | null;
+  utilization_pct_2021_22: number | null;
+}
+
+export interface BusOverviewResponse {
+  states_uts_tracked: number;
+  organizations_catalogued: number;
+  organizations_by_category: Record<string, number>;
+  db_bus_operators: number;
+  db_bus_facilities: number;
+  db_states_with_bus_facilities: number;
+  db_states_missing_bus_facilities: string[];
+  gtfs_bus_feeds_indexed: number;
+  osm_bus_audit: {
+    total_elements?: number;
+    cross_border_contaminated_zupeshawar?: number;
+    note?: string;
+  };
+  morth_3yr_totals: Array<{
+    fy: string;
+    fleet_held: number;
+    fleet_operated: number;
+    utilization_pct: number;
+  }>;
+  top_states_by_morth_fleet_2022: BusStateTrackerItem[];
+  source_manifest: Array<{
+    id: string;
+    title: string;
+    publisher: string;
+    url: string;
+    format: string;
+    pages?: number;
+    size_bytes: number;
+    sha256: string | null;
+  }>;
+}
+
+export interface BusGtfsFeedItem {
+  id: string;
+  name: string;
+  state: string;
+  download?: string;
+  routes?: number;
+  stops?: number;
+  trips?: number;
+  agencies?: string[];
+}

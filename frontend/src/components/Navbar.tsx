@@ -18,6 +18,7 @@ export function Navbar({ lang, setLang }: NavbarProps) {
     { to: '/', label: t.navExplore, icon: 'chakra', match: (p) => p === '/' || p.startsWith('/explore') || p.startsWith('/village') || p.startsWith('/facility') || p.startsWith('/service') },
     { to: '/metro', label: 'Metro Atlas', icon: 'rail', match: (p) => p.startsWith('/metro') },
     { to: '/rail', label: 'Rail Tracks', icon: 'rail', match: (p) => p.startsWith('/rail') },
+    { to: '/bus', label: 'Bus Atlas', icon: 'bus', match: (p) => p.startsWith('/bus') },
     { to: '/connections', label: t.navConnections, icon: 'bridge', match: (p) => p.startsWith('/connections') },
     { to: '/districts', label: t.navDistricts, icon: 'district', match: (p) => p.startsWith('/district') },
     { to: '/operators', label: t.navOperators, icon: 'civic', match: (p) => p.startsWith('/operators') },

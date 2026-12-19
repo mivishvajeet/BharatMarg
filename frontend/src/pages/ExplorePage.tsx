@@ -363,6 +363,14 @@ export function ExplorePage({ lang }: ExplorePageProps) {
             </button>
 
             <Link
+              to="/bus"
+              className="inline-flex shrink-0 items-center gap-1 border border-amber-700 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+              title="Open National Government Bus Atlas (36 States/UTs, 68 Orgs)"
+            >
+              Bus Atlas
+            </Link>
+
+            <Link
               to="/metro"
               className="inline-flex shrink-0 items-center gap-1 border border-teal-800 bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-900 hover:bg-teal-100"
               title="Open 3D Metro Atlas"

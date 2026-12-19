@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "generated_for": "BharatMarg National Government Bus Transport Atlas",
+  "morth_2021_22_official_totals": {
+    "reporting_srtus": 58,
+    "fleet_held_2021_22": 147032,
+    "fleet_operated_2021_22": 106293,
+    "fleet_held_2019_20": 151802,
+    "fleet_operated_2019_20": 132918,
+    "source_document": "MoRTH Review of Performance of SRTUs (2019-20 to 2021-22), Annexure I p.90 & Table 6.1 p.56-58"
+  },
+  "states_uts_tracked": 36,
+  "organizations_catalogued": 68,
+  "gtfs_bus_feeds_indexed": 80,
+  "osm_bus_audit": {
+    "total_elements": 8750,
+    "cross_border_contaminated_zupeshawar": 16,
+    "note": "Flagged 16 ZuPeshawar (Pakistan) elements inside osm_india_bus.json bounding box; excluded from Indian bus metrics."
+  },
+  "files": [
+    {
+      "id": "MORTH_SRTU_REVIEW_2019_22",
+      "title": "Review of the Performance of State Road Transport Undertakings (2019-20 to 2021-22)",
+      "publisher": "Ministry of Road Transport and Highways (TRW)",
+      "url": "https://morth.gov.in/",
+      "format": "PDF",
+      "pages": 151,
+      "size_bytes": 7707357,
+      "sha256": "9a9d5693d36372181d5db95c9f776e2f1d2debc942d6446bc166c5bd8562fd09"
+    },
+    {
+      "id": "OSM_INDIA_BUS",
+      "title": "OpenStreetMap India Bus Stops & Terminals Extract",
+      "publisher": "OpenStreetMap / Overpass API",
+      "url": "https://www.openstreetmap.org/",
+      "format": "JSON",
+      "size_bytes": 2091072,
+      "sha256": "2045730a93a4150104c6f8bcf3fc59d539ee82a6df7346f3f4e2bfc010a43261"
+    },
+    {
+      "id": "PM_EBUS_SEWA_MOHUA",
+      "title": "PM-eBus Sewa Scheme Participating Cities & Status (10,000 e-buses, 115 cities, 26-27 States/UTs)",
+      "publisher": "Ministry of Housing and Urban Affairs (MoHUA) / PIB",
+      "url": "https://pm-ebus-sewa.mohua.gov.in/",
+      "format": "Portal / Press Release",
+      "size_bytes": 0,
+      "sha256": null
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Language } from './i18n/translations';
+import { BusAtlasPage } from './pages/BusAtlasPage';
 import { CoveragePage } from './pages/CoveragePage';
 import { DistrictAccessPage } from './pages/DistrictAccessPage';
 import { ExplorePage } from './pages/ExplorePage';
@@ -25,6 +26,7 @@ export function App() {
             <Route path="/explore/:entityType/:entityId" element={<ExplorePage lang={lang} />} />
             <Route path="/metro" element={<MetroAtlasPage />} />
             <Route path="/rail" element={<RailAtlasPage />} />
+            <Route path="/bus" element={<BusAtlasPage />} />
             <Route path="/village/:id" element={<VillageProfilePage />} />
             <Route path="/districts" element={<DistrictAccessPage />} />
             <Route path="/district/:id" element={<DistrictAccessPage />} />
