@@ -4,7 +4,7 @@
   "map_layer": "data/processed/bus/bus_hubs_india.geojson",
   "ingestion_report": "data/reports/gtfs_bus_ingestion_report.json",
   "counts": {
-    "geojson_features": 3408,
+    "geojson_features": 3415,
     "distinct_name_state_pairs": 2912,
     "states_with_geojson_features": 26,
     "states_and_union_territories_in_tracker": 36,
@@ -37,7 +37,9 @@
     "The national map currently represents only 26 of 36 tracked State/UT units; absence of points is not evidence of no bus service.",
     "Database facility totals include more than the static hub GeoJSON; counts should not be presented as interchangeable.",
     "Operator fleet aggregates, city bus stops, depots, terminals and village-level boarding points are separate entities.",
-    "APSRTC station candidate pins use OpenStreetMap coordinates matched by name to a Jan-2026 APSRTC tender inventory; they are explicitly unverified and must not be described as official survey coordinates."
+    "APSRTC station candidate pins use OpenStreetMap coordinates matched by name to a Jan-2026 APSRTC tender inventory; they are explicitly unverified and must not be described as official survey coordinates.",
+    "GSRTC division directory counts Depot Manager roles, not a confirmed count of distinct physical depots; it differs from the corporation About page's 127-depot statement.",
+    "GSRTC bus enquiry directory mixes bus stations, control points and service points. Only named bus-station/stand/port entries are considered for mapping; control points are not automatically terminals."
   ],
   "next_actions": [
     "Extract district/depot/station/class rows from the APSRTC June-2024 official annexure.",
@@ -61,5 +63,30 @@
     "coordinate_status": "all 38 OSM candidates remain unverified; map labels explicitly identify candidate provenance",
     "match_rule": "Unique normalized station-name suffix match to an OSM amenity=bus_station feature with APSRTC in name or operator, within Andhra Pradesh bounding box; ambiguous matches excluded.",
     "scope_note": "Tender annexure is an advertising-eligibility list, not a complete APSRTC service inventory or proof of current operations."
+  },
+  "gsrtc": {
+    "depot_directory": {
+      "source_id": "GSRTC_DIVISION_DEPOT_DIRECTORY",
+      "source_last_updated": "2026-04-10",
+      "divisions": 16,
+      "depot_manager_directory_entries": 128,
+      "distinct_depot_name_strings": 125,
+      "about_page_published_depot_count": 127,
+      "discrepancy": "Directory roles are not a definitive depot census; includes three Volvo-labelled entries. About page reports 127 depots. Do not force these counts to reconcile."
+    },
+    "bus_enquiry_directory": {
+      "source_id": "GSRTC_BUS_ENQUIRY_DIRECTORY",
+      "source_last_updated": "2026-08-08",
+      "divisions": 16,
+      "total_entries": 267,
+      "bus_station_entries": 140,
+      "control_point_entries": 124,
+      "service_point_entries": 3,
+      "unique_osm_candidates": 7,
+      "added_map_candidate_features": 7,
+      "unmatched_bus_station_entries": 133,
+      "control_points_mapped": 0,
+      "coordinate_status": "Seven OSM candidate points, all unverified; other stations and control points remain unmapped."
+    }
   }
 }
