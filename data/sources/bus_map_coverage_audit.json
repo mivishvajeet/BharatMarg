@@ -45,5 +45,16 @@
     "Add missing State/UT coverage deliberately; do not fill gaps with guessed centroids.",
     "Add map filters for depots, terminals, stops and operator; show source and verification state in feature details.",
     "Audit the national zoom map query and clustering so viewport results are not biased by record order."
-  ]
+  ],
+  "apsrtc_station_inventory": {
+    "source_id": "APSRTC_BUS_STATIONS_COMM3_2026",
+    "source_as_of": "Jan-2026",
+    "district_codes": 16,
+    "station_rows": 64,
+    "exact_name_matches_against_existing_bus_hub_geojson": 1,
+    "accepted_coordinate_matches": 0,
+    "reason_for_zero": "The only exact name collision is 'CBS' and resolves to an existing Hyderabad/Telangana terminal, not Tirupati; it is rejected as a false match.",
+    "coordinate_status": "all 64 rows remain unmapped until independently matched to an Andhra Pradesh location",
+    "scope_note": "Tender annexure is a named station inventory for digital-screen advertising eligibility; it is not a complete APSRTC service inventory and does not by itself prove current operations."
+  }
 }
