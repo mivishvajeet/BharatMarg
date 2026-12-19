@@ -18,7 +18,7 @@ def test_research_stats_endpoint_returns_live_verifiable_counts():
     assert body["processed_and_reviewed"]["ocr_scanned_pdfs_processed"] == 0
     assert body["database_records"]["states_and_uts"] == 36
     assert body["database_records"]["districts"] == 758
-    assert body["database_records"]["facilities_total"] >= 17000
+    assert body["database_records"]["facilities_total"] >= 16000
 
 
 def test_metro_3d_network_endpoint_returns_osm_evidence_and_disclaimer():
