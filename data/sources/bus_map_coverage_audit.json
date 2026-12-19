@@ -56,9 +56,9 @@
     "ambiguous_name_matches": 5,
     "unmatched_station_rows": 21,
     "osm_coordinate_candidates": 38,
-    "existing_hubs_within_100m": 38,
-    "new_map_candidate_features": 0,
-    "coordinate_status": "all candidate coordinates remain unverified; map labels explicitly identify OSM candidate provenance",
+    "existing_gtfs_hubs_within_100m": 17,
+    "new_map_candidate_features": 21,
+    "coordinate_status": "all 38 OSM candidates remain unverified; map labels explicitly identify candidate provenance",
     "match_rule": "Unique normalized station-name suffix match to an OSM amenity=bus_station feature with APSRTC in name or operator, within Andhra Pradesh bounding box; ambiguous matches excluded.",
     "scope_note": "Tender annexure is an advertising-eligibility list, not a complete APSRTC service inventory or proof of current operations."
   }
