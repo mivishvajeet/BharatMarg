@@ -61,6 +61,12 @@ GSRTC publishes two useful official directories:
 
 Seven GSRTC bus-station records have been matched to uniquely named OSM candidates and added to the map with explicit `osm_candidate_unverified` status. The candidates are Dhandhuka, Bharuch, Dwarka, Dhrol, Mahesana Old, Patan and Anand New. OSM is community-mapped coordinate evidence, not a GSRTC survey. Similar-looking but weaker matches (for example a town-only label or a different operator's city-bus stop) were not promoted to map points. The other 133 station entries and all 124 control points remain unmapped pending stronger location evidence.
 
+## Maharashtra: MSRTC source discovery
+
+MSRTC has a more valuable primary spatial source than a simple text directory: its [official GIS portal](https://www.msrtc.indiagis.org/msrtc/pages/home.jsp). The official [GIS user guide](https://msrtc.indiagis.org/msrtc/help/GIS_USER_GUIDE.pdf) says the public directory supports filters by location type and division, and describes establishment layers for bus depots, bus termini, division offices, workshops, region offices, training facilities and tyre-retreading plants. This is the preferred source for coordinates, but its current public directory/export still needs to be inspected before any points are imported.
+
+The official [Bus Stands / Depots directory](https://msrtc.innowave.co.in/GeneralPages/Bus-Stands-Depots.aspx) is dated 05-Dec-2023. Its extracted text contains obvious OCR/encoding corruption and mixes depots, bus stations and traffic control centres. It is recorded as a discovery source only; corrupted names are not imported or mapped. The separate divisional-office page lists 31 administrative units (26 divisions, 3 departments and 2 sections as labelled in the source), stored in `data/sources/msrtc_official_division_units.csv`. These are administrative units, not depot counts.
+
 ## National source hierarchy
 
 - MoRTH SRTU performance review: baseline for reporting SRTU fleet held/operated, not all bus operators.
