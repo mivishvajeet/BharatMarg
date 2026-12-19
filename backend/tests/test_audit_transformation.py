@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -10,7 +12,9 @@ def test_research_stats_endpoint_returns_live_verifiable_counts():
     body = res.json()
     assert body["discovery"]["unique_urls_catalogued"] >= 400
     assert body["discovery"]["unique_domains_catalogued"] >= 80
-    assert body["downloaded_and_collected"]["pdfs_downloaded"] >= 8
+    sources_dir = Path(__file__).resolve().parents[2] / "data" / "sources"
+    actual_pdf_files = sum(1 for path in sources_dir.rglob("*.pdf") if path.is_file())
+    assert body["downloaded_and_collected"]["pdfs_downloaded"] == actual_pdf_files
     assert body["processed_and_reviewed"]["ocr_scanned_pdfs_processed"] == 0
     assert body["database_records"]["states_and_uts"] == 36
     assert body["database_records"]["districts"] == 758
