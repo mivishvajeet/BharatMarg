@@ -1,0 +1,127 @@
+{
+  "audit_date": "2026-12-19",
+  "repository_ref": "main@f83b5e13fc2c67f72e5c223bd09b664ea07e0326",
+  "map_layer": "data/processed/bus/bus_hubs_india.geojson",
+  "ingestion_report": "data/reports/gtfs_bus_ingestion_report.json",
+  "counts": {
+    "geojson_features": 3415,
+    "distinct_name_state_pairs": 2912,
+    "states_with_geojson_features": 26,
+    "states_and_union_territories_in_tracker": 36,
+    "tracker_units_without_geojson_features": [
+      "Arunachal Pradesh",
+      "Meghalaya",
+      "Mizoram",
+      "Nagaland",
+      "Tripura",
+      "Andaman and Nicobar Islands",
+      "Dadra and Nagar Haveli and Daman and Diu",
+      "Ladakh",
+      "Lakshadweep",
+      "Puducherry"
+    ],
+    "indexed_gtfs_feeds": 80,
+    "ingested_gtfs_feeds": 75,
+    "gtfs_stops_scanned": 222453,
+    "gtfs_depots_found_in_feed_archives": 820,
+    "gtfs_terminals_found_in_feed_archives": 3733,
+    "database_bus_facilities": 9621,
+    "database_bus_depots": 813,
+    "database_bus_terminals": 3725
+  },
+  "caveats": [
+    "A feed archive's stops_scanned count is not a count of unique physical bus facilities.",
+    "GeoJSON features are GTFS-derived depot/terminal candidates; feed coordinates have not been independently field-verified.",
+    "A feed may cover more than one state or contain inter-state stops; do not assign all feed records to the feed's nominal state.",
+    "Repeated name/state pairs are not automatically duplicates: similarly named facilities can exist in different towns.",
+    "The national map currently represents only 26 of 36 tracked State/UT units; absence of points is not evidence of no bus service.",
+    "Database facility totals include more than the static hub GeoJSON; counts should not be presented as interchangeable.",
+    "Operator fleet aggregates, city bus stops, depots, terminals and village-level boarding points are separate entities.",
+    "APSRTC station candidate pins use OpenStreetMap coordinates matched by name to a Jan-2026 APSRTC tender inventory; they are explicitly unverified and must not be described as official survey coordinates.",
+    "GSRTC division directory counts Depot Manager roles, not a confirmed count of distinct physical depots; it differs from the corporation About page's 127-depot statement.",
+    "GSRTC bus enquiry directory mixes bus stations, control points and service points. Only named bus-station/stand/port entries are considered for mapping; control points are not automatically terminals.",
+    "MSRTC's official bus stands/depots page has mixed station, depot and traffic-control entries and visibly corrupted extracted names; it is not safe to bulk-map without manual source validation."
+  ],
+  "next_actions": [
+    "Extract district/depot/station/class rows from the APSRTC June-2024 official annexure.",
+    "Match official APSRTC depot names against GTFS/OSM candidate points; retain only unambiguous coordinate matches and record provenance.",
+    "Acquire equivalent official depot/station directories and dated fleet reports for every State/UT.",
+    "Add missing State/UT coverage deliberately; do not fill gaps with guessed centroids.",
+    "Add map filters for depots, terminals, stops and operator; show source and verification state in feature details.",
+    "Audit the national zoom map query and clustering so viewport results are not biased by record order."
+  ],
+  "apsrtc_station_inventory": {
+    "source_id": "APSRTC_BUS_STATIONS_COMM3_2026",
+    "source_as_of": "Jan-2026",
+    "district_codes": 16,
+    "station_rows": 64,
+    "unique_name_matches_to_osm_apsrtc_candidates": 38,
+    "ambiguous_name_matches": 5,
+    "unmatched_station_rows": 21,
+    "osm_coordinate_candidates": 38,
+    "existing_gtfs_hubs_within_100m": 17,
+    "new_map_candidate_features": 21,
+    "coordinate_status": "all 38 OSM candidates remain unverified; map labels explicitly identify candidate provenance",
+    "match_rule": "Unique normalized station-name suffix match to an OSM amenity=bus_station feature with APSRTC in name or operator, within Andhra Pradesh bounding box; ambiguous matches excluded.",
+    "scope_note": "Tender annexure is an advertising-eligibility list, not a complete APSRTC service inventory or proof of current operations."
+  },
+  "gsrtc": {
+    "depot_directory": {
+      "source_id": "GSRTC_DIVISION_DEPOT_DIRECTORY",
+      "source_last_updated": "2026-04-10",
+      "divisions": 16,
+      "depot_manager_directory_entries": 128,
+      "distinct_depot_name_strings": 125,
+      "about_page_published_depot_count": 127,
+      "discrepancy": "Directory roles are not a definitive depot census; includes three Volvo-labelled entries. About page reports 127 depots. Do not force these counts to reconcile."
+    },
+    "bus_enquiry_directory": {
+      "source_id": "GSRTC_BUS_ENQUIRY_DIRECTORY",
+      "source_last_updated": "2026-08-08",
+      "divisions": 16,
+      "total_entries": 267,
+      "bus_station_entries": 140,
+      "control_point_entries": 124,
+      "service_point_entries": 3,
+      "unique_osm_candidates": 7,
+      "added_map_candidate_features": 7,
+      "unmatched_bus_station_entries": 133,
+      "control_points_mapped": 0,
+      "coordinate_status": "Seven OSM candidate points, all unverified; other stations and control points remain unmapped."
+    }
+  },
+  "msrtc": {
+    "division_units": {
+      "source_id": "MSRTC_DIVISIONAL_UNIT_DIRECTORY",
+      "source_last_reviewed": "2023-12-05",
+      "unit_rows": 31,
+      "unit_types": {
+        "division": 26,
+        "department": 3,
+        "section": 2
+      },
+      "note": "Administrative unit list extracted from MSRTC official divisional-office page; labels preserved as published and should not be treated as a count of operational depots."
+    },
+    "gis": {
+      "source_id": "MSRTC_GIS_PUBLIC_PORTAL",
+      "portal": "https://www.msrtc.indiagis.org/msrtc/pages/home.jsp",
+      "documented_establishment_types": [
+        "bus_depot",
+        "bus_terminus",
+        "division_office",
+        "division_workshop",
+        "region_office",
+        "central_workshop",
+        "central_training_institute",
+        "tyre_retreading_plant",
+        "central_office"
+      ],
+      "coordinate_status": "primary source identified; no coordinates imported pending public directory/export investigation"
+    },
+    "directory_page": {
+      "source_id": "MSRTC_BUS_STANDS_DEPOTS_PAGE",
+      "last_reviewed": "2023-12-05",
+      "status": "manual review required; text extraction has OCR/encoding corruption; do not import names or map points from garbled text"
+    }
+  }
+}

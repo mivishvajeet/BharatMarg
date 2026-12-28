@@ -150,7 +150,7 @@ export function ExplorePage({ lang }: ExplorePageProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entityType, entityId, states]);
 
-  // Load nationwide deduplicated GTFS bus depots & terminals (3,387 hubs) once when Bus mode is active
+  // Load nationwide GTFS hubs plus explicitly labelled APSRTC / OSM station candidates once when Bus mode is active
   useEffect(() => {
     if (mode !== 'bus' || busHubsCache !== null) return;
     api
@@ -159,12 +159,14 @@ export function ExplorePage({ lang }: ExplorePageProps) {
         const items: FacilityItem[] = (gj.features || []).map((f, idx) => {
           const coords = (f.geometry as GeoJSON.Point).coordinates;
           const p = (f.properties || {}) as Record<string, string>;
+          const isOsmCandidate = p.map_layer_status === 'candidate_unverified';
+          const hasApsrtcEvidence = Array.isArray(p.apsrtc_station_evidence) && p.apsrtc_station_evidence.length > 0;
           const ftype = p.facility_type === 'bus_depot' ? 'bus_depot' : 'bus_terminal';
           return {
             id: -(idx + 1),
             mode: 'bus',
             facility_type: ftype,
-            facility_type_name: ftype === 'bus_depot' ? 'Bus Depot (GTFS)' : 'Bus Terminal / Station (GTFS)',
+            facility_type_name: isOsmCandidate ? 'Bus Station (OSM candidate)' : ftype === 'bus_depot' ? 'Bus Depot (GTFS)' : 'Bus Terminal / Station (GTFS)',
             category: ftype === 'bus_depot' ? 'hub' : 'terminal',
             name_en: p.name_en || 'Bus Hub',
             name_local: null,
@@ -172,10 +174,12 @@ export function ExplorePage({ lang }: ExplorePageProps) {
             lat: coords[1],
             lon: coords[0],
             state_id: null,
+            state_name: p.state || null,
+            source_name: p.source_name || (hasApsrtcEvidence ? 'India GTFS feed + APSRTC / OSM cross-reference' : 'India GTFS feed'),
             district_id: null,
             village_id: null,
             is_interchange: ftype === 'bus_terminal',
-            verification_status: 'unverified',
+            verification_status: p.verification_status || (hasApsrtcEvidence ? 'osm_candidate_unverified' : 'unverified'),
             last_verified_at: null,
           };
         });
@@ -494,6 +498,13 @@ export function ExplorePage({ lang }: ExplorePageProps) {
 
       {/* Full-Viewport Map Area (NO permanent right-side state sidebar!) */}
       <div className="relative flex-1 overflow-hidden">
+        {mode === 'bus' && !selectedDistrict && !selectedState && viewport.zoom < 8.5 && busHubsCache && busHubsCache.length > 0 && (
+          <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[min(92vw,390px)] border border-amber-300 bg-[#FFFCF4]/95 px-3 py-2 text-[11px] text-stone-800 shadow-sm backdrop-blur-sm">
+            <div className="font-semibold">Bus facilities · GTFS-derived map layer</div>
+            <div className="mt-0.5">{formatIndianNumber(busHubsCache.length)} depot / terminal candidates · {new Set(busHubsCache.map((f) => f.state_name).filter(Boolean)).size}/36 State/UT units represented</div>
+            <div className="mt-0.5 text-stone-600">Feed coordinates are not independently verified. Missing map coverage does not mean no bus service.</div>
+          </div>
+        )}
         <IndiaMap
           facilities={mode === 'metro' && viewport.zoom < 7.5 ? [] : facilities}
           boundaryGeojson={boundaryGeojson}
