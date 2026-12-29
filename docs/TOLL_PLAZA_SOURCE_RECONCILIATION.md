@@ -22,6 +22,12 @@ Outputs default to:
 - `data/staging/toll_plaza_reconciliation.csv`
 - `data/staging/toll_plaza_reconciliation_report.json`
 
+## Dataful snapshot handling
+
+The CLI automatically parses `data_as_on` and selects only the newest parseable reporting date before reconciliation. Older snapshots are excluded so repeated monthly snapshots do not create false duplicate-code ambiguities. Rows with blank or unparseable dates are excluded from matching and counted in the JSON report. If no row has a parseable date, the selected snapshot is empty and the report records `no_parseable_dates`; the tool fails closed rather than mixing undated records into a dated inventory.
+
+The report records the original Dataful row count, selected date, selected-snapshot row count, older rows excluded, and undated/invalid rows excluded. Retain the untouched source export alongside the report.
+
 ## Matching policy
 
 1. Match a unique normalized NETC/toll-plaza code.

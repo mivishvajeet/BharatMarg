@@ -9,6 +9,7 @@ import argparse
 import csv
 import json
 import re
+from datetime import date, datetime
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
@@ -45,6 +46,58 @@ def _candidate_summary(row: dict[str, Any], index: int) -> dict[str, Any]:
         "regional_office": _first(row, "regional_office"),
     }
 
+
+
+def _parse_source_date(value: Any) -> date | None:
+    """Parse the date formats used by Dataful without guessing ambiguous values."""
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    for fmt in ("%d-%m-%Y", "%Y-%m-%d", "%d/%m/%Y", "%Y/%m/%d"):
+        try:
+            return datetime.strptime(raw, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
+def latest_dataful_snapshot(
+    rows: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Keep only the newest parseable data_as_on snapshot.
+
+    Rows with missing or unparseable dates are excluded from matching and counted
+    in diagnostics; they are never silently mixed into a dated snapshot.
+    """
+    dated: list[tuple[date, dict[str, Any]]] = []
+    invalid_date_rows = 0
+    for row in rows:
+        parsed = _parse_source_date(_first(row, "data_as_on"))
+        if parsed is None:
+            invalid_date_rows += 1
+        else:
+            dated.append((parsed, row))
+
+    if not dated:
+        return [], {
+            "all_dataful_rows": len(rows),
+            "selected_data_as_on": None,
+            "latest_snapshot_rows": 0,
+            "excluded_older_snapshot_rows": 0,
+            "excluded_missing_or_invalid_date_rows": invalid_date_rows,
+            "snapshot_filter_status": "no_parseable_dates",
+        }
+
+    selected_date = max(item[0] for item in dated)
+    selected_rows = [row for parsed, row in dated if parsed == selected_date]
+    return selected_rows, {
+        "all_dataful_rows": len(rows),
+        "selected_data_as_on": selected_date.isoformat(),
+        "latest_snapshot_rows": len(selected_rows),
+        "excluded_older_snapshot_rows": len(dated) - len(selected_rows),
+        "excluded_missing_or_invalid_date_rows": invalid_date_rows,
+        "snapshot_filter_status": "latest_snapshot_selected",
+    }
 
 def reconcile(
     ihmcl_rows: list[dict[str, Any]], dataful_rows: list[dict[str, Any]]
@@ -164,7 +217,11 @@ def main() -> None:
     parser.add_argument("--report", type=Path, default=Path("data/staging/toll_plaza_reconciliation_report.json"))
     args = parser.parse_args()
 
-    rows, report = reconcile(_read_csv(args.ihmcl), _read_csv(args.dataful))
+    ihmcl_rows = _read_csv(args.ihmcl)
+    all_dataful_rows = _read_csv(args.dataful)
+    dataful_rows, snapshot_report = latest_dataful_snapshot(all_dataful_rows)
+    rows, report = reconcile(ihmcl_rows, dataful_rows)
+    report["dataful_snapshot"] = snapshot_report
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if rows:
         with args.out.open("w", newline="", encoding="utf-8") as handle:

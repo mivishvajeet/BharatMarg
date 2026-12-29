@@ -1,4 +1,4 @@
-from app.etl.toll_plaza_reconciliation import reconcile
+from app.etl.toll_plaza_reconciliation import latest_dataful_snapshot, reconcile
 
 
 def test_reconcile_matches_by_code_before_name():
@@ -54,3 +54,40 @@ def test_unmatched_when_no_exact_candidate_exists():
     )
     assert rows[0]["match_status"] == "unmatched"
     assert report["unmatched"] == 1
+
+
+
+def test_latest_dataful_snapshot_excludes_older_and_undated_rows():
+    rows = [
+        {"data_as_on": "14-12-2026", "toll_plaza_code": "1001"},
+        {"data_as_on": "28-12-2026", "toll_plaza_code": "1001"},
+        {"data_as_on": "28-12-2026", "toll_plaza_code": "1002"},
+        {"data_as_on": "", "toll_plaza_code": "9999"},
+    ]
+    latest, report = latest_dataful_snapshot(rows)
+    assert [row["toll_plaza_code"] for row in latest] == ["1001", "1002"]
+    assert report["selected_data_as_on"] == "2026-12-28"
+    assert report["all_dataful_rows"] == 4
+    assert report["latest_snapshot_rows"] == 2
+    assert report["excluded_older_snapshot_rows"] == 1
+    assert report["excluded_missing_or_invalid_date_rows"] == 1
+
+
+def test_latest_dataful_snapshot_supports_iso_dates():
+    latest, report = latest_dataful_snapshot([
+        {"data_as_on": "2026-12-14", "toll_plaza_code": "1001"},
+        {"data_as_on": "2026-12-28", "toll_plaza_code": "1002"},
+    ])
+    assert len(latest) == 1
+    assert latest[0]["toll_plaza_code"] == "1002"
+    assert report["selected_data_as_on"] == "2026-12-28"
+
+
+def test_latest_dataful_snapshot_fails_closed_when_dates_are_unparseable():
+    latest, report = latest_dataful_snapshot([
+        {"data_as_on": "", "toll_plaza_code": "1001"},
+        {"data_as_on": "not-a-date", "toll_plaza_code": "1002"},
+    ])
+    assert latest == []
+    assert report["snapshot_filter_status"] == "no_parseable_dates"
+    assert report["excluded_missing_or_invalid_date_rows"] == 2
