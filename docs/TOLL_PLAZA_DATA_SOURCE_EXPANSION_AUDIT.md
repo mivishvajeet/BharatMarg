@@ -44,38 +44,43 @@ The ForceGT `data/latest.json` file was retrieved from its public GitHub reposit
 
 The dataset's state-highway records include NETC-tagged checkposts as well as toll plazas. Some records cite route-based TollGuru car-rate estimates in their notes. Those should not be treated as official tariff notifications.
 
-### ForceGT state distribution (all source types combined)
+### ForceGT state distribution (raw labels)
 
-| State label as supplied | Records |
+The raw labels are intentionally shown separately so spelling variants are visible rather than silently merged.
+
+| Raw state label | Records |
 |---|---:|
-| Rajasthan | 391 |
-| Maharashtra | 203 |
-| Uttar Pradesh | 133 |
-| Madhya Pradesh | 110 |
-| Gujarat | 97 |
-| Andhra Pradesh | 94 |
-| Haryana | 88 |
-| Tamil Nadu | 83 |
-| Karnataka | 68 |
-| Telangana | 67 |
-| Punjab | 44 |
-| Bihar | 43 |
-| Odisha | 38 |
-| West Bengal | 31 |
-| Uttarakhand | 28 |
-| Chhattisgarh | 25 |
-| Jharkhand | 24 |
-| Delhi | 21 |
-| Assam | 12 |
-| Himachal Pradesh | 15 (two spelling variants) |
-| Kerala | 11 |
-| Jammu and Kashmir | 8 |
-| Meghalaya | 4 |
-| Goa | 1 |
-| Punjab and Haryana (combined label) | 1 |
-| Unspecified state | 1 |
+| RAJASTHAN | 391 |
+| MAHARASHTRA | 203 |
+| UTTAR PRADESH | 133 |
+| MADHYA PRADESH | 110 |
+| GUJARAT | 97 |
+| ANDHRA PRADESH | 94 |
+| HARYANA | 88 |
+| TAMIL NADU | 83 |
+| KARNATAKA | 68 |
+| TELANGANA | 67 |
+| PUNJAB | 44 |
+| BIHAR | 43 |
+| ODISHA | 38 |
+| WEST BENGAL | 31 |
+| UTTARAKHAND | 28 |
+| CHHATTISGARH | 25 |
+| JHARKHAND | 24 |
+| TAMILNADU | 23 |
+| DELHI | 21 |
+| ASSAM | 12 |
+| HIMACHALPRADESH | 11 |
+| KERALA | 11 |
+| ANDHRAPRADESH | 9 |
+| JAMMU AND KASHMIR | 8 |
+| HIMACHAL PRADESH | 4 |
+| MEGHALAYA | 4 |
+| UNSPECIFIED | 1 |
+| GOA | 1 |
+| PUNJAB AND HARYANA | 1 |
+| WESTBENGAL | 1 |
 
-The table normalizes only for readability; raw labels must be retained in source staging.
 
 ## Official MLFF rollout evidence
 
