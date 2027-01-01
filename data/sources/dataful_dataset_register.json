@@ -7,7 +7,8 @@
   "access_status_definitions": {
     "metadata_confirmed_download_not_tested": "Metadata was retrieved through the connected Dataful integration; no download was attempted.",
     "download_refused_for_connected_account": "A download attempt was made and Dataful refused access for the connected account.",
-    "downloaded_and_hash_verified": "A file was retrieved and its SHA-256 hash recorded. No dataset in this initial register has this status."
+    "downloaded_and_hash_verified": "A file was retrieved and its SHA-256 hash recorded. No dataset in this initial register has this status.",
+    "download_link_issued_file_not_retrieved": "A signed download link was issued by Dataful, but the file bytes were not retrieved or hash-verified."
   },
   "datasets": [
     {
@@ -17,10 +18,14 @@
       "metadata_updated": "2026-10-12",
       "reported_rows": 677673,
       "reported_columns": 8,
-      "formats": ["csv", "xlsx", "parquet"],
+      "formats": [
+        "csv",
+        "xlsx",
+        "parquet"
+      ],
       "intended_use": "Canonical administrative-code crosswalk candidate for state, district, subdistrict and village joins.",
       "geographic_grain": "village and parent administrative hierarchy",
-      "access_status": "metadata_confirmed_download_not_tested",
+      "access_status": "download_link_issued_file_not_retrieved",
       "validation_requirements": [
         "Preserve every code as a string, including leading zeroes.",
         "Profile duplicate full village keys and code-to-name conflicts.",
@@ -28,7 +33,8 @@
         "Compare state and district roster with the current official LGD directory.",
         "Verify reuse terms before redistribution."
       ],
-      "production_import_allowed": false
+      "production_import_allowed": false,
+      "metadata_note": "Dataful issued a time-limited CSV download link; the execution environment could not retrieve the file bytes, so no hash or content validation exists."
     },
     {
       "dataset_id": 23369,
@@ -37,7 +43,11 @@
       "metadata_updated": "2026-11-04",
       "reported_rows": 39641,
       "reported_columns": 15,
-      "formats": ["csv", "xlsx", "parquet"],
+      "formats": [
+        "csv",
+        "xlsx",
+        "parquet"
+      ],
       "intended_use": "Candidate point layer for public EV charging infrastructure.",
       "geographic_grain": "charging location",
       "access_status": "metadata_confirmed_download_not_tested",
@@ -57,7 +67,11 @@
       "metadata_updated": "2026-07-02",
       "reported_rows": 22,
       "reported_columns": 7,
-      "formats": ["csv", "xlsx", "parquet"],
+      "formats": [
+        "csv",
+        "xlsx",
+        "parquet"
+      ],
       "intended_use": "State/city-level metro operational and under-construction length indicators.",
       "geographic_grain": "city and state",
       "access_status": "metadata_confirmed_download_not_tested",
@@ -77,7 +91,11 @@
       "metadata_updated": "2026-05-29",
       "reported_rows": 11546,
       "reported_columns": 8,
-      "formats": ["csv", "xlsx", "parquet"],
+      "formats": [
+        "csv",
+        "xlsx",
+        "parquet"
+      ],
       "intended_use": "Historical state/SRTU fleet, utilisation, productivity and passenger indicators.",
       "geographic_grain": "state, undertaking, fiscal year and metric",
       "access_status": "metadata_confirmed_download_not_tested",
@@ -97,7 +115,11 @@
       "metadata_updated": "2026-12-21",
       "reported_rows": 373754,
       "reported_columns": 8,
-      "formats": ["csv", "xlsx", "parquet"],
+      "formats": [
+        "csv",
+        "xlsx",
+        "parquet"
+      ],
       "intended_use": "City-pair aviation passenger/freight/mail activity indicators, not a current flight timetable.",
       "geographic_grain": "city pair, month and traffic category",
       "access_status": "metadata_confirmed_download_not_tested",
@@ -117,7 +139,9 @@
       "metadata_updated": null,
       "reported_rows": null,
       "reported_columns": null,
-      "formats": ["catalogue formats to verify"],
+      "formats": [
+        "catalogue formats to verify"
+      ],
       "intended_use": "State/year/river-level waterway length indicators; not navigable route geometry.",
       "geographic_grain": "state, river/lake/canal and year",
       "access_status": "metadata_confirmed_download_not_tested",
@@ -136,7 +160,11 @@
       "metadata_updated": "2026-12-28",
       "reported_rows": 1719,
       "reported_columns": 9,
-      "formats": ["csv", "xlsx", "parquet"],
+      "formats": [
+        "csv",
+        "xlsx",
+        "parquet"
+      ],
       "intended_use": "Toll-plaza master candidate for existing exact-code reconciliation pipeline.",
       "geographic_grain": "toll plaza",
       "access_status": "download_refused_for_connected_account",
@@ -156,7 +184,11 @@
       "metadata_updated": "2026-12-28",
       "reported_rows": 61189,
       "reported_columns": 14,
-      "formats": ["csv", "xlsx", "parquet"],
+      "formats": [
+        "csv",
+        "xlsx",
+        "parquet"
+      ],
       "intended_use": "Monthly toll-plaza FASTag transaction and collection observations.",
       "geographic_grain": "toll plaza and reporting month",
       "access_status": "download_refused_for_connected_account",
@@ -175,7 +207,11 @@
       "metadata_updated": "2026-12-28",
       "reported_rows": 411152,
       "reported_columns": 15,
-      "formats": ["csv", "xlsx", "parquet"],
+      "formats": [
+        "csv",
+        "xlsx",
+        "parquet"
+      ],
       "intended_use": "Vehicle-category-level toll transaction observations.",
       "geographic_grain": "toll plaza, reporting period and vehicle category",
       "access_status": "download_refused_for_connected_account",
@@ -194,5 +230,19 @@
     "no_dataset_in_this_register_is_approved_for_production_import": true,
     "do_not_infer_route_or_network_geometry_from_aggregate_statistics": true,
     "do_not_infer_zero_from_missing_observations": true
+  },
+  "primary_geography_source": {
+    "name": "Local Government Directory (LGD) - Villages",
+    "publisher": "Ministry of Panchayati Raj, Government of India",
+    "catalogue_url": "https://data.gov.in/catalog/local-government-directory-lgd",
+    "resource_url": "https://data.gov.in/resource/c967fe8f-69c4-42df-8afc-8a2c98057437",
+    "resource_id": "c967fe8f-69c4-42df-8afc-8a2c98057437",
+    "resource_id_status": "candidate_from_independent_mirror_citation_verify_against_official_ogd_api_tab",
+    "catalogue_updated_at": "2026-12-29",
+    "update_frequency": "monthly",
+    "access_status": "api_key_required_not_tested",
+    "licence": "Government Open Data License - India; confirm resource-specific terms",
+    "intended_use": "Preferred current village-code reference; verify the resource UUID and API response before using the acquisition script.",
+    "production_import_allowed": false
   }
 }
