@@ -37,6 +37,9 @@ def _clean(value: Any) -> str:
 
 def profile_lgd_rows(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Profile hierarchy integrity without guessing or repairing identifiers."""
+    if not rows:
+        raise ValueError("LGD export is empty; refusing to mark it import-ready")
+
     missing_columns = sorted(
         column for column in REQUIRED_COLUMNS
         if rows and column not in rows[0]
