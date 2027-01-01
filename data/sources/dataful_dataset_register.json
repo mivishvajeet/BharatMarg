@@ -1,0 +1,198 @@
+{
+  "schema_version": "1.0.0",
+  "catalogue": "Dataful",
+  "catalogue_url": "https://dataful.in/",
+  "reviewed_on": "2027-01-01",
+  "purpose": "Candidate datasets for BharatMarg's evidence-aware transport atlas. This register is discovery metadata, not proof of file acquisition or production coverage.",
+  "access_status_definitions": {
+    "metadata_confirmed_download_not_tested": "Metadata was retrieved through the connected Dataful integration; no download was attempted.",
+    "download_refused_for_connected_account": "A download attempt was made and Dataful refused access for the connected account.",
+    "downloaded_and_hash_verified": "A file was retrieved and its SHA-256 hash recorded. No dataset in this initial register has this status."
+  },
+  "datasets": [
+    {
+      "dataset_id": 21838,
+      "name": "List of States, Districts, Sub-Districts, and Villages along with their LGD Codes",
+      "publisher": "Local Government Directory",
+      "metadata_updated": "2026-10-12",
+      "reported_rows": 677673,
+      "reported_columns": 8,
+      "formats": ["csv", "xlsx", "parquet"],
+      "intended_use": "Canonical administrative-code crosswalk candidate for state, district, subdistrict and village joins.",
+      "geographic_grain": "village and parent administrative hierarchy",
+      "access_status": "metadata_confirmed_download_not_tested",
+      "validation_requirements": [
+        "Preserve every code as a string, including leading zeroes.",
+        "Profile duplicate full village keys and code-to-name conflicts.",
+        "Check parent hierarchy consistency and snapshot date.",
+        "Compare state and district roster with the current official LGD directory.",
+        "Verify reuse terms before redistribution."
+      ],
+      "production_import_allowed": false
+    },
+    {
+      "dataset_id": 23369,
+      "name": "State, District, City and Location wise EV Public Charging Stations in India",
+      "publisher": "Bureau of Energy Efficiency, Ministry of Power",
+      "metadata_updated": "2026-11-04",
+      "reported_rows": 39641,
+      "reported_columns": 15,
+      "formats": ["csv", "xlsx", "parquet"],
+      "intended_use": "Candidate point layer for public EV charging infrastructure.",
+      "geographic_grain": "charging location",
+      "access_status": "metadata_confirmed_download_not_tested",
+      "validation_requirements": [
+        "Validate latitude and longitude ranges and India spatial bounds.",
+        "Preserve operator, public/private classification, charger type, ratings and connector counts.",
+        "Reconcile district_as_per_source with district_as_per_lgd using district_lgd_code.",
+        "Check duplicate locations and source reporting date (October 2025).",
+        "Verify reuse terms before redistribution."
+      ],
+      "production_import_allowed": false
+    },
+    {
+      "dataset_id": 23747,
+      "name": "State and City wise Physical Status of Metro Rail Projects",
+      "publisher": "Ministry of Housing and Urban Affairs (RTI response)",
+      "metadata_updated": "2026-07-02",
+      "reported_rows": 22,
+      "reported_columns": 7,
+      "formats": ["csv", "xlsx", "parquet"],
+      "intended_use": "State/city-level metro operational and under-construction length indicators.",
+      "geographic_grain": "city and state",
+      "access_status": "metadata_confirmed_download_not_tested",
+      "validation_requirements": [
+        "Retain data_as_on and units.",
+        "Do not interpret length as station or route geometry.",
+        "Keep operational and under-construction values separate.",
+        "Resolve city/state naming and project scope before aggregation.",
+        "Verify reuse terms before redistribution."
+      ],
+      "production_import_allowed": false
+    },
+    {
+      "dataset_id": 23574,
+      "name": "State and Year-wise Physical Performance of State Road Transport Undertakings",
+      "publisher": "Review of the Performance of State Road Transport Undertakings",
+      "metadata_updated": "2026-05-29",
+      "reported_rows": 11546,
+      "reported_columns": 8,
+      "formats": ["csv", "xlsx", "parquet"],
+      "intended_use": "Historical state/SRTU fleet, utilisation, productivity and passenger indicators.",
+      "geographic_grain": "state, undertaking, fiscal year and metric",
+      "access_status": "metadata_confirmed_download_not_tested",
+      "validation_requirements": [
+        "Preserve fiscal_year, undertaking_type, category, value and unit.",
+        "Do not disaggregate state/SRTU statistics to district or village.",
+        "Check metric-specific reporting gaps and comparability.",
+        "Retain source notes and historical period 2009-10 to 2021-22.",
+        "Verify reuse terms before redistribution."
+      ],
+      "production_import_allowed": false
+    },
+    {
+      "dataset_id": 14866,
+      "name": "Year- and Month-wise Passengers, Freight and Mail between Pairs of Indian Cities",
+      "publisher": "Directorate General of Civil Aviation",
+      "metadata_updated": "2026-12-21",
+      "reported_rows": 373754,
+      "reported_columns": 8,
+      "formats": ["csv", "xlsx", "parquet"],
+      "intended_use": "City-pair aviation passenger/freight/mail activity indicators, not a current flight timetable.",
+      "geographic_grain": "city pair, month and traffic category",
+      "access_status": "metadata_confirmed_download_not_tested",
+      "validation_requirements": [
+        "Preserve directionality of city_1 and city_2 unless source semantics explicitly permit combining.",
+        "Retain year, month, category, value and unit.",
+        "Do not infer a currently operating flight or route from historical traffic.",
+        "Validate city aliases and airport/city distinction.",
+        "Verify reuse terms before redistribution."
+      ],
+      "production_import_allowed": false
+    },
+    {
+      "dataset_id": 20863,
+      "name": "State and Year-wise Total and Navigable Length of Waterways",
+      "publisher": "Statistics on Inland Water Transport",
+      "metadata_updated": null,
+      "reported_rows": null,
+      "reported_columns": null,
+      "formats": ["catalogue formats to verify"],
+      "intended_use": "State/year/river-level waterway length indicators; not navigable route geometry.",
+      "geographic_grain": "state, river/lake/canal and year",
+      "access_status": "metadata_confirmed_download_not_tested",
+      "validation_requirements": [
+        "Retain total and navigable length as separate metrics.",
+        "Preserve source river/canal labels and state attribution.",
+        "Do not generate waterway line geometry from length statistics.",
+        "Verify metadata, format, vintage and reuse terms before acquisition."
+      ],
+      "production_import_allowed": false
+    },
+    {
+      "dataset_id": 21597,
+      "name": "State, PIU and NHAI Regional Office wise List of NHAI Toll Plazas",
+      "publisher": "National Highways Authority of India (distributed by Dataful)",
+      "metadata_updated": "2026-12-28",
+      "reported_rows": 1719,
+      "reported_columns": 9,
+      "formats": ["csv", "xlsx", "parquet"],
+      "intended_use": "Toll-plaza master candidate for existing exact-code reconciliation pipeline.",
+      "geographic_grain": "toll plaza",
+      "access_status": "download_refused_for_connected_account",
+      "validation_requirements": [
+        "Use latest parseable data_as_on snapshot only.",
+        "Preserve toll_plaza_code as a string.",
+        "Profile repeated codes, names and coordinate types.",
+        "Reconcile against official IHMCL fee-plaza source.",
+        "Do not infer all-India completeness from metadata counts."
+      ],
+      "production_import_allowed": false
+    },
+    {
+      "dataset_id": 19664,
+      "name": "Year, Month, State and Toll Plaza-wise Value and Volume of FASTag Transactions",
+      "publisher": "IHMCL and NPCI (distributed by Dataful)",
+      "metadata_updated": "2026-12-28",
+      "reported_rows": 61189,
+      "reported_columns": 14,
+      "formats": ["csv", "xlsx", "parquet"],
+      "intended_use": "Monthly toll-plaza FASTag transaction and collection observations.",
+      "geographic_grain": "toll plaza and reporting month",
+      "access_status": "download_refused_for_connected_account",
+      "validation_requirements": [
+        "Preserve reporting month, fiscal year, vehicle_count, amount_collected and unit.",
+        "Do not treat missing plaza-month rows as zero activity.",
+        "Verify the identifier namespace before joining to the NHAI master.",
+        "Retain source and Dataful-enriched fields separately where possible."
+      ],
+      "production_import_allowed": false
+    },
+    {
+      "dataset_id": 21607,
+      "name": "FASTag Transactions by Toll Plaza and Vehicle Category",
+      "publisher": "IHMCL (distributed by Dataful)",
+      "metadata_updated": "2026-12-28",
+      "reported_rows": 411152,
+      "reported_columns": 15,
+      "formats": ["csv", "xlsx", "parquet"],
+      "intended_use": "Vehicle-category-level toll transaction observations.",
+      "geographic_grain": "toll plaza, reporting period and vehicle category",
+      "access_status": "download_refused_for_connected_account",
+      "validation_requirements": [
+        "Retain vehicle category and reporting period.",
+        "Verify code namespace and unit semantics before joining.",
+        "Profile missing plaza-month-category combinations without treating them as zero.",
+        "Keep raw source values and normalised values traceable."
+      ],
+      "production_import_allowed": false
+    }
+  ],
+  "global_safety": {
+    "catalogue_metadata_is_not_a_download": true,
+    "preview_rows_are_not_a_full_extract": true,
+    "no_dataset_in_this_register_is_approved_for_production_import": true,
+    "do_not_infer_route_or_network_geometry_from_aggregate_statistics": true,
+    "do_not_infer_zero_from_missing_observations": true
+  }
+}
