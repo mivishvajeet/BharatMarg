@@ -56,3 +56,10 @@ def test_missing_hierarchy_fields_block_reference_import():
     assert report["rows_missing_required_level_fields"] == 1
     assert report["missing_fields_by_level"]["sub-district_code"] == 1
     assert report["safety"]["ready_for_reference_import"] is False
+
+
+def test_empty_export_is_rejected():
+    import pytest
+
+    with pytest.raises(ValueError, match="LGD export is empty"):
+        profile_lgd_rows([])
