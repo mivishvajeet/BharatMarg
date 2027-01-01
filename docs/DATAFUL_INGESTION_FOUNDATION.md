@@ -30,6 +30,32 @@ Initial priorities:
 
 Metadata and access statuses are deliberately explicit. A catalogue listing, metadata preview, or reported row count is not evidence that a full export was acquired.
 
+## Preferred official LGD source
+
+The OGD Platform's LGD catalogue lists a dedicated **LGD - Villages** resource updated on 29 December 2026, with monthly updates. Prefer this current official resource over Dataful dataset 21838 (snapshot dated 12 October 2026).
+
+- Catalogue: https://data.gov.in/catalog/local-government-directory-lgd
+- Villages resource: https://data.gov.in/resource/c967fe8f-69c4-42df-8afc-8a2c98057437
+- The resource UUID is recorded as a candidate from an independent mirror's citation and must be checked against the official OGD API tab before production acquisition.
+- OGD API access requires a data.gov.in API key. Store it locally as `OGD_API_KEY`; never commit it or pass it as a command-line argument.
+- An independent mirror observed 717,855 records and 17 columns on 23 December 2026. Treat this as a comparison snapshot, not as the official live count.
+
+## Official OGD LGD API acquisition
+
+The utility `backend/app/etl/ogd_lgd_acquisition.py` pages the OGD resource API and writes JSON Lines to staging. It writes a SHA-256 sidecar manifest and refuses to overwrite an existing snapshot. It does not write to the application database.
+
+After verifying the resource UUID in the official OGD API tab and obtaining an API key:
+
+```bash
+cd backend
+export OGD_API_KEY='[your data.gov.in API key]'
+python -m app.etl.ogd_lgd_acquisition \
+  --resource-id c967fe8f-69c4-42df-8afc-8a2c98057437 \
+  --output ../data/staging/lgd_villages_ogd_snapshot.jsonl
+```
+
+The API client uses offset/limit pagination, checks the reported total when supplied, refuses empty or partial snapshots, and never stores the API key in the output. The resource UUID is intentionally marked unverified until the official API tab confirms it.
+
 ## LGD export profiler
 
 The new utility is `backend/app/etl/dataful_lgd.py`.
@@ -95,7 +121,7 @@ For district-level source fields, retain both source district text and standardi
 
 ## Current access status
 
-As of 1 January 2027, metadata was retrieved for the listed datasets through the connected Dataful integration. Download access was not tested for LGD, EV, metro, SRTU, aviation or waterways in this implementation. Previous download attempts for toll datasets 21597, 19664 and 21607 were refused for the connected account. No new source file was acquired by this change.
+As of 1 January 2027, metadata was retrieved for the listed datasets through the connected Dataful integration. Dataful issued a signed CSV link for LGD dataset 21838, but the file bytes could not be retrieved in this execution environment, so no file hash or content validation is claimed. The OGD API client is implemented but has not been run because no OGD API key was available and the resource UUID still needs official-tab verification. Download access was not tested for EV, metro, SRTU, aviation or waterways. Previous download attempts for toll datasets 21597, 19664 and 21607 were refused for the connected account. No LGD file was acquired by this change.
 
 ## Validation
 
