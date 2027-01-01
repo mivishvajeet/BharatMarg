@@ -83,13 +83,16 @@ def test_empty_response_does_not_publish_snapshot(tmp_path: Path):
 def test_partial_response_is_not_published(tmp_path: Path):
     output = tmp_path / "partial.jsonl"
 
+    responses = iter([
+        {"total": 3, "records": [{"villageCode": 10}]},
+        {"total": 3, "records": []},
+    ])
+
     with pytest.raises(OGDAPIError, match="Partial acquisition"):
         acquire_lgd_villages(
             api_key="secret",
             output_path=output,
-            opener=lambda request, timeout: FakeResponse(
-                {"total": 3, "records": [{"villageCode": 10}]}
-            ),
+            opener=lambda request, timeout: FakeResponse(next(responses)),
         )
 
     assert not output.exists()
